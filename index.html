@@ -6,24 +6,81 @@
     <title>VR Campus</title>
     <meta name="description" content="ブラウザで歩けるキャンパスの建物・部屋 / Buildings and rooms of the campus you can walk through in your browser">
     <style>
-      :root { --bg: #101114; --card: #181a1f; --line: rgba(255,255,255,0.08); --text: #eceae4; --muted: #a9a6a0; --accent: #2f6fd6; }
+      :root {
+        --bg: #5566b8;
+        --card: rgba(18, 22, 42, 0.78);
+        --line: rgba(255, 255, 255, 0.22);
+        --text: #ffffff;
+        --muted: rgba(255, 255, 255, 0.86);
+        --card-muted: #b8bfd6;
+        --accent: #2f6fd6;
+      }
       * { box-sizing: border-box; }
-      html, body { margin: 0; background: var(--bg); color: var(--text);
-                   font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
-      main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 64px; }
-      h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: .01em; }
-      .lead { margin: 8px 0 36px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+      html { min-height: 100%; background-color: var(--bg); }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+        background-color: var(--bg);
+        background-image: url("assets/bg-science-tokyo.jpg");
+        background-position: right top;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+      }
+      main { max-width: 1040px; margin: 0 auto; padding: 68px 20px 64px; }
+      h1 {
+        margin: 0;
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: .01em;
+        text-shadow: 0 2px 14px rgba(18, 26, 68, 0.35);
+      }
+      .lead {
+        margin: 10px 0 40px;
+        max-width: 560px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
+        text-shadow: 0 1px 8px rgba(18, 26, 68, 0.3);
+      }
       .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
-      .room { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line);
-              border-radius: 14px; overflow: hidden; transition: border-color .15s, transform .15s; }
-      .room:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
+      .room {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        background: var(--card);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(15, 22, 60, 0.28);
+        transition: border-color .15s, transform .15s, box-shadow .15s;
+      }
+      .room:hover {
+        border-color: rgba(255, 255, 255, 0.5);
+        transform: translateY(-3px);
+        box-shadow: 0 16px 38px rgba(15, 22, 60, 0.38);
+      }
       .room img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222; }
       .body { padding: 16px 18px 18px; }
-      .room h2 { margin: 0; font-size: 19px; font-weight: 600; }
-      .room .en { margin: 2px 0 10px; color: var(--muted); font-size: 13px; }
-      .room p { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: #d6d3cc; }
+      .room h2 { margin: 0; font-size: 19px; font-weight: 600; color: #fff; }
+      .room .en { margin: 2px 0 10px; color: var(--card-muted); font-size: 13px; }
+      .room p { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: #e2e6f3; }
       .enter { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; }
-      .note { margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+      .note {
+        margin-top: 32px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+        text-shadow: 0 1px 6px rgba(18, 26, 68, 0.3);
+      }
+      @media (max-width: 720px) {
+        main { padding-top: 112px; }
+        body { background-attachment: scroll; }
+      }
     </style>
   </head>
   <body>
