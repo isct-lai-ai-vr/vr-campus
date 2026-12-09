@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Taki Plaza · VR Campus</title>
+    <link rel="stylesheet" href="../viewer/campus-viewer.css">
+  </head>
+  <body>
+    <canvas id="viewer-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>Taki Plaza</h1>
+        <div class="sub">Hisao &amp; Hiroko Taki Plaza · VR Campus</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>ジャンプ / Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>リスポーン / Respawn</td><td><kbd>R</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン<br>buttons at bottom-left</td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <div id="mode-badge"></div>
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel"></div>
+    <div id="warning"></div>
+
+    <script type="module">
+      import { initCampusViewer } from '../viewer/campus-viewer.js';
+
+      initCampusViewer({
+        id: 'taki-plaza',
+        fbxUrl: 'models/TakiPlaza_HighQ.fbx',
+        colliderOnlyMeshes: ['Taki_RampCollider'],
+        noColliderMeshes: ['Taki_GinkgoYellow', 'Taki_LightGlow'],
+        spawn: {
+          pos: [40, 1.68, -28],
+          lookAt: [16, 4.5, -16],
+        },
+        previewCam: {
+          pos: [64, 22, -42],
+          lookAt: [-2, 3, 0],
+        },
+        materials: [
+          { name: 'Taki_WhiteWall',     hex: '#EDEBE6', metallic: 0.00, smoothness: 0.18 },
+          { name: 'Taki_BoardConcrete', hex: '#B8B4AC', metallic: 0.00, smoothness: 0.22 },
+          { name: 'Taki_FloorGrey',     hex: '#8C8D8F', metallic: 0.00, smoothness: 0.25 },
+          { name: 'Taki_WoodOak',       hex: '#C89D66', metallic: 0.00, smoothness: 0.35 },
+          { name: 'Taki_WoodDark',      hex: '#5C402C', metallic: 0.00, smoothness: 0.30 },
+          { name: 'Taki_DarkMetal',     hex: '#2A2D32', metallic: 0.65, smoothness: 0.45 },
+          { name: 'Taki_SteelLight',    hex: '#C8CDD2', metallic: 0.55, smoothness: 0.45 },
+          { name: 'Taki_ExpandMesh',    hex: '#E6E8EB', metallic: 0.20, smoothness: 0.35, doubleSide: true },
+          { name: 'Taki_Glass',         hex: '#BFD9EB', metallic: 0.10, smoothness: 0.90, mode: 3, alpha: 0.28 },
+          { name: 'Taki_Paver',         hex: '#9A9892', metallic: 0.00, smoothness: 0.18 },
+          { name: 'Taki_Asphalt',       hex: '#4A4C50', metallic: 0.00, smoothness: 0.12 },
+          { name: 'Taki_TactileYellow', hex: '#D9B62B', metallic: 0.00, smoothness: 0.25 },
+          { name: 'Taki_Grass',         hex: '#587A42', metallic: 0.00, smoothness: 0.15 },
+          { name: 'Taki_GinkgoYellow',  hex: '#D4A82A', metallic: 0.00, smoothness: 0.18, doubleSide: true },
+          { name: 'Taki_TreeTrunk',     hex: '#594435', metallic: 0.00, smoothness: 0.12 },
+          { name: 'Taki_ScreenBlack',   hex: '#16181C', metallic: 0.00, smoothness: 0.70 },
+          { name: 'Taki_SignWhite',     hex: '#F4F4F0', metallic: 0.00, smoothness: 0.30 },
+          { name: 'Taki_LightGlow',     hex: '#FFF4DC', metallic: 0.00, smoothness: 0.20, emission: [1.0, 0.93, 0.79] },
+          { name: 'Taki_FurnitureDark', hex: '#3B3E44', metallic: 0.00, smoothness: 0.25 },
+        ],
+        previewLights: [
+          { name: 'Light_1F_Lobby',       pos: [12,  2.8, -7] },
+          { name: 'Light_2F_AtticStudio', pos: [14,  6.8, -6] },
+          { name: 'Light_B1F_Support',    pos: [16, -0.8, -10] },
+          { name: 'Light_Ext_Pilotis',    pos: [28,  3.2, -16] },
+        ],
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,212 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #101114;
+}
+body {
+  font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  color: #eceae4;
+}
+#viewer-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  background: #101114;
+  outline: none;
+}
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 11, 14, 0.55);
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 10;
+}
+#overlay.hidden {
+  opacity: 0;
+}
+.card {
+  max-width: 440px;
+  width: calc(100% - 48px);
+  padding: 28px 28px 24px;
+  border-radius: 14px;
+  background: rgba(22, 24, 29, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+}
+h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.sub {
+  margin: 4px 0 20px;
+  font-size: 14px;
+  color: #a9a6a0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+td {
+  padding: 5px 0;
+  vertical-align: top;
+}
+td:first-child {
+  width: 42%;
+  color: #a9a6a0;
+  white-space: nowrap;
+  padding-right: 12px;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 1px 6px;
+  margin-right: 2px;
+  border-radius: 5px;
+  text-align: center;
+  background: #2a2d34;
+  border: 1px solid #3a3e47;
+  font: 12px/1.6 ui-monospace, Consolas, monospace;
+  color: #eceae4;
+}
+.start {
+  margin-top: 20px;
+  padding: 11px 0;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  background: #2f6fd6;
+  color: #fff;
+}
+.note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #8d8a84;
+  text-align: center;
+}
+#progress {
+  margin-top: 20px;
+  height: 6px;
+  border-radius: 3px;
+  background: #2a2d34;
+  overflow: hidden;
+}
+#progress > div {
+  height: 100%;
+  width: 0;
+  background: #2f6fd6;
+  transition: width 0.2s;
+}
+#fs {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(22, 24, 29, 0.78);
+  color: #eceae4;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 6;
+}
+#fs:hover {
+  background: rgba(40, 43, 50, 0.92);
+}
+#mode-badge {
+  position: fixed;
+  right: 14px;
+  top: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(22, 24, 29, 0.72);
+  color: #eceae4;
+  font-size: 12.5px;
+  pointer-events: none;
+  z-index: 6;
+  display: none;
+}
+#travel {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  z-index: 6;
+  pointer-events: auto;
+  max-width: calc(100vw - 180px);
+}
+#travel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  min-width: 112px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(22, 24, 29, 0.78);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+#travel a:hover:not(.active) {
+  background: rgba(40, 43, 50, 0.92);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+#travel a.active {
+  border-color: #2f6fd6;
+  background: rgba(47, 111, 214, 0.38);
+  cursor: default;
+}
+#warning {
+  position: fixed;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  max-width: 80%;
+  font-size: 13px;
+  z-index: 20;
+}
+#warning div {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #a32d2d;
+  color: #fff;
+}
+body.preview-mode #overlay,
+body.preview-mode #travel,
+body.preview-mode #fs,
+body.preview-mode #mode-badge {
+  display: none !important;
+}
+@media (max-width: 620px), (max-height: 620px) {
+  #overlay { align-items: safe center; overflow: auto; padding: 12px 0; }
+  .card { padding: 18px 18px 16px; }
+  h1 { font-size: 21px; }
+  .sub { margin-bottom: 12px; }
+  table { font-size: 12.5px; }
+  td { padding: 3px 0; }
+  td:first-child { width: auto; }
+  kbd { font-size: 11px; padding: 0 5px; }
+  .start { margin-top: 14px; padding: 9px 0; font-size: 14px; }
+  #fs { top: 12px; bottom: auto; }
+  #travel a { min-width: auto; padding: 8px 11px; font-size: 12.5px; }
+}

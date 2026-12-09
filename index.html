@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VR Campus</title>
-    <meta name="description" content="ブラウザで歩けるキャンパスの部屋 / Rooms of the campus you can walk through in your browser">
+    <meta name="description" content="ブラウザで歩けるキャンパスの建物・部屋 / Buildings and rooms of the campus you can walk through in your browser">
     <style>
       :root { --bg: #101114; --card: #181a1f; --line: rgba(255,255,255,0.08); --text: #eceae4; --muted: #a9a6a0; --accent: #2f6fd6; }
       * { box-sizing: border-box; }
@@ -13,7 +13,7 @@
       main { max-width: 960px; margin: 0 auto; padding: 56px 20px 64px; }
       h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: .01em; }
       .lead { margin: 8px 0 36px; color: var(--muted); font-size: 15px; line-height: 1.7; }
-      .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+      .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
       .room { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line);
               border-radius: 14px; overflow: hidden; transition: border-color .15s, transform .15s; }
       .room:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
@@ -29,8 +29,8 @@
   <body>
     <main>
       <h1>VR Campus</h1>
-      <p class="lead">3D スキャンをもとに再現したキャンパスの部屋を、ブラウザの中で歩いて見学できます。<br>
-        Walk through rooms of the campus, rebuilt from 3D scans, right in your browser.</p>
+      <p class="lead">3D スキャンや高精細モデルをもとに再現したキャンパスの建物・部屋を、ブラウザの中で歩いて見学できます。<br>
+        Walk through buildings and rooms of the campus right in your browser.</p>
 
       <div class="rooms">
         <a class="room" href="campus/?scene=collab">
@@ -47,14 +47,32 @@
           <div class="body">
             <h2>つばめテラス</h2>
             <div class="en">Tsubame Terrace</div>
-            <p>軽量モデルによる建物の外観。画面左下のボタンでコラボルームと切り替えられます。</p>
+            <p>軽量モデルによる建物の外観。画面左下のボタンで他の建物と切り替えられます。</p>
+            <span class="enter">入る · Enter →</span>
+          </div>
+        </a>
+        <a class="room" href="library/">
+          <img src="assets/library.jpg" alt="大岡山図書館の外観 / Ookayama Library" loading="lazy">
+          <div class="body">
+            <h2>大岡山図書館</h2>
+            <div class="en">Ookayama Library</div>
+            <p>特徴的なガラスファサードとルーバー、斜め柱のピロティから地下エントランス・各階まで再現。歩行・飛行モードで内外を自由に散策できます。</p>
+            <span class="enter">入る · Enter →</span>
+          </div>
+        </a>
+        <a class="room" href="taki-plaza/">
+          <img src="assets/taki-plaza.jpg" alt="Taki Plaza の外観 / Hisao & Hiroko Taki Plaza" loading="lazy">
+          <div class="body">
+            <h2>Taki Plaza</h2>
+            <div class="en">Hisao &amp; Hiroko Taki Plaza</div>
+            <p>緑の階段状テラスや地下吹抜け中庭、正面のイチョウ並木まで再現。WASD と飛行モード（F キー）で建物の内外を見学できます。</p>
             <span class="enter">入る · Enter →</span>
           </div>
         </a>
       </div>
 
-      <p class="note">PC（キーボード・マウス）推奨。初回は約 30 MB を読み込みます。<br>
-        Best on a PC with keyboard and mouse. The first visit downloads about 30 MB.</p>
+      <p class="note">PC（キーボード・マウス）推奨。コラボルーム・つばめテラスは初回約 30 MB、大岡山図書館・Taki Plaza は軽量 Web 3D（約 1 MB）で素早く読み込まれます。<br>
+        Best on a PC with keyboard and mouse. Collaboration Room / Tsubame Terrace download ~30 MB on first visit; Library and Taki Plaza load in ~1 MB.</p>
     </main>
   </body>
 </html>

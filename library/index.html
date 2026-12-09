@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>大岡山図書館 · VR Campus</title>
+    <link rel="stylesheet" href="../viewer/campus-viewer.css">
+  </head>
+  <body>
+    <canvas id="viewer-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>大岡山図書館</h1>
+        <div class="sub">Ookayama Library · VR Campus</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>ジャンプ / Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>リスポーン / Respawn</td><td><kbd>R</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン<br>buttons at bottom-left</td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <div id="mode-badge"></div>
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel"></div>
+    <div id="warning"></div>
+
+    <script type="module">
+      import { initCampusViewer } from '../viewer/campus-viewer.js';
+
+      initCampusViewer({
+        id: 'library',
+        fbxUrl: 'models/Library_HighQ.fbx',
+        texturesBase: 'textures/',
+        colliderOnlyMeshes: ['Lib_RampCollider'],
+        noColliderMeshes: ['Lib_LightGlow'],
+        spawn: {
+          pos: [14, 1.68, 8],
+          lookAt: [-2, 4.5, -22],
+        },
+        previewCam: {
+          pos: [26, 11.5, 16],
+          lookAt: [-1, 4.0, -24],
+        },
+        materials: [
+          { name: 'Lib_WhiteStruct',   hex: '#EDEDEA', metallic: 0.00, smoothness: 0.20 },
+          { name: 'Lib_LouverWhite',   hex: '#F5F5F2', metallic: 0.35, smoothness: 0.45, doubleSide: true },
+          { name: 'Lib_SoffitMetal',   hex: '#C8CDD2', metallic: 0.55, smoothness: 0.50 },
+          { name: 'Lib_Concrete',      hex: '#A8A6A0', metallic: 0.00, smoothness: 0.15 },
+          { name: 'Lib_WhiteTile',     hex: '#EBE9E4', metallic: 0.00, smoothness: 0.35 },
+          { name: 'Lib_Herringbone',   hex: '#FFFFFF', metallic: 0.00, smoothness: 0.20, mainTex: 'Lib_Herringbone.png' },
+          { name: 'Lib_CoinFloor',     hex: '#FFFFFF', metallic: 0.05, smoothness: 0.45, mainTex: 'Lib_CoinFloor.png', normalMap: 'Lib_CoinFloor_Normal.png' },
+          { name: 'Lib_CheckerGlass',  hex: '#FFFFFF', metallic: 0.10, smoothness: 0.90, mode: 3, alpha: 0.92, mainTex: 'Lib_CheckerGlass.png' },
+          { name: 'Lib_ClearGlass',    hex: '#B3D9EB', metallic: 0.10, smoothness: 0.92, mode: 3, alpha: 0.28 },
+          { name: 'Lib_DarkMetal',     hex: '#2B2F34', metallic: 0.65, smoothness: 0.50 },
+          { name: 'Lib_SteelLight',    hex: '#C6CBD0', metallic: 0.55, smoothness: 0.45 },
+          { name: 'Lib_WoodCounter',   hex: '#C89C66', metallic: 0.00, smoothness: 0.35 },
+          { name: 'Lib_FurnitureDark', hex: '#3B3E44', metallic: 0.00, smoothness: 0.25 },
+          { name: 'Lib_SolarRoof',     hex: '#FFFFFF', metallic: 0.25, smoothness: 0.65, mainTex: 'Lib_SolarRoof.png' },
+          { name: 'Lib_Lawn',          hex: '#527D3D', metallic: 0.00, smoothness: 0.10 },
+          { name: 'Lib_CageMesh',      hex: '#FFFFFF', metallic: 0.40, smoothness: 0.40, mode: 1, alpha: 1.0, mainTex: 'Lib_CageMesh.png' },
+          { name: 'Lib_LightGlow',     hex: '#FFF5DC', metallic: 0.00, smoothness: 0.20, emission: [1.0, 0.93, 0.79] },
+        ],
+        previewLights: [
+          { name: 'Light_B1F_Entrance',   pos: [-4.5, -1.5, -22.0] },
+          { name: 'Light_1F_Hall',        pos: [-5.0,  2.5, -24.0] },
+          { name: 'Light_2F_Reading',     pos: [-4.5,  7.2, -15.0] },
+          { name: 'Light_3F_Atrium',      pos: [-5.0, 11.2, -22.0] },
+          { name: 'Light_Ext_Cantilever', pos: [-2.5,  3.0,  -4.0] },
+        ],
+      });
+    </script>
+  </body>
+</html>
