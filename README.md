@@ -7,21 +7,13 @@
 
 ```
 vr-campus/
-├── index.html               トップページ（部屋の一覧）
-├── assets/                  トップページの画像
-├── collaboration-room/      コラボルームの Web 版（Unity WebGL ビルド。これがそのまま公開される）
+├── index.html            トップページ（部屋の一覧）
+├── assets/               トップページの画像
+├── collaboration-room/   コラボルームの Web 版（Unity WebGL ビルド）
 │   ├── index.html
 │   └── Build/
-├── unity/CollaborationRoom/ コラボルームの Unity プロジェクト（ソース）
-├── tools/serve.bat          ローカルでサイト全体をプレビュー
-├── .nojekyll                GitHub Pages に Jekyll 処理をさせない
-└── .gitignore               Unity の Library などを除外
+└── .nojekyll             GitHub Pages に Jekyll 処理をさせない
 ```
-
-## ローカルで見る
-
-`tools/serve.bat` をダブルクリック → ブラウザで <http://localhost:8080/> が開きます。
-（`index.html` を直接ダブルクリックしても Web 版は動きません。必ずサーバー経由で開いてください。）
 
 ## GitHub Pages で公開する
 
@@ -30,6 +22,7 @@ vr-campus/
 3. 数分後に `https://<組織名>.github.io/vr-campus/` で公開されます。コラボルームは `…/vr-campus/collaboration-room/`。
 
 ビルドは gzip 圧縮＋decompression fallback 付きなので、GitHub Pages のように `Content-Encoding` を付けないサーバーでもそのまま動きます。
+`index.html` を直接ダブルクリックしても Web 版は動きません（ブラウザの制限）。ローカルで確認するときは何らかの HTTP サーバー経由で開いてください。
 
 ## コラボルームの操作
 
@@ -44,18 +37,13 @@ vr-campus/
 | 3D スキャンと比較 | G |
 | 操作説明の表示切替 | H |
 
-## Unity プロジェクトを編集・再ビルドする
+## Web 版の更新
 
-- Unity **6000.6.11f1**（URP）。Unity Hub の **Add → Add project from disk** で `unity/CollaborationRoom` を開きます。
-- ⚠️ **Box などの同期フォルダの中で開かないでください。** Unity が `Library/` に数 GB のキャッシュを作り、同期が止まらなくなります。GitHub からローカル（例：`D:\UnityProjects`）に clone して開くのがおすすめです。
-- 部屋の生成・ライトのベイク：メニュー **Collab Room → Rebuilt → All**（約 1 分）。
-- Web 版のビルド：メニュー **Collab Room → Build Web (WebGL)**。
-  プロジェクトがこのリポジトリの `unity/CollaborationRoom` にある場合、ビルド結果は自動で `collaboration-room/` にコピーされます。
-  別の場所で開いている場合は、バッチモードで出力先を指定できます：
+`collaboration-room/` は Unity プロジェクト（このリポジトリには含めていません）からビルドした結果です。
+更新するときは Unity 6000.6.11f1 で WebGL ビルドし、出力の `index.html` と `Build/` を `collaboration-room/` に上書きしてください。
+プロジェクトの WebGL ビルドは出力先を直接指定できます：
 
-  ```powershell
-  & "<Unity のパス>\Unity.exe" -batchmode -quit -projectPath "<プロジェクト>" -buildTarget WebGL `
-    -executeMethod CollabRoom.EditorTools.WebBuild.BuildWebGL -siteDir "<このリポジトリ>\collaboration-room"
-  ```
-
-詳しくは `unity/CollaborationRoom/README.md` を参照してください。
+```powershell
+& "<Unity のパス>\Unity.exe" -batchmode -quit -projectPath "<Unity プロジェクト>" -buildTarget WebGL `
+  -executeMethod CollabRoom.EditorTools.WebBuild.BuildWebGL -siteDir "<このリポジトリ>\collaboration-room"
+```
