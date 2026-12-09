@@ -4,7 +4,7 @@
 
 現在の展示：
 - **コラボルーム（Collaboration Room）** — Unity WebGL
-- **つばめテラス（Tsubame Terrace）** — Unity WebGL
+- **つばめテラス（Tsubame Terrace）** — Three.js Web 3D（`titech_tsubame_terrace.blend` + 周辺キャンパス建築群）
 - **大岡山図書館（Ookayama Library）** — Three.js Web 3D（`Library_HighQ.unitypackage` より分離）
 - **Taki Plaza（Hisao & Hiroko Taki Plaza）** — Three.js Web 3D（`TakiPlaza_HighQ.unitypackage` より分離）
 - **西9号館（West 9 Building）** — Three.js Web 3D（`West9_2026-10-28.unitypackage` より構築）
@@ -15,10 +15,13 @@
 vr-campus/
 ├── index.html                  トップページ（建物・部屋の一覧）
 ├── assets/                     トップページのサムネイル画像
-├── campus/                     コラボルーム・つばめテラス（Unity WebGL ビルド）
+├── campus/                     コラボルーム（Unity WebGL ビルド）
 │   ├── index.html
 │   └── Build/
 ├── collaboration-room/         コラボルーム単体版（Unity WebGL ビルド）
+├── tsubame-terrace/            つばめテラス＆周辺建築群の Web 3D 展示ページ
+│   ├── index.html
+│   └── models/tsubame_terrace.json
 ├── library/                    大岡山図書館の Web 3D 展示ページ
 │   ├── index.html
 │   ├── models/Library_HighQ.fbx

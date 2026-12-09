@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>つばめテラス · VR Campus</title>
+    <link rel="stylesheet" href="../viewer/campus-viewer.css">
+  </head>
+  <body>
+    <canvas id="viewer-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>つばめテラス</h1>
+        <div class="sub">Tsubame Terrace &amp; Campus Surroundings · VR Campus</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>ジャンプ / Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>リスポーン / Respawn</td><td><kbd>R</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン（全5棟）<br>buttons at bottom-left</td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <div id="mode-badge"></div>
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel"></div>
+    <div id="warning"></div>
+
+    <script type="module">
+      import { initCampusViewer, buildJsonModelGroup } from '../viewer/campus-viewer.js';
+
+      function buildCampusSurroundings(THREE, scene, colliders) {
+        const group = new THREE.Group();
+
+        const matPlaza   = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.90 });
+        const matRoad    = new THREE.MeshStandardMaterial({ color: 0x62656b, roughness: 0.92 });
+        const matLawn    = new THREE.MeshStandardMaterial({ color: 0x5c7c47, roughness: 0.94 });
+        const matCurb    = new THREE.MeshStandardMaterial({ color: 0xc9c6be, roughness: 0.85 });
+        const matIvory   = new THREE.MeshStandardMaterial({ color: 0xdad5c9, roughness: 0.78 });
+        const matWarmCon = new THREE.MeshStandardMaterial({ color: 0xc6c1b7, roughness: 0.82 });
+        const matCoolCon = new THREE.MeshStandardMaterial({ color: 0xb7bcc2, roughness: 0.78 });
+        const matBrick   = new THREE.MeshStandardMaterial({ color: 0x9e7d67, roughness: 0.84 });
+        const matRoof    = new THREE.MeshStandardMaterial({ color: 0x4b5159, roughness: 0.75 });
+        const matWin     = new THREE.MeshStandardMaterial({ color: 0x2a3b4d, metalness: 0.35, roughness: 0.14 });
+        const matTrim    = new THREE.MeshStandardMaterial({ color: 0xe6e4de, roughness: 0.65 });
+        const matTrunk   = new THREE.MeshStandardMaterial({ color: 0x5b4636, roughness: 0.92 });
+        const matGreen1  = new THREE.MeshStandardMaterial({ color: 0x4b7039, roughness: 0.86 });
+        const matGreen2  = new THREE.MeshStandardMaterial({ color: 0x628542, roughness: 0.86 });
+        const matGinkgo  = new THREE.MeshStandardMaterial({ color: 0xd3a62c, roughness: 0.84 });
+
+        function addBox(w, h, d, x, y, z, mat, collide = true, rotY = 0) {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, y, z);
+          m.rotation.y = rotY;
+          m.castShadow = h > 0.3;
+          m.receiveShadow = true;
+          group.add(m);
+          if (collide) colliders.push(m);
+          return m;
+        }
+
+        function addContextBuilding({ x, z, w, h, d, floors, wallMat, rotY = 0, penthouse = true, portico = false }) {
+          const b = new THREE.Group();
+          b.position.set(x, 0, z);
+          b.rotation.y = rotY;
+
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+          body.position.y = h * 0.5;
+          body.castShadow = true;
+          body.receiveShadow = true;
+          b.add(body);
+          colliders.push(body);
+
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(w - 0.8, 0.35, d - 0.8), matRoof);
+          roof.position.y = h + 0.12;
+          b.add(roof);
+
+          const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.55, d + 0.2), matTrim);
+          parapet.position.y = h - 0.15;
+          b.add(parapet);
+
+          const floorH = h / floors;
+          for (let f = 0; f < floors; f++) {
+            const wy = f * floorH + floorH * 0.55;
+            const wh = floorH * 0.48;
+            const wf = new THREE.Mesh(new THREE.BoxGeometry(w - 2.4, wh, d + 0.14), matWin);
+            wf.position.y = wy;
+            b.add(wf);
+            const ws = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, wh, d - 2.4), matWin);
+            ws.position.y = wy;
+            b.add(ws);
+          }
+
+          const numCols = Math.max(3, Math.round(w / 6.5));
+          for (let i = 0; i <= numCols; i++) {
+            const px = -w * 0.5 + 1.2 + (i / numCols) * (w - 2.4);
+            const pil = new THREE.Mesh(new THREE.BoxGeometry(0.55, h - 0.6, d + 0.26), wallMat);
+            pil.position.set(px, h * 0.5, 0);
+            b.add(pil);
+          }
+
+          if (portico) {
+            const entry = new THREE.Mesh(new THREE.BoxGeometry(Math.min(18, w * 0.25), h * 0.92, 4.5), matTrim);
+            entry.position.set(0, h * 0.46, d * 0.5 + 1.8);
+            entry.castShadow = true;
+            b.add(entry);
+            const entryGlass = new THREE.Mesh(new THREE.BoxGeometry(Math.min(12, w * 0.18), h * 0.65, 4.7), matWin);
+            entryGlass.position.set(0, h * 0.36, d * 0.5 + 1.85);
+            b.add(entryGlass);
+          }
+
+          if (penthouse) {
+            const ph = new THREE.Mesh(new THREE.BoxGeometry(w * 0.34, 3.2, d * 0.42), matWarmCon);
+            ph.position.set(w * 0.1, h + 1.6, 0);
+            ph.castShadow = true;
+            b.add(ph);
+          }
+
+          group.add(b);
+        }
+
+        function addTree(x, z, scale = 1.0, autumn = false) {
+          const t = new THREE.Group();
+          t.position.set(x, 0, z);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.26 * scale, 2.8 * scale, 7), matTrunk);
+          trunk.position.y = 1.4 * scale;
+          trunk.castShadow = true;
+          t.add(trunk);
+
+          const foliageMat = autumn ? matGinkgo : ((Math.abs(Math.round(x + z)) % 2 === 0) ? matGreen1 : matGreen2);
+          const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1 * scale, 1), foliageMat);
+          c1.position.y = 4.2 * scale;
+          c1.scale.set(1.0, 1.15, 1.0);
+          c1.castShadow = true;
+          t.add(c1);
+
+          const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 * scale, 1), foliageMat);
+          c2.position.set(0.6 * scale, 5.4 * scale, -0.3 * scale);
+          c2.castShadow = true;
+          t.add(c2);
+
+          group.add(t);
+        }
+
+        // 1. Campus Plaza, Promenade Roads & Lawn Islands (kept clear of Tsubame X[-36,50] Z[-25,20])
+        addBox(126, 0.06, 72, 8, -0.02, -2, matPlaza, false);
+        addBox(280, 0.08, 12, 12, -0.01, 34, matRoad, false);
+        addBox(11, 0.08, 220, -49, -0.01, 0, matRoad, false);
+        addBox(11, 0.08, 220, 64, -0.01, 0, matRoad, false);
+
+        // Curbed lawn planters
+        addBox(36, 0.28, 12, -10, 0.12, -39, matCurb, false);
+        addBox(34.8, 0.32, 10.8, -10, 0.14, -39, matLawn, false);
+        addBox(36, 0.28, 12, 34, 0.12, -39, matCurb, false);
+        addBox(34.8, 0.32, 10.8, 34, 0.14, -39, matLawn, false);
+        addBox(28, 0.24, 9, 10, 0.10, 46, matCurb, false);
+        addBox(26.8, 0.28, 7.8, 10, 0.12, 46, matLawn, false);
+
+        // 2. Surrounding Ookayama Campus Buildings
+        // North: Honkan (Main Building)
+        addContextBuilding({ x: 8, z: -68, w: 96, h: 20, d: 18, floors: 4, wallMat: matIvory, portico: true, penthouse: true });
+        addContextBuilding({ x: -64, z: -56, w: 24, h: 18, d: 34, floors: 4, wallMat: matIvory, penthouse: false });
+        // West: West Buildings (西1・2号館)
+        addContextBuilding({ x: -74, z: -2, w: 22, h: 23, d: 46, floors: 5, wallMat: matCoolCon, penthouse: true });
+        addContextBuilding({ x: -72, z: 54, w: 26, h: 19, d: 22, floors: 4, wallMat: matWarmCon, penthouse: false });
+        // South: South Academic Buildings (南2・3・4号館)
+        addContextBuilding({ x: -16, z: 66, w: 44, h: 21, d: 18, floors: 5, wallMat: matWarmCon, penthouse: true });
+        addContextBuilding({ x: 40, z: 66, w: 40, h: 25, d: 18, floors: 6, wallMat: matBrick, penthouse: true });
+        // South-East Wing
+        addContextBuilding({ x: 100, z: 46, w: 28, h: 24, d: 30, floors: 6, wallMat: matCoolCon, penthouse: true });
+
+        // East: Real 70th Anniversary Auditorium (70周年記念講堂) loaded from hall70.json
+        fetch('models/hall70.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((hData) => {
+            if (!hData) return;
+            const hall = buildJsonModelGroup(hData);
+            hall.position.set(104, 0, -10);
+            hall.rotation.y = -Math.PI * 0.5;
+            scene.add(hall);
+            hall.traverse((m) => { if (m.isMesh) colliders.push(m); });
+          })
+          .catch(() => {});
+
+        // 3. Campus Trees along Promenade & Lawns
+        const treeCoords = [
+          [-34, 25, 1.15, true], [-18, 25, 1.05, true], [0, 25, 1.12, true], [18, 25, 1.20, true], [36, 25, 1.12, true], [52, 25, 1.08, true],
+          [-24, 43, 1.05, false], [4, 46, 1.15, false], [18, 46, 1.08, false], [46, 43, 1.10, true],
+          [-24, -39, 1.20, false], [-6, -39, 1.08, false], [26, -39, 1.15, false], [44, -39, 1.10, false],
+          [-57, -20, 1.10, true], [-57, 8, 1.05, false], [72, -6, 1.15, false], [72, 16, 1.08, true],
+        ];
+        for (const [tx, tz, sc, aut] of treeCoords) addTree(tx, tz, sc, aut);
+
+        scene.add(group);
+      }
+
+      initCampusViewer({
+        id: 'tsubame',
+        jsonModelUrl: 'models/tsubame_terrace.json',
+        fullGround: true,
+        shadowExtent: 120,
+        spawn: {
+          pos: [48, 1.6, 34],
+          lookAt: [12, 4, 2],
+        },
+        previewCam: {
+          pos: [48, 15, 42],
+          lookAt: [6, 5, 2],
+        },
+        materialOverrides: {
+          '窓ガラス（青みの反射、夜は明かり）': { metallic: 0.35, roughness: 0.08, transparent: false },
+          '妻面の縦長の窓（空を映す青）': { metallic: 0.25, roughness: 0.10, transparent: false },
+          '食堂のガラス（中の木の内装が透ける）': { metallic: 0.20, roughness: 0.12, transparent: true, opacity: 0.58 },
+          '手すり（亜鉛めっきの平鋼の縦格子）': { metallic: 0.55, roughness: 0.35, transparent: true, opacity: 0.65, doubleSide: true },
+          '手すり（濃い灰の縦格子）': { metallic: 0.55, roughness: 0.38, doubleSide: true },
+          '白い庇と鉄骨': { metallic: 0.20, roughness: 0.35 },
+          '屋根（濃い灰色の金属、たて平葺き）': { metallic: 0.45, roughness: 0.42 },
+          'つばめテラスのデッキ（板は東西方向）': { roughness: 0.72 },
+          'テラスのデッキ（ベージュの樹脂木）': { roughness: 0.72 },
+        },
+        buildSurroundings: buildCampusSurroundings,
+      });
+    </script>
+  </body>
+</html>

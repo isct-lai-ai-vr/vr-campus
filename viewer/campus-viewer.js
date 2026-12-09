@@ -4,14 +4,14 @@ import { FBXLoader } from './vendor/FBXLoader.js';
 const NAV_ITEMS = [
   { id: 'home', label: '← 一覧', href: '../' },
   { id: 'collab', label: 'Collaboration Room', href: '../campus/?scene=collab' },
-  { id: 'tsubame', label: 'つばめテラス', href: '../campus/?scene=tsubame' },
+  { id: 'tsubame', label: 'つばめテラス', href: '../tsubame-terrace/' },
   { id: 'library', label: '大岡山図書館', href: '../library/' },
   { id: 'taki-plaza', label: 'Taki Plaza', href: '../taki-plaza/' },
   { id: 'west9', label: '西9号館', href: '../west9/' },
 ];
 
 function createSkyDome() {
-  const skyGeo = new THREE.SphereGeometry(500, 32, 20);
+  const skyGeo = new THREE.SphereGeometry(600, 32, 20);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -60,8 +60,6 @@ function createEnvironment(renderer) {
 }
 
 function createGroundSkirt(bounds, fullGround = false) {
-  // Surround the building footprint with a subtle campus ground plane at y = -0.05
-  // (or a full plane at y = -0.04 when the building has no basement).
   const group = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({
     color: 0x98968f,
@@ -69,7 +67,7 @@ function createGroundSkirt(bounds, fullGround = false) {
     metalness: 0.0,
   });
   if (fullGround) {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), mat);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(0, -0.04, 0);
     mesh.receiveShadow = true;
@@ -85,10 +83,10 @@ function createGroundSkirt(bounds, fullGround = false) {
   const y = -0.06;
 
   const rects = [
-    [(-extent + minX) * 0.5, 0, minX + extent, extent * 2],            // West
-    [(maxX + extent) * 0.5, 0, extent - maxX, extent * 2],             // East
-    [(minX + maxX) * 0.5, (-extent + minZ) * 0.5, maxX - minX, minZ + extent], // North
-    [(minX + maxX) * 0.5, (maxZ + extent) * 0.5, maxX - minX, extent - maxZ],  // South
+    [(-extent + minX) * 0.5, 0, minX + extent, extent * 2],
+    [(maxX + extent) * 0.5, 0, extent - maxX, extent * 2],
+    [(minX + maxX) * 0.5, (-extent + minZ) * 0.5, maxX - minX, minZ + extent],
+    [(minX + maxX) * 0.5, (maxZ + extent) * 0.5, maxX - minX, extent - maxZ],
   ];
 
   for (const [cx, cz, w, d] of rects) {
@@ -119,8 +117,8 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
   };
 
   const map = new Map();
-  for (const s of specs) {
-    const mode = s.mode || 0; // 0=Opaque, 1=Cutout, 3=Transparent
+  for (const s of (specs || [])) {
+    const mode = s.mode || 0;
     const alpha = s.alpha !== undefined ? s.alpha : 1.0;
     const color = s.rgbLinear
       ? new THREE.Color().setRGB(s.rgbLinear[0], s.rgbLinear[1], s.rgbLinear[2], THREE.LinearSRGBColorSpace)
@@ -135,9 +133,7 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
       envMapIntensity: mode === 3 ? 1.35 : 0.85,
     };
 
-    if (s.mainTex) {
-      params.map = loadTex(s.mainTex, true);
-    }
+    if (s.mainTex) params.map = loadTex(s.mainTex, true);
     if (s.normalMap) {
       params.normalMap = loadTex(s.normalMap, false);
       const ns = s.normalScale !== undefined ? s.normalScale : 0.6;
@@ -166,6 +162,48 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
   return map;
 }
 
+export function buildJsonModelGroup(jsonData, overrides) {
+  const group = new THREE.Group();
+  const mats = jsonData.materials.map((m) => {
+    const ov = (overrides && overrides[m.name]) || {};
+    const isGlass = ov.transparent !== undefined
+      ? ov.transparent
+      : (m.rgba[3] < 0.95 || m.name.includes('ガラス') || m.name.includes('手すり（亜鉛'));
+    const isLight = ov.emissive !== undefined || m.name.includes('ライト');
+    const col = new THREE.Color().setRGB(m.rgba[0], m.rgba[1], m.rgba[2], THREE.LinearSRGBColorSpace);
+    const mat = new THREE.MeshStandardMaterial({
+      color: ov.hex ? new THREE.Color(ov.hex) : col,
+      metalness: ov.metallic !== undefined ? ov.metallic : (m.metallic || 0.05),
+      roughness: ov.roughness !== undefined ? ov.roughness : Math.max(0.08, m.roughness || 0.6),
+      envMapIntensity: isGlass ? 1.4 : 0.85,
+      transparent: isGlass,
+      opacity: ov.opacity !== undefined ? ov.opacity : (isGlass ? Math.min(m.rgba[3], 0.55) : 1.0),
+      depthWrite: !isGlass,
+      side: isGlass || ov.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
+    });
+    if (isLight) {
+      mat.emissive = new THREE.Color(1.0, 0.92, 0.78);
+      mat.emissiveIntensity = 1.2;
+    }
+    mat.name = m.name;
+    return mat;
+  });
+  const defaultMat = new THREE.MeshStandardMaterial({ color: 0xc8c6c0, roughness: 0.75 });
+
+  for (const g of jsonData.groups) {
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
+    geom.computeVertexNormals();
+    const mat = (g.mat >= 0 && g.mat < mats.length) ? mats[g.mat] : defaultMat;
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.name = mat.name || ('group_' + g.mat);
+    mesh.castShadow = !mat.transparent;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
+}
+
 export function initCampusViewer(config) {
   const params = new URLSearchParams(location.search);
   const previewMode = params.get('preview') === '1';
@@ -192,7 +230,6 @@ export function initCampusViewer(config) {
     if (mn) mn.style.display = 'block';
   }
 
-  // Build bottom-left navigation matching campus/index.html
   for (const item of NAV_ITEMS) {
     const a = document.createElement('a');
     a.href = item.href;
@@ -200,6 +237,10 @@ export function initCampusViewer(config) {
     if (item.id === config.id) {
       a.classList.add('active');
       a.addEventListener('click', (e) => e.preventDefault());
+    } else {
+      a.addEventListener('click', () => {
+        if (document.pointerLockElement) document.exitPointerLock();
+      });
     }
     travelEl.appendChild(a);
   }
@@ -217,15 +258,15 @@ export function initCampusViewer(config) {
   // Scene & Camera
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9fc2e4);
-  scene.fog = new THREE.FogExp2(0xc4d8ea, 0.0022);
+  scene.fog = new THREE.FogExp2(0xc4d8ea, 0.0018);
   scene.environment = createEnvironment(renderer);
   scene.add(createSkyDome());
 
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1200);
   camera.rotation.order = 'YXZ';
 
   // Lighting
-  const hemi = new THREE.HemisphereLight(0xd4e8ff, 0x6f6b64, 0.9);
+  const hemi = new THREE.HemisphereLight(0xd4e8ff, 0x6f6b64, 0.92);
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight(0xfff5e6, 2.0);
@@ -233,8 +274,8 @@ export function initCampusViewer(config) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 10;
-  sun.shadow.camera.far = 260;
-  const d = config.shadowExtent || 65;
+  sun.shadow.camera.far = 320;
+  const d = config.shadowExtent || 75;
   sun.shadow.camera.left = -d;
   sun.shadow.camera.right = d;
   sun.shadow.camera.top = d;
@@ -247,7 +288,6 @@ export function initCampusViewer(config) {
   fillLight.position.set(-45, 30, -40);
   scene.add(fillLight);
 
-  // Interior preview lights from Sync scripts
   if (config.previewLights) {
     for (const pl of config.previewLights) {
       const light = new THREE.PointLight(0xfff6e8, 2.5, 18, 1.6);
@@ -256,24 +296,29 @@ export function initCampusViewer(config) {
     }
   }
 
-  // Player state
-  const EYE_HEIGHT = 1.68;
-  const WALK_SPEED = 5.5;
-  const RUN_MULT = 2.1;
-  const GRAVITY = 22.0;
-  const JUMP_VEL = 7.4;
+  // Movement settings aligned with CollabRoom.FirstPersonController (Unity)
+  const moveCfg = config.move || {};
+  const EYE_HEIGHT = 1.6;
+  const WALK_SPEED = moveCfg.walkSpeed ?? 2.4;
+  const RUN_SPEED = moveCfg.runSpeed ?? 5.5;
+  const FLY_SPEED = moveCfg.flySpeed ?? 5.0;
+  const FLY_RUN_SPEED = moveCfg.flyRunSpeed ?? 11.0;
+  const GRAVITY = 9.81;
+  const JUMP_HEIGHT = 0.5;
+  const JUMP_VEL = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT); // ~3.13 m/s (matches Unity)
+  const MOUSE_SENS = 0.0020; // matches Unity mouseSensitivity = 2
+  const PLAYER_RADIUS = 0.25;
+  const STEP_OFFSET = 0.35;
 
   const state = {
     loaded: false,
-    active: false,
+    locked: false,
     flyMode: false,
     yaw: 0,
     pitch: 0,
     velY: 0,
+    velHoriz: new THREE.Vector3(),
     grounded: false,
-    dragging: false,
-    lastX: 0,
-    lastY: 0,
     keys: new Set(),
     spawnPos: new THREE.Vector3(...config.spawn.pos),
     spawnLook: new THREE.Vector3(...config.spawn.lookAt),
@@ -289,6 +334,7 @@ export function initCampusViewer(config) {
 
   function respawn() {
     state.velY = 0;
+    state.velHoriz.set(0, 0, 0);
     state.flyMode = false;
     applyLookAt(state.spawnPos, state.spawnLook);
     updateBadge();
@@ -298,11 +344,10 @@ export function initCampusViewer(config) {
     if (!state.loaded || previewMode) return;
     modeBadge.style.display = 'block';
     modeBadge.textContent = state.flyMode
-      ? '飛行モード / Fly Mode (F で解除 · Q/E 上下)'
+      ? '飛行モード / Fly Mode (F で解除 · Q/E 下降/上昇 · Shift 加速)'
       : '歩行モード / Walk Mode (F で飛行 · R リスポーン · H ヘルプ)';
   }
 
-  // Allow custom camera override via ?cam=x,y,z,tx,ty,tz
   const camParam = params.get('cam');
   if (camParam) {
     const nums = camParam.split(',').map(Number);
@@ -316,173 +361,182 @@ export function initCampusViewer(config) {
   }
   applyLookAt(state.spawnPos, state.spawnLook);
 
-  // Load FBX
+  // Load model (FBX or Blender-exported JSON)
   const colliders = [];
   const hiddenMeshes = new Set(config.colliderOnlyMeshes || []);
   const noColliderMeshes = new Set(config.noColliderMeshes || []);
-  const materialsMap = buildMaterialMap(
-    config.materials,
-    config.texturesBase || '',
-    renderer.capabilities.getMaxAnisotropy()
-  );
 
-  const loader = new FBXLoader();
-  loader.load(
-    config.fbxUrl,
-    (root) => {
-      // Check scale (guard against cm vs m unit factor)
-      if (config.modelRotationY) {
-        root.rotation.y = config.modelRotationY;
-      }
-      root.updateMatrixWorld(true);
-      let box = new THREE.Box3().setFromObject(root);
-      const rawSize = box.getSize(new THREE.Vector3());
-      if (rawSize.y > 120) {
-        root.scale.setScalar(0.01);
-        root.updateMatrixWorld(true);
-        box = new THREE.Box3().setFromObject(root);
-      }
+  function finishSetup(root, matched, unmatched) {
+    scene.add(root);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
 
-      const matched = [];
-      const unmatched = [];
-      root.traverse((obj) => {
-        if (!obj.isMesh) return;
-        const name = obj.name;
-        if (hiddenMeshes.has(name)) {
-          obj.visible = false;
-          colliders.push(obj);
-          return;
-        }
-        let mat = materialsMap.get(name);
-        if (!mat && config.materialKeyMode === 'stripPrefix') {
-          const idx = name.indexOf('_');
-          if (idx > 0) mat = materialsMap.get(name.slice(idx + 1));
-        }
-        if (!mat && obj.material && !Array.isArray(obj.material) && obj.material.name) {
-          mat = materialsMap.get(obj.material.name);
-        }
-        if (mat) {
-          obj.material = mat;
-          matched.push(name);
-        } else {
-          unmatched.push(name);
-        }
-        const isTransparent = mat && mat.transparent;
-        obj.castShadow = !isTransparent && !noColliderMeshes.has(name);
-        obj.receiveShadow = true;
-        if (!noColliderMeshes.has(name)) {
-          colliders.push(obj);
-        }
-      });
+    const skirt = createGroundSkirt(box, !!config.fullGround);
+    scene.add(skirt);
+    skirt.traverse((m) => { if (m.isMesh) colliders.push(m); });
 
-      scene.add(root);
-      const skirt = createGroundSkirt(box, !!config.fullGround);
-      scene.add(skirt);
-      skirt.traverse((m) => { if (m.isMesh) colliders.push(m); });
-
-      // Center sun shadow frustum around building
-      const center = box.getCenter(new THREE.Vector3());
-      sun.target.position.copy(center);
-      scene.add(sun.target);
-      sun.position.set(center.x + 58, center.y + 88, center.z + 52);
-
-      // Expose diagnostics for verification
-      window.__VR_CAMPUS_DEBUG = {
-        id: config.id,
-        boundsMin: box.min.toArray(),
-        boundsMax: box.max.toArray(),
-        size: box.getSize(new THREE.Vector3()).toArray(),
-        matchedCount: matched.length,
-        unmatched,
-        colliderCount: colliders.length,
-        setCamera: (px, py, pz, tx, ty, tz) => {
-          state.flyMode = true;
-          applyLookAt(new THREE.Vector3(px, py, pz), new THREE.Vector3(tx, ty, tz));
-          renderer.render(scene, camera);
-        },
-      };
-
-      state.loaded = true;
-      progressWrap.style.display = 'none';
-      startBtn.style.display = 'block';
-      updateBadge();
-    },
-    (xhr) => {
-      if (xhr.total > 0) {
-        progressBar.style.width = Math.min(100, (xhr.loaded / xhr.total) * 100) + '%';
-      } else {
-        progressBar.style.width = '65%';
-      }
-    },
-    (err) => {
-      console.error(err);
-      showError('モデルの読み込みに失敗しました / Failed to load 3D model: ' + (err?.message || err));
+    if (typeof config.buildSurroundings === 'function') {
+      config.buildSurroundings(THREE, scene, colliders, box);
     }
-  );
 
-  // Input & Pointer Lock
+    const center = box.getCenter(new THREE.Vector3());
+    sun.target.position.copy(center);
+    scene.add(sun.target);
+    sun.position.set(center.x + 58, center.y + 88, center.z + 52);
+
+    window.__VR_CAMPUS_DEBUG = {
+      id: config.id,
+      boundsMin: box.min.toArray(),
+      boundsMax: box.max.toArray(),
+      size: box.getSize(new THREE.Vector3()).toArray(),
+      matchedCount: matched.length,
+      unmatched,
+      colliderCount: colliders.length,
+    };
+
+    state.loaded = true;
+    progressWrap.style.display = 'none';
+    startBtn.style.display = 'block';
+    updateBadge();
+  }
+
+  if (config.jsonModelUrl) {
+    progressBar.style.width = '40%';
+    fetch(config.jsonModelUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        progressBar.style.width = '80%';
+        return res.json();
+      })
+      .then((jsonData) => {
+        const root = buildJsonModelGroup(jsonData, config.materialOverrides);
+        if (config.modelRotationY) root.rotation.y = config.modelRotationY;
+        const matched = [];
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          matched.push(obj.name);
+          if (!noColliderMeshes.has(obj.name)) colliders.push(obj);
+        });
+        finishSetup(root, matched, []);
+      })
+      .catch((err) => {
+        console.error(err);
+        showError('モデルの読み込みに失敗しました / Failed to load 3D model: ' + (err?.message || err));
+      });
+  } else {
+    const materialsMap = buildMaterialMap(
+      config.materials,
+      config.texturesBase || '',
+      renderer.capabilities.getMaxAnisotropy()
+    );
+    const loader = new FBXLoader();
+    loader.load(
+      config.fbxUrl,
+      (root) => {
+        if (config.modelRotationY) root.rotation.y = config.modelRotationY;
+        root.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(root);
+        if (box.getSize(new THREE.Vector3()).y > 120) {
+          root.scale.setScalar(0.01);
+          root.updateMatrixWorld(true);
+        }
+
+        const matched = [];
+        const unmatched = [];
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const name = obj.name;
+          if (hiddenMeshes.has(name)) {
+            obj.visible = false;
+            colliders.push(obj);
+            return;
+          }
+          let mat = materialsMap.get(name);
+          if (!mat && config.materialKeyMode === 'stripPrefix') {
+            const idx = name.indexOf('_');
+            if (idx > 0) mat = materialsMap.get(name.slice(idx + 1));
+          }
+          if (!mat && obj.material && !Array.isArray(obj.material) && obj.material.name) {
+            mat = materialsMap.get(obj.material.name);
+          }
+          if (mat) {
+            obj.material = mat;
+            matched.push(name);
+          } else {
+            unmatched.push(name);
+          }
+          const isTransparent = mat && mat.transparent;
+          obj.castShadow = !isTransparent && !noColliderMeshes.has(name);
+          obj.receiveShadow = true;
+          if (!noColliderMeshes.has(name)) colliders.push(obj);
+        });
+
+        finishSetup(root, matched, unmatched);
+      },
+      (xhr) => {
+        if (xhr.total > 0) progressBar.style.width = Math.min(100, (xhr.loaded / xhr.total) * 100) + '%';
+        else progressBar.style.width = '65%';
+      },
+      (err) => {
+        console.error(err);
+        showError('モデルの読み込みに失敗しました / Failed to load 3D model: ' + (err?.message || err));
+      }
+    );
+  }
+
+  // Pointer Lock & Input (exact match to Unity WebGL behavior: pause immediately on Esc)
   canvas.addEventListener('mousedown', (e) => {
-    if (!state.loaded || previewMode) return;
-    if (e.button !== 0) return;
+    if (!state.loaded || previewMode || e.button !== 0) return;
     overlay.classList.add('hidden');
-    state.active = true;
-    state.dragging = true;
-    state.lastX = e.clientX;
-    state.lastY = e.clientY;
     if (canvas.requestPointerLock) {
       try { canvas.requestPointerLock(); } catch (_) {}
     }
   });
 
-  window.addEventListener('mouseup', () => {
-    state.dragging = false;
-  });
-
   window.addEventListener('mousemove', (e) => {
-    if (!state.loaded || previewMode) return;
-    let dx = 0;
-    let dy = 0;
-    if (document.pointerLockElement === canvas) {
-      dx = e.movementX;
-      dy = e.movementY;
-    } else if (state.dragging) {
-      dx = e.clientX - state.lastX;
-      dy = e.clientY - state.lastY;
-      state.lastX = e.clientX;
-      state.lastY = e.clientY;
-    } else {
-      return;
-    }
-    const sens = 0.0022;
-    state.yaw -= dx * sens;
-    state.pitch = THREE.MathUtils.clamp(state.pitch - dy * sens, -Math.PI * 0.48, Math.PI * 0.48);
+    if (!state.loaded || previewMode || !state.locked) return;
+    state.yaw -= e.movementX * MOUSE_SENS;
+    state.pitch = THREE.MathUtils.clamp(state.pitch - e.movementY * MOUSE_SENS, -Math.PI * 0.47, Math.PI * 0.47);
     camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
   });
 
   document.addEventListener('pointerlockchange', () => {
     if (!state.loaded || previewMode) return;
-    if (document.pointerLockElement === canvas) {
+    state.locked = (document.pointerLockElement === canvas);
+    if (state.locked) {
       overlay.classList.add('hidden');
-      state.active = true;
     } else {
+      state.keys.clear();
+      state.velHoriz.set(0, 0, 0);
       startBtn.textContent = 'クリックして再開 · Click to resume';
       overlay.classList.remove('hidden');
     }
   });
 
+  window.addEventListener('blur', () => {
+    state.keys.clear();
+    state.velHoriz.set(0, 0, 0);
+  });
+
   window.addEventListener('keydown', (e) => {
-    const code = e.code;
-    state.keys.add(code);
     if (!state.loaded || previewMode) return;
-    if (code === 'KeyF') {
+    const code = e.code;
+    if (code === 'KeyH') {
+      overlay.classList.toggle('hidden');
+      return;
+    }
+    if (!state.locked) return;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
+      e.preventDefault();
+    }
+    state.keys.add(code);
+    if (code === 'KeyF' && !e.repeat) {
       state.flyMode = !state.flyMode;
       state.velY = 0;
       updateBadge();
-    } else if (code === 'KeyR') {
+    } else if (code === 'KeyR' && !e.repeat) {
       respawn();
-    } else if (code === 'KeyH') {
-      overlay.classList.toggle('hidden');
-    } else if (code === 'Space' && !state.flyMode && state.grounded) {
+    } else if (code === 'Space' && !e.repeat && !state.flyMode && state.grounded) {
       state.velY = JUMP_VEL;
       state.grounded = false;
     }
@@ -503,13 +557,71 @@ export function initCampusViewer(config) {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Physics helpers
+  // CharacterController-style collision & sliding helpers
   const downRay = new THREE.Raycaster();
   const moveRay = new THREE.Raycaster();
   const downDir = new THREE.Vector3(0, -1, 0);
   const forward = new THREE.Vector3();
   const right = new THREE.Vector3();
-  const moveVec = new THREE.Vector3();
+  const desired = new THREE.Vector3();
+  const probeOrigin = new THREE.Vector3();
+  const hitNormal = new THREE.Vector3();
+  const worldNormalMat = new THREE.Matrix3();
+
+  function moveWithWallSlide(delta) {
+    const len = delta.length();
+    if (len < 1e-5) return;
+    const step = delta.clone();
+
+    // Up to 2 iterations to slide smoothly along walls and corners
+    for (let iter = 0; iter < 2; iter++) {
+      const slen = step.length();
+      if (slen < 1e-5) break;
+      const dir = step.clone().divideScalar(slen);
+      let closest = null;
+
+      // Probe at knee (feet + 0.55m, clears STEP_OFFSET) and chest (feet + 1.25m)
+      const heights = [EYE_HEIGHT - 0.55, EYE_HEIGHT - 1.25];
+      for (const dy of heights) {
+        probeOrigin.set(camera.position.x, camera.position.y - dy, camera.position.z);
+        moveRay.set(probeOrigin, dir);
+        moveRay.near = 0.02;
+        moveRay.far = slen + PLAYER_RADIUS;
+        const hits = moveRay.intersectObjects(colliders, false);
+        if (hits.length > 0 && (!closest || hits[0].distance < closest.distance)) {
+          closest = hits[0];
+        }
+      }
+
+      if (!closest) {
+        camera.position.add(step);
+        break;
+      }
+
+      // Advance up to skin distance
+      const safeDist = Math.max(0, closest.distance - PLAYER_RADIUS);
+      if (safeDist > 0) camera.position.addScaledVector(dir, safeDist);
+
+      // Compute horizontal wall normal and project remaining step to slide smoothly
+      if (closest.face) {
+        worldNormalMat.getNormalMatrix(closest.object.matrixWorld);
+        hitNormal.copy(closest.face.normal).applyMatrix3(worldNormalMat).normalize();
+        hitNormal.y = 0;
+        if (hitNormal.lengthSq() > 0.01) {
+          hitNormal.normalize();
+          const rem = slen - safeDist;
+          const remVec = dir.multiplyScalar(rem);
+          const into = remVec.dot(hitNormal);
+          if (into < 0) {
+            remVec.addScaledVector(hitNormal, -into);
+          }
+          step.copy(remVec);
+          continue;
+        }
+      }
+      break;
+    }
+  }
 
   let prevTime = performance.now();
   function animate(now) {
@@ -517,61 +629,54 @@ export function initCampusViewer(config) {
     const dt = Math.min((now - prevTime) / 1000, 0.05);
     prevTime = now;
 
-    if (state.loaded && !previewMode && (state.active || document.pointerLockElement === canvas)) {
+    if (state.loaded && !previewMode && state.locked) {
       const k = state.keys;
       const fIn = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
       const rIn = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
-      const speed = WALK_SPEED * (k.has('ShiftLeft') || k.has('ShiftRight') ? RUN_MULT : 1.0);
+      const running = k.has('ShiftLeft') || k.has('ShiftRight');
+
+      // Horizontal yaw-aligned forward/right (consistent between Walk and Fly, matching Unity FirstPersonController)
+      forward.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+      right.set(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+
+      desired.set(0, 0, 0)
+        .addScaledVector(forward, fIn)
+        .addScaledVector(right, rIn);
+      if (desired.lengthSq() > 0) desired.normalize();
 
       if (state.flyMode) {
-        camera.getWorldDirection(forward);
-        right.crossVectors(forward, camera.up).normalize();
-        const uIn = (k.has('KeyE') || k.has('Space') ? 1 : 0) - (k.has('KeyQ') || k.has('ControlLeft') ? 1 : 0);
-        moveVec.set(0, 0, 0)
-          .addScaledVector(forward, fIn)
-          .addScaledVector(right, rIn);
-        moveVec.y += uIn;
-        if (moveVec.lengthSq() > 0) {
-          moveVec.normalize().multiplyScalar(speed * 1.45 * dt);
-          camera.position.add(moveVec);
-        }
+        const speed = running ? FLY_RUN_SPEED : FLY_SPEED;
+        const uIn = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
+        desired.multiplyScalar(speed);
+        const targetVy = uIn * speed * 0.85;
+        const smooth = 1 - Math.exp(-14 * dt);
+        state.velHoriz.lerp(desired, smooth);
+        state.velY = THREE.MathUtils.lerp(state.velY, targetVy, smooth);
+        camera.position.addScaledVector(state.velHoriz, dt);
+        camera.position.y += state.velY * dt;
       } else {
-        // Horizontal walking direction from yaw only
-        forward.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
-        right.set(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
-        moveVec.set(0, 0, 0)
-          .addScaledVector(forward, fIn)
-          .addScaledVector(right, rIn);
+        const speed = running ? RUN_SPEED : WALK_SPEED;
+        desired.multiplyScalar(speed);
+        const smooth = 1 - Math.exp(-16 * dt);
+        state.velHoriz.lerp(desired, smooth);
 
-        if (moveVec.lengthSq() > 0) {
-          moveVec.normalize();
-          const dist = speed * dt;
-          // Waist-height wall collision check
-          const waistOrigin = camera.position.clone();
-          waistOrigin.y -= 0.7;
-          moveRay.set(waistOrigin, moveVec);
-          moveRay.near = 0.05;
-          moveRay.far = dist + 0.45;
-          const hits = moveRay.intersectObjects(colliders, false);
-          if (hits.length === 0) {
-            camera.position.addScaledVector(moveVec, dist);
-          }
+        if (state.velHoriz.lengthSq() > 1e-4) {
+          moveWithWallSlide(state.velHoriz.clone().multiplyScalar(dt));
         }
 
-        // Gravity & floor/ramp snapping
+        // Gravity & step/ramp floor following (Unity CharacterController feel)
         state.velY -= GRAVITY * dt;
         camera.position.y += state.velY * dt;
 
-        const footOrigin = camera.position.clone();
-        footOrigin.y -= 0.35; // cast from chest down so steps/ramps up to ~0.7m are climbable
-        downRay.set(footOrigin, downDir);
+        const footRayY = camera.position.y - (EYE_HEIGHT - STEP_OFFSET - 0.25);
+        downRay.set(new THREE.Vector3(camera.position.x, footRayY, camera.position.z), downDir);
         downRay.near = 0.01;
-        downRay.far = EYE_HEIGHT + 0.6;
+        downRay.far = STEP_OFFSET + 0.85;
         const groundHits = downRay.intersectObjects(colliders, false);
         if (groundHits.length > 0) {
           const floorY = groundHits[0].point.y;
           const targetCamY = floorY + EYE_HEIGHT;
-          if (camera.position.y <= targetCamY + 0.12 && state.velY <= 0) {
+          if (camera.position.y <= targetCamY + 0.14 && state.velY <= 0) {
             camera.position.y = targetCamY;
             state.velY = 0;
             state.grounded = true;
