@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>西9号館 · VR Campus</title>
+    <link rel="stylesheet" href="../viewer/campus-viewer.css">
+  </head>
+  <body>
+    <canvas id="viewer-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>西9号館</h1>
+        <div class="sub">West 9 Building · VR Campus</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>ジャンプ / Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>リスポーン / Respawn</td><td><kbd>R</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン<br>buttons at bottom-left</td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <div id="mode-badge"></div>
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel"></div>
+    <div id="warning"></div>
+
+    <script type="module">
+      import { initCampusViewer } from '../viewer/campus-viewer.js';
+
+      initCampusViewer({
+        id: 'west9',
+        fbxUrl: 'models/West9.fbx',
+        texturesBase: 'textures/',
+        materialKeyMode: 'stripPrefix',
+        fullGround: true,
+        shadowExtent: 95,
+        spawn: {
+          pos: [42, 1.68, 48],
+          lookAt: [36, 8, 5],
+        },
+        previewCam: {
+          pos: [100, 24, 62],
+          lookAt: [40, 16, 0],
+        },
+        materials: [
+          { name: 'W9_BrickTile', rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.85, mainTex: 'W9_BrickTile_Albedo.jpg', normalMap: 'W9_BrickTile_Normal.jpg', normalScale: 0.85 },
+          { name: 'W9_Glass',     rgbLinear: [1, 1, 1], metallic: 0.1, roughness: 0.08, mainTex: 'W9_Glass_Albedo.jpg' },
+          { name: 'W9_Ivy',       rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.60, mainTex: 'W9_Ivy_Albedo.jpg', normalMap: 'W9_Ivy_Normal.jpg', normalScale: 0.85 },
+          { name: 'W9_LowWall',   rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.80, mainTex: 'W9_LowWall_Albedo.jpg', normalMap: 'W9_LowWall_Normal.jpg', normalScale: 0.8 },
+          { name: 'W9_PCPanel',   rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.80, mainTex: 'W9_PCPanel_Albedo.jpg', normalMap: 'W9_PCPanel_Normal.jpg', normalScale: 0.8 },
+          { name: 'W9_ガラスの手すり（半透明）',         rgbLinear: [0.55, 0.65, 0.66], metallic: 0.0,  roughness: 0.06, mode: 3, alpha: 0.45 },
+          { name: 'W9_サッシ（濃い灰）',                 rgbLinear: [0.12, 0.13, 0.14], metallic: 0.70, roughness: 0.40 },
+          { name: 'W9_ホールの横ルーバー（ブロンズ）',   rgbLinear: [0.20, 0.15, 0.11], metallic: 0.60, roughness: 0.45, doubleSide: true },
+          { name: 'W9_ホール下部の壁（灰色がかったクリーム色）', rgbLinear: [0.36, 0.33, 0.27], metallic: 0.0, roughness: 0.85, mainTex: 'W9_Plaster_Albedo.jpg', normalMap: 'W9_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'W9_ホール屋根の縁（アルミのパネル）', rgbLinear: [0.50, 0.51, 0.51], metallic: 0.70, roughness: 0.35 },
+          { name: 'W9_ホール屋根（濃い灰）',             rgbLinear: [0.10, 0.10, 0.10], metallic: 0.20, roughness: 0.70, mainTex: 'W9_Plaster_Albedo.jpg', normalMap: 'W9_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'W9_室外機（白）',                     rgbLinear: [0.78, 0.78, 0.76], metallic: 0.0,  roughness: 0.60 },
+          { name: 'W9_屋上の防水（青緑、空撮の写真）',   rgbLinear: [0.10, 0.25, 0.22], metallic: 0.0,  roughness: 0.90, mainTex: 'W9_Plaster_Albedo.jpg', normalMap: 'W9_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'W9_張り出しの鉄骨（濃い灰）',         rgbLinear: [0.14, 0.14, 0.14], metallic: 0.60, roughness: 0.45 },
+          { name: 'W9_手すり・設備（アルミ）',           rgbLinear: [0.62, 0.63, 0.64], metallic: 0.80, roughness: 0.40 },
+          { name: 'W9_抜けの天井（濃い灰）',             rgbLinear: [0.09, 0.09, 0.09], metallic: 0.0,  roughness: 0.70, mainTex: 'W9_Plaster_Albedo.jpg', normalMap: 'W9_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'W9_暗いガラス（階段室・1階）',       rgbLinear: [0.03, 0.04, 0.05], metallic: 0.30, roughness: 0.08 },
+          { name: 'W9_最上部の焦げ茶の金属パネル',       rgbLinear: [0.075, 0.052, 0.04], metallic: 0.50, roughness: 0.45 },
+          { name: 'W9_鏡のような黒いガラス（妻面）',     rgbLinear: [0.02, 0.025, 0.03], metallic: 0.85, roughness: 0.05 },
+        ],
+      });
+    </script>
+  </body>
+</html>

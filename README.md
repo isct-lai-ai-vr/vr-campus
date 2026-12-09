@@ -7,6 +7,7 @@
 - **つばめテラス（Tsubame Terrace）** — Unity WebGL
 - **大岡山図書館（Ookayama Library）** — Three.js Web 3D（`Library_HighQ.unitypackage` より分離）
 - **Taki Plaza（Hisao & Hiroko Taki Plaza）** — Three.js Web 3D（`TakiPlaza_HighQ.unitypackage` より分離）
+- **西9号館（West 9 Building）** — Three.js Web 3D（`West9_2026-10-28.unitypackage` より構築）
 
 ## 構成
 
@@ -25,6 +26,10 @@ vr-campus/
 ├── taki-plaza/                 Taki Plaza の Web 3D 展示ページ
 │   ├── index.html
 │   └── models/TakiPlaza_HighQ.fbx
+├── west9/                      西9号館の Web 3D 展示ページ
+│   ├── index.html
+│   ├── models/West9.fbx
+│   └── textures/
 ├── viewer/                     共通 Web 3D ウォークスルービューア（ローカル Three.js 同梱）
 ├── Library_HighQ.unitypackage  分離済み大岡山図書館 Unity パッケージ
 ├── TakiPlaza_HighQ.unitypackage 分離済み Taki Plaza Unity パッケージ

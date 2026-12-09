@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { id: 'tsubame', label: 'つばめテラス', href: '../campus/?scene=tsubame' },
   { id: 'library', label: '大岡山図書館', href: '../library/' },
   { id: 'taki-plaza', label: 'Taki Plaza', href: '../taki-plaza/' },
+  { id: 'west9', label: '西9号館', href: '../west9/' },
 ];
 
 function createSkyDome() {
@@ -58,15 +59,23 @@ function createEnvironment(renderer) {
   return envTex;
 }
 
-function createGroundSkirt(bounds) {
+function createGroundSkirt(bounds, fullGround = false) {
   // Surround the building footprint with a subtle campus ground plane at y = -0.05
-  // leaving the building footprint itself open so basement (B1F) entrances are never covered.
+  // (or a full plane at y = -0.04 when the building has no basement).
   const group = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({
     color: 0x98968f,
     roughness: 0.92,
     metalness: 0.0,
   });
+  if (fullGround) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(0, -0.04, 0);
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return group;
+  }
   const pad = 0.05;
   const minX = bounds.min.x - pad;
   const maxX = bounds.max.x + pad;
@@ -113,10 +122,16 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
   for (const s of specs) {
     const mode = s.mode || 0; // 0=Opaque, 1=Cutout, 3=Transparent
     const alpha = s.alpha !== undefined ? s.alpha : 1.0;
+    const color = s.rgbLinear
+      ? new THREE.Color().setRGB(s.rgbLinear[0], s.rgbLinear[1], s.rgbLinear[2], THREE.LinearSRGBColorSpace)
+      : new THREE.Color(s.hex || '#ffffff');
+    const roughness = s.roughness !== undefined
+      ? Math.max(0.05, s.roughness)
+      : Math.max(0.06, 1.0 - (s.smoothness ?? 0.2));
     const params = {
-      color: new THREE.Color(s.hex),
+      color,
       metalness: s.metallic ?? 0.0,
-      roughness: Math.max(0.06, 1.0 - (s.smoothness ?? 0.2)),
+      roughness,
       envMapIntensity: mode === 3 ? 1.35 : 0.85,
     };
 
@@ -125,7 +140,8 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
     }
     if (s.normalMap) {
       params.normalMap = loadTex(s.normalMap, false);
-      params.normalScale = new THREE.Vector2(0.6, 0.6);
+      const ns = s.normalScale !== undefined ? s.normalScale : 0.6;
+      params.normalScale = new THREE.Vector2(ns, ns);
     }
     if (mode === 1) {
       params.alphaTest = 0.35;
@@ -218,7 +234,7 @@ export function initCampusViewer(config) {
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 260;
-  const d = 65;
+  const d = config.shadowExtent || 65;
   sun.shadow.camera.left = -d;
   sun.shadow.camera.right = d;
   sun.shadow.camera.top = d;
@@ -315,6 +331,9 @@ export function initCampusViewer(config) {
     config.fbxUrl,
     (root) => {
       // Check scale (guard against cm vs m unit factor)
+      if (config.modelRotationY) {
+        root.rotation.y = config.modelRotationY;
+      }
       root.updateMatrixWorld(true);
       let box = new THREE.Box3().setFromObject(root);
       const rawSize = box.getSize(new THREE.Vector3());
@@ -334,7 +353,14 @@ export function initCampusViewer(config) {
           colliders.push(obj);
           return;
         }
-        const mat = materialsMap.get(name);
+        let mat = materialsMap.get(name);
+        if (!mat && config.materialKeyMode === 'stripPrefix') {
+          const idx = name.indexOf('_');
+          if (idx > 0) mat = materialsMap.get(name.slice(idx + 1));
+        }
+        if (!mat && obj.material && !Array.isArray(obj.material) && obj.material.name) {
+          mat = materialsMap.get(obj.material.name);
+        }
         if (mat) {
           obj.material = mat;
           matched.push(name);
@@ -350,7 +376,7 @@ export function initCampusViewer(config) {
       });
 
       scene.add(root);
-      const skirt = createGroundSkirt(box);
+      const skirt = createGroundSkirt(box, !!config.fullGround);
       scene.add(skirt);
       skirt.traverse((m) => { if (m.isMesh) colliders.push(m); });
 
@@ -358,7 +384,7 @@ export function initCampusViewer(config) {
       const center = box.getCenter(new THREE.Vector3());
       sun.target.position.copy(center);
       scene.add(sun.target);
-      sun.position.set(center.x + 48, center.y + 72, center.z + 42);
+      sun.position.set(center.x + 58, center.y + 88, center.z + 52);
 
       // Expose diagnostics for verification
       window.__VR_CAMPUS_DEBUG = {

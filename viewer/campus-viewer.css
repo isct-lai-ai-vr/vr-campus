@@ -111,18 +111,19 @@ kbd {
   position: fixed;
   right: 14px;
   bottom: 14px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(22, 24, 29, 0.78);
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(22, 24, 29, 0.8);
+  backdrop-filter: blur(8px);
   color: #eceae4;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  z-index: 6;
+  z-index: 15;
 }
 #fs:hover {
-  background: rgba(40, 43, 50, 0.92);
+  background: rgba(40, 43, 50, 0.94);
 }
 #mode-badge {
   position: fixed;
@@ -135,7 +136,7 @@ kbd {
   color: #eceae4;
   font-size: 12.5px;
   pointer-events: none;
-  z-index: 6;
+  z-index: 15;
   display: none;
 }
 #travel {
@@ -144,25 +145,26 @@ kbd {
   bottom: 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
-  z-index: 6;
+  z-index: 15;
   pointer-events: auto;
-  max-width: calc(100vw - 180px);
+  max-width: calc(100vw - 175px);
 }
 #travel a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  min-width: 112px;
-  padding: 10px 16px;
+  white-space: nowrap;
+  padding: 8px 13px;
   border-radius: 10px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  background: rgba(22, 24, 29, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(22, 24, 29, 0.8);
+  backdrop-filter: blur(8px);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }

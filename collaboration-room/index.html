@@ -3,23 +3,23 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Collaboration Room</title>
+    <title>コラボルーム · VR Campus</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #101114; }
       body { font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; color: #eceae4; }
       #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #101114; outline: none; }
       #overlay {
         position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-        background: rgba(10, 11, 14, 0.55); pointer-events: none; transition: opacity .25s;
+        background: rgba(10, 11, 14, 0.55); pointer-events: none; transition: opacity .25s; z-index: 10;
       }
       #overlay.hidden { opacity: 0; }
       .card { max-width: 440px; width: calc(100% - 48px); padding: 28px 28px 24px; border-radius: 14px;
-              background: rgba(22, 24, 29, 0.88); border: 1px solid rgba(255,255,255,0.08); }
+              background: rgba(22, 24, 29, 0.88); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(8px); }
       h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: .02em; }
       .sub { margin: 4px 0 20px; font-size: 14px; color: #a9a6a0; }
       table { width: 100%; border-collapse: collapse; font-size: 14px; }
       td { padding: 5px 0; vertical-align: top; }
-      td:first-child { width: 42%; color: #a9a6a0; }
+      td:first-child { width: 42%; color: #a9a6a0; white-space: nowrap; padding-right: 12px; }
       kbd { display: inline-block; min-width: 1.4em; padding: 1px 6px; margin-right: 2px; border-radius: 5px; text-align: center;
             background: #2a2d34; border: 1px solid #3a3e47; font: 12px/1.6 ui-monospace, Consolas, monospace; color: #eceae4; }
       .start { margin-top: 20px; padding: 11px 0; border-radius: 9px; text-align: center; font-size: 15px; font-weight: 600;
@@ -27,11 +27,21 @@
       .note { margin-top: 12px; font-size: 12px; color: #8d8a84; text-align: center; }
       #progress { margin-top: 20px; height: 6px; border-radius: 3px; background: #2a2d34; overflow: hidden; }
       #progress > div { height: 100%; width: 0; background: #2f6fd6; transition: width .2s; }
-      #fs { position: fixed; right: 14px; bottom: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
-            background: rgba(22,24,29,0.75); color: #eceae4; font-size: 13px; cursor: pointer; display: none; }
-      #fs:hover { background: rgba(40,43,50,0.9); }
-      td:first-child { white-space: nowrap; padding-right: 12px; }
-      /* narrow or short windows (portrait laptops, side panels): tighter card so it never exceeds the viewport */
+      #fs { position: fixed; right: 14px; bottom: 14px; padding: 9px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(22,24,29,0.8); backdrop-filter: blur(8px); color: #eceae4; font: inherit; font-size: 13px; cursor: pointer; display: none; z-index: 15; }
+      #fs:hover { background: rgba(40,43,50,0.94); }
+      #travel { position: fixed; left: 14px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; z-index: 15; pointer-events: auto; max-width: calc(100vw - 175px); }
+      #travel a {
+        display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap;
+        padding: 8px 13px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.34);
+        background: rgba(22,24,29,0.8); backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: 13.5px; cursor: pointer;
+        transition: background .15s, border-color .15s;
+      }
+      #travel a:hover:not(.active) { background: rgba(40,43,50,0.94); border-color: rgba(255,255,255,0.8); }
+      #travel a.active { border-color: #2f6fd6; background: rgba(47,111,214,0.38); cursor: default; }
+      #warning { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: 80%; font-size: 13px; z-index: 20; }
+      #warning div { margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: #8a6d12; color: #fff; }
+      #warning div.error { background: #a32d2d; }
       @media (max-width: 620px), (max-height: 620px) {
         #overlay { align-items: safe center; overflow: auto; padding: 12px 0; }
         .card { padding: 18px 18px 16px; }
@@ -43,10 +53,9 @@
         kbd { font-size: 11px; padding: 0 5px; }
         .start { margin-top: 14px; padding: 9px 0; font-size: 14px; }
         #fs { top: 12px; bottom: auto; }
+        #travel { max-width: calc(100vw - 28px); }
+        #travel a { padding: 7px 10px; font-size: 12.5px; }
       }
-      #warning { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: 80%; font-size: 13px; }
-      #warning div { margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: #8a6d12; color: #fff; }
-      #warning div.error { background: #a32d2d; }
     </style>
   </head>
   <body>
@@ -63,6 +72,7 @@
           <tr><td>照明 / Lights</td><td>スイッチを狙ってクリック<br>Aim at the switch + click</td></tr>
           <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
           <tr><td>スキャンと比較 / Scan</td><td><kbd>G</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン（全5棟）<br>buttons at bottom-left</td></tr>
           <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
         </table>
         <div id="progress"><div></div></div>
@@ -72,6 +82,14 @@
     </div>
 
     <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel">
+      <a href="../">← 一覧</a>
+      <a href="#" class="active" onclick="return false;">Collaboration Room</a>
+      <a href="../campus/?scene=tsubame">つばめテラス</a>
+      <a href="../library/">大岡山図書館</a>
+      <a href="../taki-plaza/">Taki Plaza</a>
+      <a href="../west9/">西9号館</a>
+    </div>
     <div id="warning"></div>
 
     <script src="Build/WebGL.loader.js"></script>
@@ -83,6 +101,12 @@
       const start = document.querySelector("#start");
       const fs = document.querySelector("#fs");
       let started = false;
+
+      for (const a of document.querySelectorAll("#travel a:not(.active)")) {
+        a.addEventListener("click", () => {
+          if (document.pointerLockElement) document.exitPointerLock();
+        });
+      }
 
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
         document.querySelector("#mobile-note").style.display = "block";
@@ -124,7 +148,10 @@
         progress.style.display = "none";
         start.style.display = "block";
         fs.style.display = "block";
-        fs.onclick = () => unityInstance.SetFullscreen(1);
+        fs.onclick = () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen();
+        };
       })
       .catch((message) => showBanner(String(message), "error"));
     </script>
