@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VR Campus</title>
+    <meta name="description" content="ブラウザで歩けるキャンパスの部屋 / Rooms of the campus you can walk through in your browser">
+    <style>
+      :root { --bg: #101114; --card: #181a1f; --line: rgba(255,255,255,0.08); --text: #eceae4; --muted: #a9a6a0; --accent: #2f6fd6; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--text);
+                   font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+      main { max-width: 960px; margin: 0 auto; padding: 56px 20px 64px; }
+      h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: .01em; }
+      .lead { margin: 8px 0 36px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+      .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+      .room { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line);
+              border-radius: 14px; overflow: hidden; transition: border-color .15s, transform .15s; }
+      .room:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
+      .room img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222; }
+      .body { padding: 16px 18px 18px; }
+      .room h2 { margin: 0; font-size: 19px; font-weight: 600; }
+      .room .en { margin: 2px 0 10px; color: var(--muted); font-size: 13px; }
+      .room p { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: #d6d3cc; }
+      .enter { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; }
+      .note { margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>VR Campus</h1>
+      <p class="lead">3D スキャンをもとに再現したキャンパスの部屋を、ブラウザの中で歩いて見学できます。<br>
+        Walk through rooms of the campus, rebuilt from 3D scans, right in your browser.</p>
+
+      <div class="rooms">
+        <a class="room" href="collaboration-room/">
+          <img src="assets/collaboration-room.jpg" alt="コラボルームの室内 / Inside the collaboration room" loading="lazy">
+          <div class="body">
+            <h2>コラボルーム</h2>
+            <div class="en">Collaboration Room</div>
+            <p>U 字型の会議テーブル、ホワイトボード、窓際のブラインドまで再現。照明スイッチで明かりを消したり、椅子を押して動かしたりできます。</p>
+            <span class="enter">入る · Enter →</span>
+          </div>
+        </a>
+      </div>
+
+      <p class="note">PC（キーボード・マウス）推奨。初回は約 30 MB を読み込みます。<br>
+        Best on a PC with keyboard and mouse. The first visit downloads about 30 MB.</p>
+    </main>
+  </body>
+</html>

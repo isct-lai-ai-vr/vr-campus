@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #101114; }
+      body { font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; color: #eceae4; }
+      #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #101114; outline: none; }
+      #overlay {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: rgba(10, 11, 14, 0.55); pointer-events: none; transition: opacity .25s;
+      }
+      #overlay.hidden { opacity: 0; }
+      .card { max-width: 440px; width: calc(100% - 48px); padding: 28px 28px 24px; border-radius: 14px;
+              background: rgba(22, 24, 29, 0.88); border: 1px solid rgba(255,255,255,0.08); }
+      h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: .02em; }
+      .sub { margin: 4px 0 20px; font-size: 14px; color: #a9a6a0; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      td { padding: 5px 0; vertical-align: top; }
+      td:first-child { width: 42%; color: #a9a6a0; }
+      kbd { display: inline-block; min-width: 1.4em; padding: 1px 6px; margin-right: 2px; border-radius: 5px; text-align: center;
+            background: #2a2d34; border: 1px solid #3a3e47; font: 12px/1.6 ui-monospace, Consolas, monospace; color: #eceae4; }
+      .start { margin-top: 20px; padding: 11px 0; border-radius: 9px; text-align: center; font-size: 15px; font-weight: 600;
+               background: #2f6fd6; color: #fff; }
+      .note { margin-top: 12px; font-size: 12px; color: #8d8a84; text-align: center; }
+      #progress { margin-top: 20px; height: 6px; border-radius: 3px; background: #2a2d34; overflow: hidden; }
+      #progress > div { height: 100%; width: 0; background: #2f6fd6; transition: width .2s; }
+      #fs { position: fixed; right: 14px; bottom: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(22,24,29,0.75); color: #eceae4; font-size: 13px; cursor: pointer; display: none; }
+      #fs:hover { background: rgba(40,43,50,0.9); }
+      td:first-child { white-space: nowrap; padding-right: 12px; }
+      /* narrow or short windows (portrait laptops, side panels): tighter card so it never exceeds the viewport */
+      @media (max-width: 620px), (max-height: 620px) {
+        #overlay { align-items: safe center; overflow: auto; padding: 12px 0; }
+        .card { padding: 18px 18px 16px; }
+        h1 { font-size: 21px; }
+        .sub { margin-bottom: 12px; }
+        table { font-size: 12.5px; }
+        td { padding: 3px 0; }
+        td:first-child { width: auto; }
+        kbd { font-size: 11px; padding: 0 5px; }
+        .start { margin-top: 14px; padding: 9px 0; font-size: 14px; }
+        #fs { top: 12px; bottom: auto; }
+      }
+      #warning { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: 80%; font-size: 13px; }
+      #warning div { margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: #8a6d12; color: #fff; }
+      #warning div.error { background: #a32d2d; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>コラボルーム</h1>
+        <div class="sub">Collaboration Room · M-lab</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>照明 / Lights</td><td>スイッチを狙ってクリック<br>Aim at the switch + click</td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>スキャンと比較 / Scan</td><td><kbd>G</kbd></td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="warning"></div>
+
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const overlay = document.querySelector("#overlay");
+      const progress = document.querySelector("#progress");
+      const bar = document.querySelector("#progress > div");
+      const start = document.querySelector("#start");
+      const fs = document.querySelector("#fs");
+      let started = false;
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
+        document.querySelector("#mobile-note").style.display = "block";
+
+      function showBanner(msg, type) {
+        const box = document.querySelector("#warning");
+        const div = document.createElement("div");
+        div.textContent = msg;
+        if (type === "error") div.className = "error";
+        else setTimeout(() => div.remove(), 5000);
+        box.appendChild(div);
+      }
+
+      // The overlay never blocks input (pointer-events: none): the first click goes straight to the
+      // canvas, where the player script captures the mouse. Show the card again whenever the mouse is released.
+      canvas.addEventListener("mousedown", () => { if (started) overlay.classList.add("hidden"); });
+      document.addEventListener("pointerlockchange", () => {
+        if (!started) return;
+        if (document.pointerLockElement) overlay.classList.add("hidden");
+        else { start.textContent = "クリックして再開 · Click to resume"; overlay.classList.remove("hidden"); }
+      });
+
+      createUnityInstance(canvas, {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showBanner,
+        // keep high-DPI laptops smooth: render at most 1.5x CSS pixels
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      }, (p) => { bar.style.width = (100 * p) + "%"; })
+      .then((unityInstance) => {
+        window.unityInstance = unityInstance;   // handy for debugging from the console
+        started = true;
+        progress.style.display = "none";
+        start.style.display = "block";
+        fs.style.display = "block";
+        fs.onclick = () => unityInstance.SetFullscreen(1);
+      })
+      .catch((message) => showBanner(String(message), "error"));
+    </script>
+  </body>
+</html>
