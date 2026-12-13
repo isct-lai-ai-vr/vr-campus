@@ -73,7 +73,7 @@
           <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
           <tr><td>照明 / Lights</td><td>スイッチを狙ってクリック<br>Aim at the switch + click</td></tr>
           <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
-          <tr><td>建物の切替 / Switch</td><td>左下のボタン（全5棟）<br>buttons at bottom-left</td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン<br>buttons at bottom-left</td></tr>
           <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
         </table>
         <div id="progress"><div></div></div>
@@ -103,11 +103,13 @@
         {"id":"collab","label":"Collaboration Room","title":"コラボルーム","sub":"Collaboration Room · VR Campus"}
       ];
       const EXT_LINKS = [
-        {"label":"← 一覧","href":"../","before":true},
+        {"label":"← 地図","href":"../","before":true},
+        {"label":"本館","href":"../honkan/","before":true},
         {"label":"つばめテラス","href":"../tsubame-terrace/"},
+        {"label":"70周年記念講堂","href":"../hall70/"},
         {"label":"大岡山図書館","href":"../library/"},
         {"label":"Taki Plaza","href":"../taki-plaza/"},
-        {"label":"西9号館","href":"../west9/"}
+        {"label":"西9号館","href":"../west9/"},
       ];
       const travel = document.querySelector("#travel");
       let unity = null, loading = true, current = (new URLSearchParams(location.search).get("scene")) || "collab";

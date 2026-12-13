@@ -3,18 +3,26 @@
 3D スキャンや高精細モデルをもとに再現したキャンパスの建物・部屋を、ブラウザで歩いて見学できる静的サイトです（GitHub Pages で公開）。
 
 現在の展示：
+- **本館（Main Building / Honkan）** — Three.js Web 3D（`Honkan_2026-10-28.unitypackage` より構築・PLATEAU 埋込）
+- **70周年記念講堂（70th Anniversary Auditorium）** — Three.js Web 3D（`titech_70th_hall.blend` より抽出・PLATEAU 埋込）
 - **コラボルーム（Collaboration Room）** — Unity WebGL
-- **つばめテラス（Tsubame Terrace）** — Three.js Web 3D（`titech_tsubame_terrace.blend` + 周辺キャンパス建築群）
-- **大岡山図書館（Ookayama Library）** — Three.js Web 3D（`Library_HighQ.unitypackage` より分離）
-- **Taki Plaza（Hisao & Hiroko Taki Plaza）** — Three.js Web 3D（`TakiPlaza_HighQ.unitypackage` より分離）
-- **西9号館（West 9 Building）** — Three.js Web 3D（`West9_2026-10-28.unitypackage` より構築）
+- **つばめテラス（Tsubame Terrace）** — Three.js Web 3D（`titech_tsubame_terrace.blend` + 周辺キャンパス建築群・PLATEAU 埋込）
+- **大岡山図書館（Ookayama Library）** — Three.js Web 3D（`Library_HighQ.unitypackage` より分離・PLATEAU 埋込）
+- **Taki Plaza（Hisao & Hiroko Taki Plaza）** — Three.js Web 3D（`TakiPlaza_HighQ.unitypackage` より分離・PLATEAU 埋込）
+- **西9号館（West 9 Building）** — Three.js Web 3D（`West9_2026-10-28.unitypackage` より構築・PLATEAU 埋込）
 
 ## 構成
 
 ```
 vr-campus/
-├── index.html                  トップページ（建物・部屋の一覧）
-├── assets/                     トップページのサムネイル画像
+├── index.html                  トップページ（純 Three.js 大岡山キャンパス 3D ジオラママップ＋高精細モデル埋込）
+├── gallery.html                建物カード一覧ページ（Science Tokyo 背景）
+├── plateau/                    大岡山キャンパス 3D ジオラマ用データ＆埋込 GLB モデル
+│   ├── campus-map-data.js      校内配楼・周辺街区・道路・歩道・東急線・緑地・樹木データ（OSM + PLATEAU 高さ）
+│   └── models/                 honkan.glb / hall70.glb / library.glb / taki-plaza.glb / west9.glb / tsubame-terrace.glb
+├── assets/                     サムネイル・背景画像
+├── honkan/                     本館（時計塔・玄関ホール・植栽）の Web 3D 展示ページ
+├── hall70/                     70周年記念講堂の Web 3D 展示ページ
 ├── campus/                     コラボルーム（Unity WebGL ビルド）
 │   ├── index.html
 │   └── Build/

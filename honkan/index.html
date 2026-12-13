@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>本館 · VR Campus</title>
+    <link rel="stylesheet" href="../viewer/campus-viewer.css">
+  </head>
+  <body>
+    <canvas id="viewer-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>本館</h1>
+        <div class="sub">Main Building (Honkan) · VR Campus</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>ジャンプ / Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>リスポーン / Respawn</td><td><kbd>R</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン<br>buttons at bottom-left</td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <div id="mode-badge"></div>
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel"></div>
+    <div id="warning"></div>
+
+    <script type="module">
+      import { initCampusViewer } from '../viewer/campus-viewer.js';
+
+      initCampusViewer({
+        id: 'honkan',
+        fbxUrl: 'models/Honkan.fbx',
+        extraFbxUrls: [
+          { url: 'models/Honkan_Vegetation.fbx', noCollider: true },
+        ],
+        texturesBase: 'textures/',
+        materialKeyMode: 'stripPrefix',
+        modelRotationY: Math.PI,
+        exportExcludePattern: /^(Surround_|Ground_|Veg_)/,
+        fullGround: false,
+        shadowExtent: 120,
+        spawn: {
+          pos: [0, 1.65, -40],
+          lookAt: [0, 9, 0],
+        },
+        previewCam: {
+          pos: [-28, 13, -46],
+          lookAt: [0, 10, 0],
+        },
+        previewLights: [
+          { pos: [0, 4.5, -9] },
+          { pos: [0, 4.2, 2] },
+        ],
+        materials: [
+          { name: 'Honkan_Asphalt',   rgbLinear: [0.055, 0.060, 0.062], metallic: 0.0, roughness: 0.96, mainTex: 'Honkan_Asphalt_Albedo.jpg', normalMap: 'Honkan_Asphalt_Normal.jpg', normalScale: 0.85 },
+          { name: 'Honkan_Brick',     rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.90, mainTex: 'Honkan_Brick_Albedo.jpg', normalMap: 'Honkan_Brick_Normal.jpg', normalScale: 0.85 },
+          { name: 'Honkan_Deck',      rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.86, mainTex: 'Honkan_Deck_Albedo.jpg', normalMap: 'Honkan_Deck_Normal.jpg', normalScale: 0.8 },
+          { name: 'Honkan_Granite',   rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.85, mainTex: 'Honkan_Granite_Albedo.jpg', normalMap: 'Honkan_Granite_Normal.jpg', normalScale: 0.8 },
+          { name: 'Honkan_Grass',     rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.98, mainTex: 'Honkan_Grass_Albedo.jpg', normalMap: 'Honkan_Grass_Normal.jpg', normalScale: 0.7 },
+          { name: 'Honkan_HallFloor', rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.28, mainTex: 'Honkan_HallFloor_Albedo.jpg', normalMap: 'Honkan_HallFloor_Normal.jpg', normalScale: 0.6 },
+          { name: 'Honkan_HallStone', rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.60, mainTex: 'Honkan_HallStone_Albedo.jpg', normalMap: 'Honkan_HallStone_Normal.jpg', normalScale: 0.75 },
+          { name: 'Honkan_Paving',    rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.90, mainTex: 'Honkan_Paving_Albedo.jpg', normalMap: 'Honkan_Paving_Normal.jpg', normalScale: 0.8 },
+          { name: 'Honkan_Stone',     rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.75, mainTex: 'Honkan_Stone_Albedo.jpg', normalMap: 'Honkan_Stone_Normal.jpg', normalScale: 0.8 },
+          { name: 'Honkan_WallTile',  rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.42, mainTex: 'Honkan_WallTile_Albedo.jpg', normalMap: 'Honkan_WallTile_Normal.jpg', normalScale: 0.75 },
+
+          { name: 'Honkan_入口扉_透明ガラス',     rgbLinear: [0.035, 0.060, 0.075], metallic: 0.05, roughness: 0.10, mode: 3, alpha: 0.24 },
+          { name: 'Honkan_入口石材_目地',         rgbLinear: [0.160, 0.145, 0.140], metallic: 0.0,  roughness: 0.90, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_入口石材_縁取り',       rgbLinear: [0.500, 0.430, 0.410], metallic: 0.0,  roughness: 0.80, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_吊り照明_ガラス',       rgbLinear: [0.850, 0.580, 0.280], metallic: 0.0,  roughness: 0.28, emission: [1.0, 0.55, 0.22], emissionStrength: 1.6 },
+          { name: 'Honkan_吊り照明_金属',         rgbLinear: [0.018, 0.015, 0.012], metallic: 0.70, roughness: 0.30 },
+          { name: 'Honkan_周辺低木_葉',           rgbLinear: [0.075, 0.230, 0.070], metallic: 0.0,  roughness: 0.98 },
+          { name: 'Honkan_周辺別棟_コンクリート', rgbLinear: [0.290, 0.300, 0.300], metallic: 0.0,  roughness: 0.90, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_周辺別棟_窓帯',         rgbLinear: [0.025, 0.075, 0.085], metallic: 0.12, roughness: 0.28 },
+          { name: 'Honkan_周辺樹木_幹',           rgbLinear: [0.115, 0.065, 0.035], metallic: 0.0,  roughness: 0.95 },
+          { name: 'Honkan_周辺樹木_葉',           rgbLinear: [0.045, 0.180, 0.055], metallic: 0.0,  roughness: 0.98 },
+          { name: 'Honkan_周辺街灯_金属',         rgbLinear: [0.120, 0.130, 0.130], metallic: 0.35, roughness: 0.55 },
+          { name: 'Honkan_周辺針葉樹_葉',         rgbLinear: [0.025, 0.095, 0.040], metallic: 0.0,  roughness: 0.98 },
+          { name: 'Honkan_回廊内壁',              rgbLinear: [0.640, 0.620, 0.560], metallic: 0.0,  roughness: 0.86, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_屋上_防水',             rgbLinear: [0.300, 0.300, 0.290], metallic: 0.0,  roughness: 0.92, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_屋根縁',                rgbLinear: [0.120, 0.130, 0.130], metallic: 0.0,  roughness: 0.62 },
+          { name: 'Honkan_時計文字盤',            rgbLinear: [0.780, 0.770, 0.710], metallic: 0.0,  roughness: 0.72 },
+          { name: 'Honkan_時計針',                rgbLinear: [0.012, 0.012, 0.012], metallic: 0.0,  roughness: 0.50 },
+          { name: 'Honkan_横断歩道_白',           rgbLinear: [0.720, 0.720, 0.680], metallic: 0.0,  roughness: 0.86 },
+          { name: 'Honkan_漆喰_陰影',             rgbLinear: [0.520, 0.510, 0.480], metallic: 0.0,  roughness: 0.82, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_玄関ホール_天井',       rgbLinear: [0.730, 0.710, 0.660], metallic: 0.0,  roughness: 0.90, mainTex: 'Honkan_Plaster_Albedo.jpg', normalMap: 'Honkan_Plaster_Normal.jpg', normalScale: 0.35 },
+          { name: 'Honkan_玄関ホール_展示橙',     rgbLinear: [0.780, 0.200, 0.035], metallic: 0.0,  roughness: 0.40, emission: [1.0, 0.24, 0.05], emissionStrength: 1.0 },
+          { name: 'Honkan_玄関ホール_展示緑',     rgbLinear: [0.060, 0.420, 0.160], metallic: 0.0,  roughness: 0.40, emission: [0.12, 0.72, 0.26], emissionStrength: 1.0 },
+          { name: 'Honkan_窓ガラス',              rgbLinear: [0.018, 0.035, 0.052], metallic: 0.18, roughness: 0.16 },
+          { name: 'Honkan_窓枠',                  rgbLinear: [0.030, 0.030, 0.032], metallic: 0.30, roughness: 0.45 },
+          { name: 'Honkan_誘導ブロック_黄',       rgbLinear: [0.820, 0.570, 0.060], metallic: 0.0,  roughness: 0.82 },
+
+          // Vegetation (Honkan_Vegetation.fbx sub-materials)
+          { name: '植栽_幹', rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.88, mainTex: 'Honkan_Bark_Albedo.jpg', normalMap: 'Honkan_Bark_Normal.jpg', normalScale: 0.9 },
+          { name: '植栽_葉', rgbLinear: [1, 1, 1], metallic: 0.0, roughness: 0.82, mainTex: 'Honkan_Leaves_Albedo.png', mode: 1, alphaTest: 0.45 },
+        ],
+      });
+    </script>
+  </body>
+</html>

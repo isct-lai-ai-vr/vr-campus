@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>70周年記念講堂 · VR Campus</title>
+    <link rel="stylesheet" href="../viewer/campus-viewer.css">
+  </head>
+  <body>
+    <canvas id="viewer-canvas" tabindex="-1"></canvas>
+
+    <div id="overlay">
+      <div class="card">
+        <h1>70周年記念講堂</h1>
+        <div class="sub">70th Anniversary Auditorium · VR Campus</div>
+        <table>
+          <tr><td>見回す / Look</td><td>マウス / Mouse</td></tr>
+          <tr><td>移動 / Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>走る / Run</td><td><kbd>Shift</kbd></td></tr>
+          <tr><td>ジャンプ / Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>飛行 / Fly</td><td><kbd>F</kbd> (<kbd>Q</kbd>/<kbd>E</kbd> 下/上)</td></tr>
+          <tr><td>リスポーン / Respawn</td><td><kbd>R</kbd></td></tr>
+          <tr><td>建物の切替 / Switch</td><td>左下のボタン<br>buttons at bottom-left</td></tr>
+          <tr><td>マウス解放 / Release</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+        <div id="progress"><div></div></div>
+        <div id="start" class="start" style="display:none">クリックして開始 · Click to start</div>
+        <div id="mobile-note" class="note" style="display:none">キーボードとマウスのある PC でご覧ください<br>Best viewed on a PC with keyboard and mouse</div>
+      </div>
+    </div>
+
+    <div id="mode-badge"></div>
+    <button id="fs" type="button">全画面 · Fullscreen</button>
+    <div id="travel"></div>
+    <div id="warning"></div>
+
+    <script type="module">
+      import { initCampusViewer } from '../viewer/campus-viewer.js';
+
+      function buildAuditoriumPlaza(THREE, scene, colliders) {
+        const group = new THREE.Group();
+        const matPlaza  = new THREE.MeshStandardMaterial({ color: 0xbcb9b1, roughness: 0.88 });
+        const matRoad   = new THREE.MeshStandardMaterial({ color: 0x62666d, roughness: 0.92 });
+        const matLawn   = new THREE.MeshStandardMaterial({ color: 0x5c7d48, roughness: 0.94 });
+        const matCurb   = new THREE.MeshStandardMaterial({ color: 0xcbc8c0, roughness: 0.85 });
+        const matTrunk  = new THREE.MeshStandardMaterial({ color: 0x5b4636, roughness: 0.92 });
+        const matGreen1 = new THREE.MeshStandardMaterial({ color: 0x4b7039, roughness: 0.86 });
+        const matGreen2 = new THREE.MeshStandardMaterial({ color: 0x638644, roughness: 0.86 });
+        const matGinkgo = new THREE.MeshStandardMaterial({ color: 0xd4a62c, roughness: 0.84 });
+
+        const addBox = (w, h, d, x, y, z, mat) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, y, z);
+          m.receiveShadow = true;
+          group.add(m);
+        };
+
+        // Plaza apron & campus promenade roads
+        addBox(86, 0.06, 62, 0, -0.02, 0, matPlaza);
+        addBox(220, 0.08, 12, 0, -0.01, 38, matRoad);
+        addBox(11, 0.08, 180, -48, -0.01, 0, matRoad);
+
+        // Lawn planters along front & sides
+        addBox(30, 0.24, 10, -22, 0.10, -34, matCurb);
+        addBox(28.8, 0.28, 8.8, -22, 0.12, -34, matLawn);
+        addBox(30, 0.24, 10, 22, 0.10, -34, matCurb);
+        addBox(28.8, 0.28, 8.8, 22, 0.12, -34, matLawn);
+
+        const addTree = (x, z, scale = 1.0, autumn = false) => {
+          const t = new THREE.Group();
+          t.position.set(x, 0, z);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.25 * scale, 2.8 * scale, 7), matTrunk);
+          trunk.position.y = 1.4 * scale;
+          trunk.castShadow = true;
+          t.add(trunk);
+          const fm = autumn ? matGinkgo : ((Math.abs(Math.round(x + z)) % 2 === 0) ? matGreen1 : matGreen2);
+          const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.0 * scale, 1), fm);
+          c1.position.y = 4.1 * scale;
+          c1.castShadow = true;
+          t.add(c1);
+          const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 * scale, 1), fm);
+          c2.position.set(0.6 * scale, 5.3 * scale, -0.3 * scale);
+          c2.castShadow = true;
+          t.add(c2);
+          group.add(t);
+        };
+
+        const trees = [
+          [-34, 28, 1.15, true], [-18, 28, 1.05, true], [18, 28, 1.12, true], [34, 28, 1.08, true],
+          [-34, -34, 1.15, false], [-12, -34, 1.05, false], [12, -34, 1.10, false], [34, -34, 1.15, false],
+          [42, -12, 1.10, false], [42, 12, 1.08, true],
+        ];
+        for (const [x, z, s, a] of trees) addTree(x, z, s, a);
+
+        scene.add(group);
+      }
+
+      initCampusViewer({
+        id: 'hall70',
+        jsonModelUrl: 'models/hall70.json',
+        fullGround: true,
+        shadowExtent: 85,
+        spawn: {
+          pos: [0, 1.6, 36],
+          lookAt: [0, 6, 0],
+        },
+        previewCam: {
+          pos: [34, 14, 38],
+          lookAt: [0, 7, 0],
+        },
+        materialOverrides: {
+          'アルミ板のヴォールト屋根（赤茶に塗装）': { metallic: 0.42, roughness: 0.36, doubleSide: true },
+          'ステンレスのタンク': { metallic: 0.85, roughness: 0.25 },
+          'テラコッタの透かしブロック': { roughness: 0.82 },
+          'メッシュフェンス': { metallic: 0.45, roughness: 0.45, transparent: true, opacity: 0.55, doubleSide: true },
+          '入口上部のガラス（暗い反射）': { metallic: 0.35, roughness: 0.08, transparent: false },
+          '冷却塔（灰色の鋼板）': { metallic: 0.55, roughness: 0.42 },
+          '南面のガラス（白いカーテンが透ける）': { metallic: 0.20, roughness: 0.14, transparent: false },
+          '打ち放しコンクリート（灰色、型枠の目地）': { roughness: 0.82 },
+          '明るいコンクリート（軒・柱）': { roughness: 0.78 },
+          '縦の方立て（アルミ、灰）': { metallic: 0.65, roughness: 0.32 },
+          '赤レンガ': { roughness: 0.86 },
+          '銘板（黒い石）': { metallic: 0.15, roughness: 0.22 },
+          '雨どい・配管（赤茶）': { metallic: 0.40, roughness: 0.42 },
+        },
+        buildSurroundings: buildAuditoriumPlaza,
+      });
+    </script>
+  </body>
+</html>

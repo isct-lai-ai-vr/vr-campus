@@ -2,9 +2,11 @@ import * as THREE from './vendor/three.module.min.js';
 import { FBXLoader } from './vendor/FBXLoader.js';
 
 const NAV_ITEMS = [
-  { id: 'home', label: '← 一覧', href: '../' },
+  { id: 'home', label: '← 地図', href: '../' },
+  { id: 'honkan', label: '本館', href: '../honkan/' },
   { id: 'collab', label: 'Collaboration Room', href: '../campus/?scene=collab' },
   { id: 'tsubame', label: 'つばめテラス', href: '../tsubame-terrace/' },
+  { id: 'hall70', label: '70周年記念講堂', href: '../hall70/' },
   { id: 'library', label: '大岡山図書館', href: '../library/' },
   { id: 'taki-plaza', label: 'Taki Plaza', href: '../taki-plaza/' },
   { id: 'west9', label: '西9号館', href: '../west9/' },
@@ -122,7 +124,9 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
     const alpha = s.alpha !== undefined ? s.alpha : 1.0;
     const color = s.rgbLinear
       ? new THREE.Color().setRGB(s.rgbLinear[0], s.rgbLinear[1], s.rgbLinear[2], THREE.LinearSRGBColorSpace)
-      : new THREE.Color(s.hex || '#ffffff');
+      : s.rgbSRGB
+        ? new THREE.Color().setRGB(s.rgbSRGB[0], s.rgbSRGB[1], s.rgbSRGB[2], THREE.SRGBColorSpace)
+        : new THREE.Color(s.hex || '#ffffff');
     const roughness = s.roughness !== undefined
       ? Math.max(0.05, s.roughness)
       : Math.max(0.06, 1.0 - (s.smoothness ?? 0.2));
@@ -140,7 +144,7 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
       params.normalScale = new THREE.Vector2(ns, ns);
     }
     if (mode === 1) {
-      params.alphaTest = 0.35;
+      params.alphaTest = s.alphaTest !== undefined ? s.alphaTest : 0.42;
       params.side = THREE.DoubleSide;
     } else if (mode === 3) {
       params.transparent = true;
@@ -152,7 +156,7 @@ function buildMaterialMap(specs, texturesBase, maxAnisotropy) {
     }
     if (s.emission) {
       params.emissive = new THREE.Color(s.emission[0], s.emission[1], s.emission[2]);
-      params.emissiveIntensity = 1.1;
+      params.emissiveIntensity = s.emissionStrength !== undefined ? s.emissionStrength : 1.1;
     }
 
     const mat = new THREE.MeshStandardMaterial(params);
@@ -224,11 +228,6 @@ export function initCampusViewer(config) {
     div.textContent = msg;
     warningEl.appendChild(div);
   };
-
-  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-    const mn = document.querySelector('#mobile-note');
-    if (mn) mn.style.display = 'block';
-  }
 
   for (const item of NAV_ITEMS) {
     const a = document.createElement('a');
@@ -430,63 +429,163 @@ export function initCampusViewer(config) {
       renderer.capabilities.getMaxAnisotropy()
     );
     const loader = new FBXLoader();
-    loader.load(
-      config.fbxUrl,
-      (root) => {
-        if (config.modelRotationY) root.rotation.y = config.modelRotationY;
-        root.updateMatrixWorld(true);
-        let box = new THREE.Box3().setFromObject(root);
-        if (box.getSize(new THREE.Vector3()).y > 120) {
-          root.scale.setScalar(0.01);
-          root.updateMatrixWorld(true);
-        }
 
-        const matched = [];
-        const unmatched = [];
-        root.traverse((obj) => {
-          if (!obj.isMesh) return;
-          const name = obj.name;
-          if (hiddenMeshes.has(name)) {
-            obj.visible = false;
-            colliders.push(obj);
-            return;
-          }
+    const applyFbxMaterials = (group, matched, unmatched, forceNoCollider = false) => {
+      group.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const name = obj.name;
+        if (config.hideMeshPattern && config.hideMeshPattern.test(name)) {
+          obj.visible = false;
+          return;
+        }
+        if (hiddenMeshes.has(name)) {
+          obj.visible = false;
+          if (!forceNoCollider) colliders.push(obj);
+          return;
+        }
+        let isTransparent = false;
+        if (Array.isArray(obj.material)) {
+          let anyMatched = false;
+          obj.material = obj.material.map((subMat) => {
+            const mName = subMat && subMat.name ? subMat.name : '';
+            const mapped = materialsMap.get(mName) || materialsMap.get(name);
+            if (mapped) {
+              anyMatched = true;
+              if (mapped.transparent) isTransparent = true;
+              return mapped;
+            }
+            return subMat;
+          });
+          if (anyMatched) matched.push(name);
+          else unmatched.push(name);
+        } else {
           let mat = materialsMap.get(name);
           if (!mat && config.materialKeyMode === 'stripPrefix') {
             const idx = name.indexOf('_');
             if (idx > 0) mat = materialsMap.get(name.slice(idx + 1));
           }
-          if (!mat && obj.material && !Array.isArray(obj.material) && obj.material.name) {
+          if (!mat && obj.material && obj.material.name) {
             mat = materialsMap.get(obj.material.name);
           }
           if (mat) {
             obj.material = mat;
             matched.push(name);
+            isTransparent = !!mat.transparent;
           } else {
             unmatched.push(name);
           }
-          const isTransparent = mat && mat.transparent;
-          obj.castShadow = !isTransparent && !noColliderMeshes.has(name);
-          obj.receiveShadow = true;
-          if (!noColliderMeshes.has(name)) colliders.push(obj);
-        });
+        }
+        const noCol = forceNoCollider || noColliderMeshes.has(name);
+        obj.castShadow = !isTransparent && !noColliderMeshes.has(name);
+        obj.receiveShadow = true;
+        if (!noCol) colliders.push(obj);
+      });
+    };
+
+    const loadFbxPromise = (url, onProg) => new Promise((resolve, reject) => {
+      loader.load(url, resolve, onProg, reject);
+    });
+
+    loadFbxPromise(config.fbxUrl, (xhr) => {
+      if (xhr.total > 0) progressBar.style.width = Math.min(95, (xhr.loaded / xhr.total) * 95) + '%';
+      else progressBar.style.width = '65%';
+    })
+      .then(async (root) => {
+        if (config.modelRotationY) root.rotation.y = config.modelRotationY;
+        root.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(root);
+        let scaleApplied = 1;
+        if (box.getSize(new THREE.Vector3()).y > 120) {
+          scaleApplied = 0.01;
+          root.scale.setScalar(scaleApplied);
+          root.updateMatrixWorld(true);
+        }
+
+        const matched = [];
+        const unmatched = [];
+        applyFbxMaterials(root, matched, unmatched, false);
+
+        if (Array.isArray(config.extraFbxUrls)) {
+          for (const extra of config.extraFbxUrls) {
+            const extraUrl = typeof extra === 'string' ? extra : extra.url;
+            const extraNoCol = typeof extra === 'object' ? !!extra.noCollider : false;
+            const extraRoot = await loadFbxPromise(extraUrl, null);
+            applyFbxMaterials(extraRoot, matched, unmatched, extraNoCol);
+            root.add(extraRoot);
+          }
+        }
 
         finishSetup(root, matched, unmatched);
-      },
-      (xhr) => {
-        if (xhr.total > 0) progressBar.style.width = Math.min(100, (xhr.loaded / xhr.total) * 100) + '%';
-        else progressBar.style.width = '65%';
-      },
-      (err) => {
+      })
+      .catch((err) => {
         console.error(err);
         showError('モデルの読み込みに失敗しました / Failed to load 3D model: ' + (err?.message || err));
-      }
-    );
+      });
+  }
+
+  // Use independent pointer captures so movement and looking can happen together.
+  const touchUI = !previewMode && (matchMedia('(pointer:coarse)').matches || innerWidth<=620);
+  if(touchUI){
+    document.body.classList.add('touch-view');
+    const note=document.querySelector('#mobile-note');
+    if(note){
+      note.style.display='block';
+      note.textContent='左のパッドで移動 · 画面をドラッグして見回す';
+    }
+    startBtn.textContent='タップして開始 · Tap to start';
+    const pad=document.createElement('div'), actions=document.createElement('div');
+    pad.id='movePad';pad.innerHTML='<i></i>';actions.id='touchActions';
+    actions.innerHTML='<button>初期位置</button><button>飛行</button><button hidden>↑</button><button hidden>↓</button>';
+    document.body.append(pad,actions);
+    const [reset,fly,up,down]=actions.children;
+    reset.onclick=()=>respawn();
+    function refresh(){
+      fly.textContent=state.flyMode?'歩行':'飛行';
+      up.hidden=down.hidden=!state.flyMode;
+    }
+    refresh();
+    fly.onclick=()=>{state.flyMode=!state.flyMode;state.velY=0;refresh()};
+    for(const [button,code] of [[up,'KeyE'],[down,'KeyQ']]){
+      button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);state.keys.add(code)};
+      button.onlostpointercapture=()=>state.keys.delete(code);
+    }
+    let look=null;
+    canvas.addEventListener('pointerdown',e=>{
+      if(!state.loaded)return;
+      e.preventDefault();
+      state.locked=true;
+      overlay.classList.add('hidden');
+      document.body.classList.add('exploring');
+      canvas.setPointerCapture(e.pointerId);
+      look=[e.pointerId,e.clientX,e.clientY];
+    });
+    canvas.onpointermove=e=>{
+      if(!look||look[0]!==e.pointerId)return;
+      state.yaw-=(e.clientX-look[1])*.004;
+      state.pitch=THREE.MathUtils.clamp(state.pitch-(e.clientY-look[2])*.004,-1.47,1.47);
+      camera.rotation.set(state.pitch,state.yaw,0,'YXZ');
+      look=[e.pointerId,e.clientX,e.clientY];
+    };
+    canvas.onlostpointercapture=()=>look=null;
+    function move(x,y){
+      const factor=34/Math.max(34,Math.hypot(x,y));
+      pad.firstChild.style.transform='translate('+x*factor+'px,'+y*factor+'px)';
+      for(const [code,n] of [['KeyA',-x],['KeyD',x],['KeyW',-y],['KeyS',y]])
+        if(n*factor>10)state.keys.add(code);else state.keys.delete(code);
+    }
+    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.onpointermove(e)};
+    pad.onpointermove=e=>{
+      if(!pad.hasPointerCapture(e.pointerId))return;
+      const bounds=pad.getBoundingClientRect();
+      move(e.clientX-bounds.left-bounds.width/2,e.clientY-bounds.top-bounds.height/2);
+    };
+    pad.onlostpointercapture=()=>move(0,0);
+    window.addEventListener('blur',()=>{look=null;move(0,0)});
   }
 
   // Pointer Lock & Input (exact match to Unity WebGL behavior: pause immediately on Esc)
   canvas.addEventListener('mousedown', (e) => {
-    if (!state.loaded || previewMode || e.button !== 0) return;
+    if (!state.loaded || previewMode || touchUI || e.button !== 0) return;
     overlay.classList.add('hidden');
     if (canvas.requestPointerLock) {
       try { canvas.requestPointerLock(); } catch (_) {}
@@ -494,7 +593,7 @@ export function initCampusViewer(config) {
   });
 
   window.addEventListener('mousemove', (e) => {
-    if (!state.loaded || previewMode || !state.locked) return;
+    if (!state.loaded || previewMode || touchUI || !state.locked) return;
     state.yaw -= e.movementX * MOUSE_SENS;
     state.pitch = THREE.MathUtils.clamp(state.pitch - e.movementY * MOUSE_SENS, -Math.PI * 0.47, Math.PI * 0.47);
     camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
