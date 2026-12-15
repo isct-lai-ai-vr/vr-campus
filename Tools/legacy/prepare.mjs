@@ -7,7 +7,7 @@ const base=path.resolve(process.argv[2]||'../vr-campus');
 const T=await import(pathToFileURL(path.join(base,process.argv[2]==='.'?'three.mjs':'viewer/vendor/three.module.min.js')));
 const read=f=>fs.readFileSync(path.join(base,f),'utf8');
 const data=JSON.parse(read('plateau/campus-map-data.js').split('window.OOKAYAMA_MAP_DATA = ')[1].trim().replace(/;$/,''));
-const items=JSON.parse(fs.readFileSync('Tools/sites.json','utf8'));
+const items=JSON.parse(fs.readFileSync('Tools/legacy/sites.json','utf8'));
 const parts=[],materials=[],buf=[];
 let bytes=0;
 function append(b){buf.push(b);bytes+=b.length}

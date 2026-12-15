@@ -1,0 +1,9 @@
+{
+ "source": "国土地理院 標高タイル DEM5A (fallback DEM10B), metres above Tokyo Bay mean sea level",
+ "x0": -640,
+ "z0": -640,
+ "step": 2,
+ "nx": 641,
+ "nz": 661,
+ "layout": "Float32 little-endian, row = z, column = x"
+}

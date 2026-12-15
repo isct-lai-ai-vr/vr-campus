@@ -23,8 +23,14 @@ for(const m of materials){
  if(m.texture)assert.equal(fs.readFileSync(dir+m.texture).readUInt32BE(0),0x89504e47);
 }
 assert.equal(marks.length,6);
-for(const m of marks)assert(groups.has('Landmarks/'+m.name)&&m.height>5);
-assert.equal([...groups.keys()].filter(k=>k.startsWith('Buildings/')).length,105);
+for(const m of marks)assert(groups.has('Landmarks/'+m.name)&&m.height>5&&Number.isFinite(m.y)&&Math.abs(m.y)<15);
+// 105 V0.2 outlines plus 石川台5号館 and 石川台9号館 (Tools/buildings.mjs)
+assert.equal([...groups.keys()].filter(k=>k.startsWith('Buildings/')).length,107);
+const terrain=parts.find(p=>p.group==='Landscape/Terrain'&&p.name==='Terrain');
+assert(terrain&&terrain.solid,'walkable terrain mesh missing');
+assert.equal(fs.readFileSync(dir+'CampusMap.bytes').readUInt32BE(0),0x89504e47);
+const life=JSON.parse(fs.readFileSync(dir+'Life.json','utf8'));
+assert(life&&typeof life==='object');
 const scene=fs.readFileSync('Assets/Scenes/Start.unity','utf8');
 const guid=f=>fs.readFileSync(f+'.meta','utf8').match(/guid: (\w+)/)[1];
 assert(scene.includes(guid('Assets/CampusLoader.cs')));

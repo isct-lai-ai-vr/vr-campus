@@ -18,7 +18,7 @@ public class CampusLoader : MonoBehaviour
         public float rough,metal;
         public bool doubleSide;
     }
-    [Serializable] public class Mark { public string name; public float x,z,height; }
+    [Serializable] public class Mark { public string name; public float x,y,z,height; }
     public const string Folder="Ookayama/";
     void Awake() { Assemble(transform); }
 
@@ -92,7 +92,7 @@ public class CampusLoader : MonoBehaviour
                 renderer.shadowCastingMode=ShadowCastingMode.Off;
             if(p.solid)obj.AddComponent<MeshCollider>().sharedMesh=mesh;
         }
-        if(!System.Array.Exists(layout.parts, p=>p.name=="West terrace" && p.solid)){
+        if(!System.Array.Exists(layout.parts, p=>p.name=="Terrain" && p.solid)){
         var ground=new GameObject("Walkable surface");
         ground.transform.SetParent(root,false);
         var box=ground.AddComponent<BoxCollider>();

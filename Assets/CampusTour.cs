@@ -29,32 +29,36 @@ public partial class CampusTour : MonoBehaviour
         flying=fly;
         body.enabled=!fly;
     }
-    public void Overview(){Place(new Vector3(-70,166,223),new Vector3(55,0,7),true);}
+    public void Overview(){Place(new Vector3(-70,167.7f,223),new Vector3(55,-3,7),true);}
     void Gate(){Place(new Vector3(166,1.65f,124),new Vector3(119,2,99),false);}
     void Visit(int i){
         var m=marks[i];
-        var target=new Vector3(m.x,m.height*.33f,m.z);
+        var target=new Vector3(m.x,m.y+m.height*.33f,m.z);
         var offset=new Vector3(-.28f,.68f,i==0||i==4?1:-1);
         Place(target+offset*Mathf.Max(50,m.height*2.85f),target,true);
     }
+    // Heights come from the GSI 5 m survey (Tools/build.mjs): the promenade is y=0, the west
+    // and north districts lie 6-12 m lower. GroundAt finds the walkable surface under a point:
+    // the terrain mesh, or a stair, deck or roof below the point when onTop is set.
     Collider terrain;
-    float GroundAt(Vector3 point){
+    readonly RaycastHit[] hits=new RaycastHit[16];
+    float GroundAt(Vector3 point,bool onTop=true){
         if(!terrain){
-            var surface=GameObject.Find("West terrace");
+            var surface=GameObject.Find("Terrain");
             if(surface)terrain=surface.GetComponent<Collider>();
         }
+        var ray=new Ray(new Vector3(point.x,400,point.z),Vector3.down);
+        float ground=-60;
         RaycastHit hit;
-        if(terrain && terrain.Raycast(new Ray(new Vector3(point.x,10,point.z),Vector3.down),out hit,30)){
-            float x=point.x+60.35f,z=point.z+43.1f;
-            float u=x*Mathf.Cos(.1367f)-z*Mathf.Sin(.1367f),v=x*Mathf.Sin(.1367f)+z*Mathf.Cos(.1367f);
-            if(v>=-17.7f&&v<=.7f&&u>=52.6f&&u<61.4f)
-                return Mathf.Min(1.66f,.14f+Mathf.Max(0,(61.4f-u)*.4f))+.08f;
-            if(v>=.81f&&v<=3.07f&&u>=37.5f&&u<=57.7f)
-                return 1.76f+(u-57.42f)*.179f/.48f;
-            if(v>=-19.35f&&v<=-17.1f&&u>=36&&u<=60)return (u-60)*8.24f/24+.16f;
-            return hit.point.y+.04f;
+        if(terrain && terrain.Raycast(ray,out hit,800))ground=hit.point.y;
+        if(onTop){
+            int n=Physics.RaycastNonAlloc(ray,hits,800,~0,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<n;i++){
+                float y=hits[i].point.y;
+                if(y>ground && y<=point.y-.3f && hits[i].collider!=body)ground=y;
+            }
         }
-        return 0;
+        return ground+.04f;
     }
     [System.Serializable] class Slide {
         public string title,text,image,motion;
@@ -188,7 +192,7 @@ public partial class CampusTour : MonoBehaviour
 
     void ToggleWalk(){
         if(!flying){body.enabled=false;flying=true;return;}
-        var pos=transform.position;pos.y=GroundAt(pos)+1.65f;
+        var pos=transform.position;pos.y=GroundAt(pos,false)+1.65f;
         if(!Physics.CheckCapsule(pos-Vector3.up*1.2f,pos,.35f) &&
            !Physics.Raycast(pos,Vector3.up,100)){
             transform.position=pos;body.enabled=true;flying=false;
@@ -201,7 +205,7 @@ public partial class CampusTour : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.H))show=!show;
         if(Input.GetKeyDown(KeyCode.Alpha0))Overview();
         if(Input.GetKeyDown(KeyCode.G))Gate();
-        if(Input.GetKeyDown(KeyCode.B))Place(new Vector3(95,1.65f,15),new Vector3(78,14,-94),false);
+        if(Input.GetKeyDown(KeyCode.B))Place(new Vector3(95,1.65f,15),new Vector3(78,9.7f,-94),false);
         for(int i=0;i<marks.Length;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))Visit(i);
         if(Input.GetKeyDown(KeyCode.F))ToggleWalk();
         if(Input.GetMouseButton(1)){
@@ -368,14 +372,14 @@ public partial class CampusTour : MonoBehaviour
     readonly string[] climates={"晴れ","雨","雪"};
     void Jump(int i){
         if(i==0)Gate();
-        else if(i==1)Place(new Vector3(95,2.3f,15),new Vector3(78,14,-94),true);
+        else if(i==1)Place(new Vector3(95,2.3f,15),new Vector3(78,9.7f,-94),true);
         else if(i<=7)Visit(i-2);
-        else if(i==8)Place(new Vector3(19,4,-54),new Vector3(-10,6,-58),true);
-        else if(i==9)Place(new Vector3(-205,5,116),new Vector3(-205,4,138),true);
-        else if(i==10)Place(new Vector3(54,23,-229),new Vector3(28,18,-235),true);
-        else if(i==11)Place(new Vector3(-116,38,68),new Vector3(-117,0,0),true);
-        else if(i==12)Place(new Vector3(-142,57,-62),new Vector3(-120,0,-132),true);
-        else Place(new Vector3(61,4.3f,15),new Vector3(54.6f,1.5f,20),true);
+        else if(i==8)Place(new Vector3(19,-.3f,-54),new Vector3(-10,-.4f,-58),true);
+        else if(i==9)Place(new Vector3(-205,-2.8f,116),new Vector3(-205,-4.1f,138),true);
+        else if(i==10)Place(new Vector3(54,20.9f,-229),new Vector3(28,15.9f,-235),true);
+        else if(i==11)Place(new Vector3(-116,26,68),new Vector3(-117,-13.5f,0),true);
+        else if(i==12)Place(new Vector3(-142,43.5f,-62),new Vector3(-120,-14.5f,-132),true);
+        else Place(new Vector3(61,2.1f,15),new Vector3(54.6f,-2.1f,20),true);
     }
     Texture2D identity;
     GUISkin brand;

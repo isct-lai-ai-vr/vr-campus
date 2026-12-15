@@ -18,22 +18,34 @@
 
 ## 范围与校准
 
-以东经 139.683、北纬 35.6054 为原点，X 向东，Z 向北，1 单位为 1 米。参照[东京科学大学大冈山校区分区图及名录](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)核对中心区相对方位。校方中心区图北向朝下。详细建筑与 vr-campus/index.html 共用同一套校准参数，包括艺术缩放。校内其余 105 个轮廓由已有数据拉伸，立面窗格为示意。周边 1296 个轮廓合批。图书馆按现有步道坐标重新校准，采用横向镜像，楼梯接入约 3.5 米高的绿丘。其余地面以平地为主，本馆前保留 13 对行道树，未复刻真实坡度、桥隧或地下空间。图书馆和 Taki Plaza 地下几何在地表以下。未逐栋测绘，也未补齐校方名单中源数据缺失的建筑。
+以东经 139.683、北纬 35.6054 为原点，X 向东，Z 向北，1 单位为 1 米，y=0 为标高 34 m（正门・樱花大道一带）。参照[东京科学大学大冈山校区分区图及名录](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)核对中心区相对方位。校方中心区图北向朝下。地形取自国土地理院 5 m 数值标高，道路、铁路、地面覆盖取自 OpenStreetMap。校内 107 栋楼，其中 6 座为详细地标，其余按轮廓生成带窗格、楼层线和屋顶设备的外观，楼层数参考校方无障碍地图，颜色参考实拍照片，均为示意。周边 1296 个街区轮廓合批。未建室内。
 
 Preview 中三张图片通过 Three.js 读取本工程相同的网格与颜色贴图渲染，光照和相机与 Unity 有差异。已执行 C# 静态编译及数据检查。本机 Unity 批处理报告没有有效许可证，未完成 Unity 导入、着色器编译、Play 模式、碰撞及构建验证。
 
 ## 数据维护
 
-Tools/sites.json 保存六座地标的位置、比例、旋转及源文件路径。在工程根目录使用 Node.js 24 执行以下命令可从相邻的 vr-campus 重新生成原始数据。普通运行无需 Node。重新生成会写入 Assets/Resources/Ookayama，已有的编辑场景需另行更新。
+在工程根目录使用 Node.js 24 执行。普通运行无需 Node。重新生成会写入 Assets/Resources/Ookayama 和 Preview/index.html，已有的编辑场景需另行更新。
 
 ```
-node Tools/prepare.mjs ../vr-campus
+node Tools/fetch.mjs      # 可选：重新下载 OSM 与国土地理院标高，写入 Tools/data/
+node Tools/build.mjs      # 地形、道路、铁路、地面、楼栋 → Geometry.bytes / Layout.json / Life.json / Deck.json
+node Tools/preview.mjs    # 校园平面图 CampusMap.bytes 与网页预览
 node Tools/verify.mjs
 ```
 
-- 模型来自团队 vr-campus/plateau/models 的六份 GLB，转换为 Unity 网格数据和基础色贴图。未重复导入 unitypackage，未复刻所有原材质通道。独立教室与协作室未拼入室外场景。
-- 地理数据来自 vr-campus/plateau/campus-map-data.js。© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。高度数据采用国土交通省 Project PLATEAU 2025 年度[目黑区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)与[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025)既有处理结果。
+- build.mjs 以 V0.2（提交 5345be7）的数据为输入，可重复执行。六座地标、樱花大道、树木等保留原模型，按新地形整体升降；原平地、道路、绿地和简单拉伸的楼栋被替换。
+- Tools/buildings.mjs 记录每栋楼的层数、立面类型和颜色，新增或修改楼栋外观改这里。Tools/terrain.mjs 中 ZONES 指定需要保持平整的手工场地（目前为正门至图书馆广场）。
+- 网页预览从 V0.2 页面重建，几何数据以 gzip 内嵌（约 18 MB）。相机预设随地形高度自动换算。
+- 六座地标模型来自团队 vr-campus/plateau/models 的六份 GLB。如需重新转换，见 Tools/legacy/README.md。
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。标高：[国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html#dem)（DEM5A，缺测处以 DEM10B 补）。周边建筑高度采用国土交通省 Project PLATEAU 2025 年度[目黑区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)与[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025)。楼栋层数与外观参考[大岡山キャンパス バリアフリーマップ](https://www.ssc.titech.ac.jp/amap/home/ookayama/)的照片，照片未嵌入项目。
 
+### 地形・道路・建筑重建（2026-12）
+
+- 地形：5 m 网格的实测地面。正门、樱花大道、图书馆、Taki Plaza 一带约为 0 m，本馆前后约 -4 m，西 8・西 9・西 1・つばめテラス・运动场・北区约 -10 至 -12 m，石川台、绿丘方向回升。运动场、球场、池塘按 OSM 轮廓压平，吞川沿河道下切。
+- 道路：按 OSM 类别和 width 设定宽度、颜色，tertiary 以上的干道加中心线；步道、台阶、自行车道单独着色。大井町线高架段带桥墩，目黑线地下段不显示。
+- 楼栋：89 栋原拉伸楼按照片重建外观（窗格、窗台、楼层线、玻璃幕墙、金属百叶等），新增石川台 5 号馆、石川台 9 号馆；Annex 100/55 更名为东工大藏前会馆，Annex 76 为事务局 6 号馆。顺坡的一侧补基座。
+- Unity：地面检测改为对 Terrain 网格射线检测（站在台阶、平台或屋顶上时取脚下最高处），取代原 West terrace 的手工坡度。地标视角加上 Layout 中各地标的 y。快捷位置按新地形调整高度。
+- 以下各节记录的是 V0.2 时期的手工调整，其中「平地」「West terrace」「高差为视觉估算」等描述已由实测地形取代。
 
 ### 建筑外观更新
 
