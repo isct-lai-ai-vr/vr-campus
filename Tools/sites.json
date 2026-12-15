@@ -1,0 +1,64 @@
+[
+  {
+    "id": "honkan",
+    "name": "本館",
+    "lon": 139.683873,
+    "lat": 35.604426,
+    "rotYDeg": -7.8,
+    "scale": 1.12,
+    "modelUrl": "plateau/models/honkan.glb"
+  },
+  {
+    "id": "hall70",
+    "name": "70周年記念講堂",
+    "lon": 139.68355,
+    "lat": 35.605971,
+    "rotYDeg": -7.9,
+    "scale": 0.85,
+    "modelUrl": "plateau/models/hall70.glb"
+  },
+  {
+    "id": "library",
+    "name": "大岡山図書館",
+    "lon": 139.68407267544634,
+    "lat": 35.606401532221724,
+    "rotYDeg": -8.07,
+    "scale": [
+      -0.92,
+      0.92,
+      0.92
+    ],
+    "modelUrl": "plateau/models/library.glb"
+  },
+  {
+    "id": "taki-plaza",
+    "name": "Taki Plaza",
+    "lon": 139.684702,
+    "lat": 35.606192,
+    "rotYDeg": -7.5,
+    "scale": 0.96,
+    "modelUrl": "plateau/models/taki-plaza.glb"
+  },
+  {
+    "id": "west9",
+    "name": "西9号館",
+    "lon": 139.682835,
+    "lat": 35.605908,
+    "rotYDeg": 173.1,
+    "scale": 0.9,
+    "modelUrl": "plateau/models/west9.glb"
+  },
+  {
+    "id": "tsubame",
+    "name": "つばめテラス",
+    "lon": 139.68263,
+    "lat": 35.60619,
+    "rotYDeg": 21.3,
+    "scale": [
+      0.74,
+      0.86,
+      0.78
+    ],
+    "modelUrl": "plateau/models/tsubame-terrace.glb"
+  }
+]
