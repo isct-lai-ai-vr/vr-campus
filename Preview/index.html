@@ -257,7 +257,7 @@ function animateCampus(dt){
  const ice=weather===2,attr=(ice?snow:rain).geometry.attributes.position,eye=cam.position,span=ice?35:44
  seeds.forEach(([a,b,c],i)=>{
  let x=(a*span+clock*(ice?.46:1.9)-eye.x+span*2000)%span+eye.x-span/2+(ice?.45*Math.sin(clock*1.4+i):0),z=(c*span-eye.z+span*2000)%span+eye.z-span/2,y=(b*24-clock*(ice?1.35:17)-eye.y+2400000)%24+eye.y-12
- if(y<district(x,z))y-=1000
+ if(y<floorAt({x,z}))y-=1000
  if(ice)attr.setXYZ(i,x,y,z);else{attr.setXYZ(i*2,x,y,z);attr.setXYZ(i*2+1,x-.071,y+.64,z)}
  });attr.needsUpdate=true
  }

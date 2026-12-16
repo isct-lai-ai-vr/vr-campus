@@ -171,7 +171,12 @@ i = find(/^const walks=\{/); lines[i] = triple(lines[i]);
 i = find(/^if\(Array\.isArray\(stop\)\)/);
 lines[i] = lines[i].replace(/(set|lookAt)\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/g, (m, f, x, y, z) => f + '(' + L(+x, +y, +z).join(',') + ')');
 i = find(/^walks\.field=/); lines[i] = triple(lines[i]);
+// Rain and snow drop each particle that falls below the ground. district() went with the
+// V0.2 relief above, so they test against the new floorAt() instead.
+i = find(/if\(y<district\(x,z\)\)y-=1000/);
+lines[i] = lines[i].replace('if(y<district(x,z))y-=1000', 'if(y<floorAt({x,z}))y-=1000');
 html = lines.join('\n');
+if (/\bdistrict\(/.test(html)) throw Error('district() still referenced');
 // Like Unity's CampusLoader: the ground does not cast shadows (self-shadowing on slopes shows as stripes).
 const cast = "mesh.castShadow=p.solid||p.group.endsWith('Trees');";
 if (!html.includes(cast)) throw Error('shadow line not found');
