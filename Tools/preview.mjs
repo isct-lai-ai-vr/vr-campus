@@ -171,6 +171,9 @@ i = find(/^const walks=\{/); lines[i] = triple(lines[i]);
 i = find(/^if\(Array\.isArray\(stop\)\)/);
 lines[i] = lines[i].replace(/(set|lookAt)\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/g, (m, f, x, y, z) => f + '(' + L(+x, +y, +z).join(',') + ')');
 i = find(/^walks\.field=/); lines[i] = triple(lines[i]);
+// Touch joystick and gamepad, read by the frame loop through controls() and pad.
+i = find(/^let last=performance\.now\(\)$/);
+lines.splice(i, 0, fs.readFileSync('Tools/preview-controls.js', 'utf8').replace(/\r\n/g, '\n').trimEnd());
 // Rain and snow drop each particle that falls below the ground. district() went with the
 // V0.2 relief above, so they test against the new floorAt() instead.
 i = find(/if\(y<district\(x,z\)\)y-=1000/);
@@ -191,6 +194,15 @@ const list = s => '[' + [...s].sort((a, b) => a - b).join(',') + ']';
 const wetFrom = 'if([124,125,131,132,137,138,160].includes(i)){', snowFrom = 'i===131?.35:.81';
 if (!html.includes(wetFrom) || !html.includes(snowFrom)) throw Error('weather materials not found');
 html = html.replace(wetFrom, `if(${list(ground)}.includes(i)){`).replace(snowFrom, `${list(asphalt)}.includes(i)?.35:.81`);
+for (const [from, to] of [
+  ["let speed=Math.min(.1,(t-last)/1000)*(keys.has('shift')?36:", "const moving=controls(Math.min(.1,(t-last)/1000));let speed=Math.min(.1,(t-last)/1000)*(keys.has('shift')||pad.run||pad.dash?36:"],
+  ["if(keys.size){cam.translateX((keys.has('a')-keys.has('d'))*speed);cam.translateZ((keys.has('s')-keys.has('w'))*speed);cam.position.y+=(keys.has('e')-keys.has('q'))*speed;dirty=true}",
+   "if(keys.size||moving){cam.translateX((keys.has('a')-keys.has('d')-pad.x)*speed);cam.translateZ((keys.has('s')-keys.has('w')-pad.y)*speed);cam.position.y+=(keys.has('e')-keys.has('q')+pad.z)*speed;dirty=true}"],
+  ['if(eye<2.5&&keys.size)', 'if(eye<2.5&&(keys.size||moving))'],
+]) {
+  if (html.split(from).length !== 2) throw Error('frame line not found: ' + from);
+  html = html.replace(from, to);
+}
 // Like Unity's CampusLoader: the ground does not cast shadows (self-shadowing on slopes shows as stripes).
 const cast = "mesh.castShadow=p.solid||p.group.endsWith('Trees');";
 if (!html.includes(cast)) throw Error('shadow line not found');
