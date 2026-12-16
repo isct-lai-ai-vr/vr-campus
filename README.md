@@ -1,6 +1,6 @@
 <div align="center">
 
-# 大岡山キャンパス 3D 散策
+# 3D 大岡山キャンパス
 
 **Institute of Science Tokyo · Ookayama Campus**
 
