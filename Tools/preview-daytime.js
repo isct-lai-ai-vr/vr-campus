@@ -5,11 +5,14 @@ let night=location.hash.split('/').includes('night')||new URLSearchParams(locati
 const dusk={ // [day, night][sun, rain, snow]
  bg:[[0xc4dfec,0x708898,0xdbe4eb],[0x0c1729,0x121a23,0x2a3441]],
  near:[[270,30,24],[160,24,20]],far:[[900,320,245],[820,270,215]],
- sun:[[2,.44,.69],[.42,.08,.16]],hemi:[[1.8,1.32,2.02],[.5,.34,.55]]
+ sun:[[Math.PI,.35,.7],[.42,.08,.16]],hemi:[[1.8,1.32,2.02],[.5,.34,.55]],
+ gain:[[[1,1,1],[.62,.68,.76],[.86,.9,.96]],[[.1,.13,.22],[.07,.09,.14],[.13,.16,.23]]], // baked light outdoors
+ room:[[1,1,1],[.62,.55,.43]],glow:[[0,.1,0],[.75,.75,.75]] // baked light in rooms, lit windows
 }
 const sunAt=sun.position.clone(),moonDir=new T.Vector3(.62,.42,-.66).normalize(),moonAt=moonDir.clone().multiplyScalar(330)
-const lamp=/照明_ガラス|LightGlow|ダウンライト/,glass=/ガラス|窓|glass|glazing|^Windows$/i,trim=/枠|手すり|frame|reveal|mullion/i
-const lit=[...mats.entries()].flatMap(([i,m])=>{const n=layout.materials[i].name;return lamp.test(n)?[[m,1.4,0xffe2b0]]:glass.test(n)&&!trim.test(n)?[[m,.5,0xffc983]]:[]})
+// lamps keep their own colour in the day and turn warm and brighter at night; windows are lit in the shader
+const lamp=/LampGlow|LightLens|LEDLight|MuLED$|StaLight|ダウンライト/
+const lit=[...mats.entries()].filter(([i])=>lamp.test(layout.materials[i].name)).map(([,m])=>[m,m.emissive.clone(),m.emissiveIntensity])
 const heavens=new T.Group(),starAt=[]
 for(let i=0;i<900;i++){const y=.06+Math.random()*.94,a=Math.random()*Math.PI*2,s=Math.sqrt(1-y*y);starAt.push(Math.cos(a)*s*900,y*900,Math.sin(a)*s*900)}
 const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.Float32BufferAttribute(starAt,3))
@@ -26,11 +29,13 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 function sky(){
  const t=+night,k=weather
  scene.background.setHex(dusk.bg[t][k]);scene.fog.color.copy(scene.background)
- scene.fog.near=dusk.near[t][k];scene.fog.far=dusk.far[t][k]
+ haze[0]=dusk.near[t][k];haze[1]=dusk.far[t][k];clouds=k
  sun.intensity=dusk.sun[t][k];skyLight.intensity=dusk.hemi[t][k]
  sun.color.setHex(night?0xa9bfff:0xfff2dd);sun.position.copy(night?moonAt:sunAt)
  skyLight.color.setHex(night?0x7088c4:0xfffaff);skyLight.groundColor.setHex(night?0x34323d:0xe1dcce)
- for(const [m,s,c] of lit){m.emissive.setHex(night?c:0);m.emissiveIntensity=s}
+ for(const [m,c,s] of lit){if(night)m.emissive.setHex(0xffe2b0);else m.emissive.copy(c);m.emissiveIntensity=night?1.6:s}
+ common.lightGain.value.setRGB(...dusk.gain[t][k]);common.indoorGain.value.setRGB(...dusk.room[t]);common.windowGlow.value=dusk.glow[t][k]
+ for(const m of mats)m.envMapIntensity=[[1,.55,.8],[.1,.07,.13]][t][k]
  heavens.visible=night&&k===0;rain.material.opacity=night?.3:.5
  Array.from(times.children).forEach((b,i)=>{b.classList.toggle('active',i===t);b.setAttribute('aria-pressed',i===t?'true':'false')})
  r.shadowMap.needsUpdate=true;dirty=true

@@ -12,7 +12,7 @@ public static class CampusDevice
     [DllImport("__Internal")] static extern int CampusDevice_LowEndHint();
     [DllImport("__Internal")] static extern int CampusDevice_IsTouch();
     [DllImport("__Internal")] static extern void CampusDevice_Remember(int low);
-    [DllImport("__Internal")] static extern void CampusDevice_ApplyResolution(int low);
+    [DllImport("__Internal")] static extern void CampusDevice_ApplyResolution(float cap);
     [DllImport("__Internal")] static extern float CampusDevice_PixelRatio();
 #endif
 
@@ -49,10 +49,10 @@ public static class CampusDevice
 #endif
     }
 
-    /// <summary>WebGL: 軽量時はキャンバスの解像度を CSS ピクセル等倍に下げる</summary>
-    public static void ApplyResolution(bool low){
+    /// <summary>WebGL: キャンバスの解像度の上限（CSS ピクセルに対する倍率）</summary>
+    public static void ApplyResolution(float cap){
 #if UNITY_WEBGL && !UNITY_EDITOR
-        CampusDevice_ApplyResolution(low?1:0);
+        CampusDevice_ApplyResolution(cap);
 #endif
     }
 

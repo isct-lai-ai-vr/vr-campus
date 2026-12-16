@@ -1,0 +1,426 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大岡山キャンパス散策</title>
+<style>body{margin:0;overflow:hidden;background:#d6e7ee;color:#173047;font:15px system-ui}canvas{touch-action:none;cursor:grab}nav,footer{position:fixed;z-index:1;left:18px;background:#102f42ed;color:white;padding:14px;border-radius:14px;box-shadow:0 4px 20px #132d4222}nav{top:18px;max-width:calc(100vw - 66px)}footer{max-width:calc(100vw - 66px);bottom:15px;font-size:12px}strong{letter-spacing:2px}small{color:#b7deda}button{background:#ffffff14;color:white;border:0;border-radius:6px;padding:8px 12px;margin:10px 3px 0 0;cursor:pointer}button:hover,button.active{background:#ace5d6;color:#123744}#status{position:absolute;top:45%;width:100%;text-align:center}nav,aside{position:fixed;z-index:2;top:16px;color:#f6fafb;background:#103043f2;box-shadow:0 5px 22px #0d2c4230;border:1px solid #ffffff35;border-radius:15px;padding:9px;user-select:none}
+nav{left:16px;width:clamp(236px,23vw,314px)}aside{right:16px;padding:7px 9px 7px 14px;font-weight:600}
+header{display:flex;align-items:center;gap:5px;padding:0 0 0 4px;font-size:13px}header strong{flex:1;letter-spacing:1px}
+button{margin:0;padding:7px 10px;font:600 12px system-ui}aside button{font-size:14px;margin-left:3px;min-width:42px}
+#plan{position:relative;aspect-ratio:12/11;margin-top:9px;border-radius:9px;overflow:hidden;background-size:cover;cursor:pointer}
+#plan button{position:absolute;transform:translate(-50%,-50%);padding:3px 5px;font-size:11px;white-space:nowrap;line-height:1.35;color:#173847;background:#ffffffed;box-shadow:0 1px 4px #203d4650;border-radius:5px}
+#plan button:hover,#plan .picked{background:#125962;color:white}
+#here{position:absolute;z-index:2;pointer-events:none;border-radius:50%;background:#ed6440;box-shadow:0 0 0 2px white,0 1px 6px #24384388;width:10px;height:10px}
+#here:before{content:'';position:absolute;top:-10px;border-bottom:8px solid #ed6440;border-left:5px solid transparent;border-right:5px solid transparent}
+#plan span{position:absolute;right:7px;bottom:6px;color:#274350;font-weight:700;font-size:11px}
+footer{font-size:11px;padding:9px 13px}
+@media(max-width:550px){aside{top:6px;right:6px;padding:4px;font-size:0}aside button{font-size:12px;min-width:28px;padding:7px 5px}nav{top:6px;left:6px;width:214px;padding:6px}header button{padding:6px}#plan button{font-size:10px;padding:2px 3px}}
+#present{display:block;margin-top:8px;background:#ace5d6;color:#103043;width:100%}
+body.showing nav,body.showing aside,body.showing footer{display:none}
+#deck{position:fixed;inset:0;pointer-events:none;color:white;z-index:4;background:linear-gradient(#071b3066,transparent 17%,transparent 63%,#071b3055)}
+#deck :is(button,select,input,textarea,#editor,article){pointer-events:auto}
+#deck button,#deck select{background:#123244ed;border:1px solid #ffffff38;border-radius:9px;padding:9px 14px;color:white;font:600 14px system-ui;cursor:pointer}
+#deck button:hover,#deck #save,#deck .playing{background:#a4e6d5;color:#103043}
+#deck button:disabled{opacity:.44;cursor:default}
+.decktop,.deckbar{position:absolute;display:flex;align-items:center;gap:7px}
+.decktop{left:3%;right:3%;top:18px}.decktop strong{margin-right:auto;text-shadow:0 1px 4px #102837}
+.deckbar{bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#deck select{max-width:42vw}
+#deck article,#editor{position:absolute;background:#0c293deb;box-shadow:0 7px 25px #10273836;border:1px solid #ffffff30;border-radius:18px;padding:20px;backdrop-filter:blur(12px)}
+#deck article{bottom:76px;left:3%;max-width:90vw;display:flex;gap:16px;align-items:center;box-sizing:border-box}
+#copy{width:min(390px,76vw);max-height:32vh;overflow:auto;overflow-wrap:anywhere}
+#deck h1{font-size:clamp(21px,2vw,32px);margin:6px 0}#deck p{margin:4px 0;white-space:pre-wrap;line-height:1.7}
+#num{letter-spacing:2px;color:#a4e6d5}#photo{max-height:28vh;max-width:32vw;border-radius:10px;cursor:zoom-in}
+#photo.zoom{position:fixed;inset:5%;margin:auto;max-width:90vw;max-height:88vh;cursor:zoom-out}
+#deck article:has(.zoom){position:fixed;inset:0;max-width:100%;background:#081829ed;border:0;border-radius:0;backdrop-filter:none;z-index:8}
+#editor{right:3%;top:66px;max-height:calc(100dvh - 125px);overflow:auto;width:min(315px,80vw)}
+#editor label{display:block;margin:12px 0;font-size:13px}#editor input:not([type=checkbox]),#editor textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;border-radius:6px;border:0;padding:7px;font:14px system-ui}
+#editor small{display:block;margin-bottom:12px}#thumb{max-height:90px;max-width:150px}#editor hr{border:0;border-top:1px solid #ffffff44}#editor #delete{color:#ffb8ab}#notice{font-size:12px}
+#deck:has(#editor:not([hidden])) :is(article,.deckbar,.decktop){display:none}
+@media(max-width:720px){#deck article{padding:13px;flex-direction:column-reverse;align-items:start;gap:6px}#photo{max-height:16vh;max-width:72vw}#deck p{font-size:13px}#deck button{padding:8px}.decktop strong{font-size:11px}}
+:root{--blue:#2d3979;--soft:#758bbc;--tint:#edf2fc;--line:#d6def1;--shadow:0 7px 26px #152b5930}
+nav,aside,footer,#deck article,#editor,.deckbar{background:#fffffff7;color:var(--blue);box-shadow:var(--shadow);border:1px solid #ffffffb8}
+nav{padding:11px}#brand{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;gap:8px}
+#brand img{width:48%;height:auto;display:block}#brand span{font-weight:700;font-size:13px;text-align:right;line-height:1.45}
+#brand em{display:block;font:600 10px system-ui;letter-spacing:1px;color:#51689e;margin-bottom:4px}
+header{padding:0;border-top:1px solid var(--line);padding-top:8px}header strong{font-size:12px}
+button,aside button,#deck button,#deck select{background:var(--tint);color:var(--blue);border:1px solid transparent}
+button:hover,button.active,#present,#deck button:hover,#deck #save,#deck .playing,#plan button:hover,#plan .picked{background:var(--blue);color:white}
+#present:hover,#deck #save:hover{background:#435698}button:focus-visible,select:focus-visible{outline:3px solid #8da5d9}
+#plan{outline:1px solid var(--line)}#plan button{background:white;color:var(--blue);box-shadow:0 1px 4px #23377140}
+#plan span{color:var(--blue)}#here{background:#1958dc;box-shadow:0 0 0 2px white,0 0 0 6px #1958dc33}#here:before{border-bottom-color:#1958dc}
+footer{font-weight:500;line-height:1.6;max-width:calc(100vw - 65px)}aside{font-size:13px}
+#deck{background:linear-gradient(transparent 70%,#2d397930)}
+.decktop{background:#fffffff7;border-radius:14px;padding:8px 10px 8px 16px;box-shadow:var(--shadow);color:var(--blue)}
+.decktop img{width:88px;display:block;margin-right:12px}.decktop strong{text-shadow:none;letter-spacing:.06em;font-size:14px}
+.deckbar{padding:6px;border-radius:14px}#deck article{bottom:88px;border-left:5px solid var(--blue)}
+#num,#editor small,#deck #delete{color:#51689e}#deck #delete:hover{color:white}#story{color:#24325c}
+#editor{top:16px;max-height:calc(100dvh - 80px)}
+#editor input:not([type=checkbox]),#editor textarea{border:1px solid var(--line);color:var(--blue);background:#f6f8fd}
+#editor hr{border-color:var(--line)}#editor input{accent-color:var(--blue)}
+@media(max-width:550px){nav{padding:7px}aside{font-size:0}.decktop strong{display:none}.decktop img{margin-right:auto}#brand span{font-size:11px}}
+@media(max-height:490px){nav{max-height:78vh;overflow-y:auto}footer{display:none}.decktop{top:4px}.deckbar{bottom:4px}#deck article{bottom:64px}#copy{max-height:25vh}}
+#deck #movement{display:block;margin-top:5px;max-width:100%}#deck #motion[aria-pressed=true]{background:var(--blue);color:white}@media(max-width:620px){.decktop strong{display:none}.decktop img{width:58px;margin-right:auto}#deck .decktop button{font-size:11px;padding:8px 6px}}</style>
+<body><div id="status">大岡山キャンパスを読み込んでいます…</div><nav><div id="brand"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><span><em>OOKAYAMA</em>大岡山<br>キャンパス</span></div><header><strong>マップ</strong><button id="all">全景</button><button id="ride">電車</button><button id="mini" aria-label="地図の開閉">−</button></header><div id="plan" aria-label="キャンパスマップ" style="background-image:url({{PLAN}})"><i id="here"></i><span>↑ N</span></div><button id="present">▶　プレゼンを開始</button>
+</nav><section id="deck" hidden>
+<div class="decktop"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><strong>大岡山　/　キャンパスツアー</strong><button id="motion">カメラ ON</button><button id="edit">編集</button><button id="end">終了　×</button></div>
+<article><div id="copy"><small id="num"></small><h1 id="title"></h1><p id="story"></p></div><img id="photo" alt="紹介写真" hidden></article>
+<div class="deckbar"><button id="back" aria-label="前へ">←</button><select id="jump" aria-label="ページ選択"></select><button id="forward" aria-label="次へ">→</button><button id="auto">▶ 自動</button></div>
+<div id="editor" hidden><b>スライドを編集</b><label>タイトル<input id="subject" maxlength="80"></label><label>説明<textarea rows="4" maxlength="1500" id="description"></textarea></label>
+<label>カメラの動き　<select id="movement"><option value="auto">おまかせ</option><option value="orbit">回り込み（低い視点ではパン）</option><option value="pan">左右にパン</option><option value="push">ズームイン</option><option value="still">固定</option></select></label><label>写真を追加・変更<input type="file" id="picture" accept="image/jpeg,image/png,image/webp"></label><img id="thumb" hidden alt="画像プレビュー"><button id="remove">写真を外す</button>
+<label><input type="checkbox" id="capture"> 今の視点を保存</label>
+<small>マウスで構図を調整できます。新規ページは今の視点から始まります。</small>
+<div><button id="save">保存</button><button id="insert">新規ページ</button><button id="cancel">戻る</button></div>
+<hr><button id="export">書き出し</button><button id="import">読み込み</button><button id="delete">削除</button><input hidden type="file" id="json" accept=".json">
+<p id="notice" role="status"></p></div></section>
+<aside id="climate">天気　</aside><footer>左ドラッグで視点回転　右ドラッグで平行移動　ホイールで前後移動　WASD 移動　Q / E 昇降　Shift 加速　·　© OpenStreetMap contributors / MLIT PLATEAU</footer>
+<script>window.onerror=()=>document.getElementById('status').textContent='読み込めませんでした。WebGL 2 対応ブラウザをご利用ください。';window.onunhandledrejection=window.onerror</script>
+<script type="application/json" id="layout">{{LAYOUT}}</script>
+<script type="application/json" id="pictures">{{PICTURES}}</script>
+<script type="text/plain" id="geometry">{{GEOMETRY}}</script>
+<script type=module>
+import * as T from '{{THREE}}'
+{{MAP}}
+const canvas=r.domElement,keys=new Set()
+canvas.style.transform='scaleX(-1)'
+let dirty=true,drag=null
+cam.rotation.order='YXZ'
+const spots=Object.fromEntries(layout.spots.map(s=>[s.key,s]))
+function look({pos,aim}){document.getElementById('tag')?.setAttribute('hidden','');cam.position.copy(pos);cam.lookAt(aim.x,aim.y,aim.z);dirty=true}
+look(spots[location.hash.slice(1).split('/')[0]]||spots.overview)
+canvas.oncontextmenu=e=>e.preventDefault()
+function stopDrag(){drag=null;canvas.style.cursor='grab'}
+canvas.onpointerdown=e=>{
+ if(drag||!(e.button===0||e.button===2))return
+ e.preventDefault()
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,pan:e.button===2}
+ canvas.style.cursor=drag.pan?'move':'grabbing'
+}
+let press=null
+canvas.addEventListener('pointerdown',e=>{press=e.button===0?[e.clientX,e.clientY]:null})
+canvas.addEventListener('pointerup',e=>{if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<5)nameAt(e);press=null})
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+ if(drag?.id===e.pointerId)stopDrag()
+}
+canvas.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(!(e.buttons&(drag.pan?2:1)))return stopDrag()
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(drag.pan){
+  const scale=Math.max(4,cam.position.y)*2*Math.tan(cam.fov*Math.PI/360)/canvas.clientHeight
+  // Mirrored canvas. Drag the ground in the pointer direction.
+  cam.position.x+=scale*(dx*Math.cos(cam.rotation.y)-dy*Math.sin(cam.rotation.y))
+  cam.position.z-=scale*(dx*Math.sin(cam.rotation.y)+dy*Math.cos(cam.rotation.y))
+ }else{
+  cam.rotation.y-=dx*.004
+  cam.rotation.x=T.MathUtils.clamp(cam.rotation.x+dy*.004,-1.5,1.5)
+ }
+ drag.x=e.clientX;drag.y=e.clientY;dirty=true
+}
+canvas.onwheel=e=>{cam.translateZ(Math.sign(e.deltaY)*Math.max(1,cam.position.y*.11));dirty=true}
+window.onkeydown=e=>keys.add(e.key.toLowerCase())
+window.onkeyup=e=>keys.delete(e.key.toLowerCase())
+window.onblur=()=>{keys.clear();stopDrag()}
+window.onresize=()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true}
+const life={{LIFE}}
+const vec=o=>new T.Vector3(o.x,o.y,o.z),track=life.route.map(vec),dist=[0]
+track.slice(1).forEach((p,i)=>dist.push(dist[i]+p.distanceTo(track[i])))
+function railAt(d){
+ let i=1;while(i<dist.length-1&&dist[i]<d)i++
+ return track[i-1].clone().lerp(track[i],(d-dist[i-1])/(dist[i]-dist[i-1]))
+}
+const cube=new T.BoxGeometry(),paint=new T.MeshStandardMaterial(),train=new T.InstancedMesh(cube,paint,3*life.cars.length)
+train.frustumCulled=false;scene.add(train)
+const parts=life.cars.map((b,i)=>{
+ for(let j=0;j<3;j++)train.setColorAt(i+j*life.cars.length,new T.Color('#'+b.color))
+ return new T.Matrix4().compose(vec(b.pos),new T.Quaternion(),vec(b.size))
+})
+const people=new T.InstancedMesh(cube,paint,life.walks.length*life.shapes.length)
+people.frustumCulled=false;scene.add(people)
+const actors=life.walks.map((w,i)=>{
+ const start=vec(w.a),end=vec(w.b)
+ life.shapes.forEach(({color},j)=>people.setColorAt(i*life.shapes.length+j,new T.Color('#'+(color==='coat'?life.coats[i%6]:color))))
+ return {start,end,len:start.distanceTo(end)||1,w}
+})
+let weather=0,clock=0
+const bar=document.getElementById('climate')
+const skyLight=scene.children.find(o=>o.isHemisphereLight)
+const N=3200,points=new Float32Array(N*6),seeds=Array.from({length:N},()=>[Math.random(),Math.random(),Math.random()])
+function fall(snow){
+ let geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(snow?new Float32Array(N*3):points,3))
+ const f=snow?new T.Points(geo,new T.PointsMaterial({color:0xffffff,size:.084,transparent:true,opacity:.93,depthWrite:false})):new T.LineSegments(geo,new T.LineBasicMaterial({color:0xd6eeff,transparent:true,opacity:.5,depthWrite:false}))
+ f.frustumCulled=false;scene.add(f);return f
+}
+const rain=fall(false),snow=fall(true)
+function climate(k){
+ weather=k;rain.visible=k===1;snow.visible=k===2
+ sky()
+ common.snowfall.value=+(k===2);common.wetness.value=+(k===1)
+ Array.from(bar.children).forEach((b,i)=>{if(i<3){b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k?'true':'false')}})
+
+}
+function action(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b);return b}
+;['晴れ','雨','雪'].forEach((s,i)=>action(s,()=>climate(i)))
+{{DAYTIME}}
+climate(Math.max(0,['sun','rain','snow'].indexOf(location.hash.split('/')[1]||new URLSearchParams(location.search).get('weather'))))
+let center=0
+function railway(){
+ const pos=railAt(center);look({pos:pos.clone().add(new T.Vector3(14,21,-20)),aim:pos.clone().setY(pos.y+1.5)})
+}
+const map=document.getElementById('plan'),marker=document.getElementById('here'),area=layout.map
+const onPlan=(x,z)=>[(x-area.x)/area.w*100,(area.z-z)/area.h*100]
+function pick(name){for(const q of map.querySelectorAll('button'))q.classList.toggle('picked',q.textContent===name)}
+function selectPlace(p){look(spots[p.spot]);pick(p.name)}
+for(const p of layout.places){
+ const btn=document.createElement('button'),[left,top]=onPlan(p.x,p.z);btn.textContent=p.name
+ btn.style.left=left+'%';btn.style.top=top+'%'
+ btn.onclick=e=>{e.stopPropagation();selectPlace(p)};map.append(btn)
+}
+{{BUILDINGS}}
+function mark(){
+ const [left,top]=onPlan(cam.position.x,cam.position.z)
+ marker.style.left=Math.max(2,Math.min(98,left))+'%';marker.style.top=Math.max(2,Math.min(98,top))+'%'
+ marker.style.transform='translate(-50%,-50%) rotate('+Math.atan2(-cam.matrixWorld.elements[8],-cam.matrixWorld.elements[10])+'rad)'
+}
+document.getElementById('all').onclick=()=>{look(spots.overview);pick()}
+document.getElementById('mini').onclick=e=>{map.hidden=!map.hidden;e.target.textContent=map.hidden?'＋':'−'}
+document.getElementById('ride').onclick=()=>{railway();pick()}
+
+
+
+const obj=new T.Object3D(),joint=new T.Object3D(),tmp=new T.Matrix4()
+function animateCampus(dt){
+ clock+=dt
+ const span=dist.at(-1)-56
+ center=28+span*(1+Math.sin(clock*22/span))*.5
+ for(let j=0;j<3;j++){
+ let d=center+16.55*(j-1),a=railAt(d-5.5),b=railAt(d+5.5)
+ obj.position.lerpVectors(a,b,.5);obj.lookAt(b);obj.updateMatrix()
+ parts.forEach((m,i)=>train.setMatrixAt(j*parts.length+i,tmp.multiplyMatrices(obj.matrix,m)))
+ }
+ train.instanceMatrix.needsUpdate=true
+ actors.forEach(({start,end,len,w},i)=>{
+ const shelter=w.kind>=3&&weather!==0,rest=w.kind>=3&&!shelter,phase=(clock*w.speed/len+w.phase)%2
+ obj.position.lerpVectors(start,end,phase>1?2-phase:phase)
+ obj.rotation.set(0,rest?(i-13)*.72+1.55:Math.atan2(end.x-start.x,end.z-start.z)+(phase>1?Math.PI:0),0,'YXZ')
+ obj.updateMatrix()
+ if(shelter){
+ const lane=actors[9+i-12],t=(clock/ lane.len+.48+i*.224)%2
+ obj.position.lerpVectors(lane.start,lane.end,t>1?2-t:t)
+ obj.rotation.set(0,1.707+(t>1?Math.PI:0),0);obj.updateMatrix()
+ }
+ obj.position.y=floorAt({x:obj.position.x,y:obj.position.y+2.2,z:obj.position.z});obj.updateMatrix()
+ const mode=shelter?0:w.kind
+ const index=(clock*(rest?.18:mode===1?1.56:.88)+i*.29)%1*48
+ const p=life.poses[mode*48+Math.floor(index)].p
+ life.shapes.forEach(({size},j)=>{
+ let k=j*5
+ joint.position.set(p[k],p[k+1],p[k+2]);joint.scale.copy(size);joint.rotation.set(p[k+3],p[k+4],0,'YXZ')
+ joint.updateMatrix();people.setMatrixAt(i*life.shapes.length+j,tmp.multiplyMatrices(obj.matrix,joint.matrix))
+ })
+ })
+ people.instanceMatrix.needsUpdate=true
+ if(weather){
+ const ice=weather===2,attr=(ice?snow:rain).geometry.attributes.position,eye=cam.position,span=ice?35:44
+ seeds.forEach(([a,b,c],i)=>{
+ let x=(a*span+clock*(ice?.46:1.9)-eye.x+span*2000)%span+eye.x-span/2+(ice?.45*Math.sin(clock*1.4+i):0),z=(c*span-eye.z+span*2000)%span+eye.z-span/2,y=(b*24-clock*(ice?1.35:17)-eye.y+2400000)%24+eye.y-12
+ if(y<roofAt(x,z))y-=1000
+ if(ice)attr.setXYZ(i,x,y,z);else{attr.setXYZ(i*2,x,y,z);attr.setXYZ(i*2+1,x-.071,y+.64,z)}
+ });attr.needsUpdate=true
+ }
+}
+animateCampus(0);if(location.hash.split('/')[0]==='#train')railway()
+let lastLife=performance.now()
+
+
+
+
+
+
+;let tourTick=()=>{};(()=>{
+const el=id=>document.getElementById(id),deck=el('deck'),editor=el('editor'),photo=el('photo'),jump=el('jump')
+let slides=({{DECK}}).slides,i=0,old,timer,draft='',version=0,busy=false,db
+function storage(){
+ return new Promise((ok,no)=>{
+ const q=indexedDB.open('OokayamaTour',1)
+ q.onupgradeneeded=()=>q.result.createObjectStore('docs')
+ q.onerror=()=>no(q.error)
+ q.onsuccess=()=>{db=q.result;let get=db.transaction('docs').objectStore('docs').get('deck')
+ get.onsuccess=()=>{if(get.result?.length)slides=get.result;ok()};get.onerror=no}
+ })
+}
+const ready=storage().catch(()=>{})
+async function persist(next){
+ if(!db)throw Error('このブラウザには保存できません。')
+ await new Promise((ok,no)=>{let tr=db.transaction('docs','readwrite');tr.oncomplete=ok;tr.onabort=no;tr.objectStore('docs').put(next,'deck')})
+}
+function pause(){clearInterval(timer);timer=null;el('auto').classList.remove('playing');el('auto').textContent='▶ 自動'}
+const ghost=document.createElement('canvas')
+ghost.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0'
+document.body.append(ghost)
+const ghostCtx=ghost.getContext('2d'),up=new T.Vector3(0,1,0),lens=cam.fov
+let shot=null,moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+function motionLabel(){
+ el('motion').textContent=moving?'カメラ ON':'カメラ OFF'
+ el('motion').setAttribute('aria-pressed',String(moving))
+}
+motionLabel()
+function unlock(){
+ shot=null;ghost.style.opacity='0'
+}
+function setLens(fov){
+ if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();dirty=true}
+}
+function beginShot(s,transition){
+ const from=cam.position.clone(),rot=cam.quaternion.clone(),startLens=cam.fov
+ const pos=new T.Vector3().copy(s.pos),aim=new T.Vector3().copy(s.aim)
+ const near=from.distanceTo(pos)<(Math.min(from.y,pos.y)>42?75:3)
+ const blend=moving&&transition&&near,fade=moving&&transition&&!near
+ unlock()
+ if(fade){
+  cull();r.render(scene,cam)
+  ghost.width=canvas.width;ghost.height=canvas.height
+  ghostCtx.setTransform(-1,0,0,1,ghost.width,0);ghostCtx.drawImage(canvas,0,0)
+  ghost.style.opacity='1'
+ }
+ setLens(lens);cam.position.copy(pos);cam.lookAt(aim)
+ const base=cam.quaternion.clone()
+ if(blend){cam.position.copy(from);cam.quaternion.copy(rot);setLens(startLens)}
+ if(moving)shot={pos,aim,base,from,rot,startLens,blend,fade,mode:s.motion||'auto',direction:i%2?-1:1,time:performance.now()}
+
+}
+el('motion').onclick=()=>{
+ moving=!moving;motionLabel()
+ if(moving||shot?.blend)beginShot(slides[i],moving);else unlock()
+}
+tourTick=now=>{
+ if(!shot||deck.hidden||!editor.hidden)return
+ const {pos,aim,base,from,rot,startLens,blend,fade,mode,direction,time}=shot
+ const t=Math.max(0,(now-time)/1000),a=smooth(t/1.18)
+ if(fade)ghost.style.opacity=String(1-smooth(t/.85))
+ if(blend&&a<1){
+  cam.position.lerpVectors(from,pos,a);cam.quaternion.slerpQuaternions(rot,base,a)
+  setLens(startLens+(lens-startLens)*a);dirty=true;return
+ }
+ const f=smooth((t-(blend?1.18:.15))/8.4),angle=f*direction
+ const kind=mode==='auto'?(pos.y>=32?'orbit':'pan'):mode
+ cam.position.copy(pos);cam.quaternion.copy(base)
+ if(kind==='orbit'&&pos.y>=12){
+  const delta=pos.clone().sub(aim)
+  delta.applyAxisAngle(up,angle*Math.min(.20,Math.min(20,pos.y*.27)/Math.max(1,Math.hypot(delta.x,delta.z))))
+  cam.position.copy(aim).add(delta);cam.lookAt(aim)
+ }else if(kind==='pan'||kind==='orbit'){
+  cam.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(up,angle*.155))
+ }
+ setLens(lens-(kind==='push'?5.8:kind==='still'?0:2.1)*f)
+
+ if(f===1)unlock()
+}
+function takeControl(){pause();unlock()}
+
+
+function show(n,transition=true){
+ i=Math.max(0,Math.min(n,slides.length-1))
+ const s=slides[i];keys.clear();stopDrag()
+ beginShot(s,transition)
+ el('num').textContent=String(i+1).padStart(2,'0')+'   /   '+String(slides.length).padStart(2,'0')
+ el('title').textContent=s.title;el('story').textContent=s.text;el('copy').scrollTop=0
+ photo.classList.remove('zoom');photo.hidden=!s.image
+ if(s.image)photo.src=s.image;else photo.removeAttribute('src')
+ jump.replaceChildren(...slides.map((s,j)=>new Option((j+1)+'　'+s.title,j)));jump.value=i
+ el('back').disabled=i===0;el('forward').disabled=i===slides.length-1
+ if(i===slides.length-1)pause()
+}
+async function start(){
+ if(!deck.hidden)return
+ old=[cam.position.clone(),cam.quaternion.clone()];deck.hidden=false;document.body.classList.add('showing');show(0,false);const initial=slides;await ready;if(initial!==slides&&!deck.hidden&&editor.hidden)show(i,false)
+}
+function exit(){
+ unlock();setLens(lens);pause();keys.clear();stopDrag();editor.hidden=deck.hidden=true;document.body.classList.remove('showing');cam.position.copy(old[0]);cam.quaternion.copy(old[1]);dirty=true
+}
+function step(n){pause();show(i+n)}
+el('present').onclick=start;el('end').onclick=exit
+el('back').onclick=()=>step(-1);el('forward').onclick=()=>step(1)
+jump.onchange=()=>{pause();show(+jump.value);jump.blur()}
+el('auto').onclick=()=>{
+ if(timer)return pause()
+ if(i===slides.length-1)show(0)
+ el('auto').textContent='Ⅱ 停止';el('auto').classList.add('playing')
+ timer=setInterval(()=>show(i+1),10000)
+}
+photo.onclick=()=>{pause();photo.classList.toggle('zoom')}
+canvas.addEventListener('pointerdown',takeControl);canvas.addEventListener('wheel',takeControl)
+function preview(src){
+ draft=src;el('thumb').hidden=el('remove').hidden=!src
+ if(src)el('thumb').src=src
+}
+function edit(){
+ takeControl();setLens(lens);editor.hidden=false;const s=slides[i];el('movement').value=s.motion||'auto'
+ el('subject').value=s.title;el('description').value=s.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image)
+}
+function close(){version++;editor.hidden=true;show(i)}
+el('edit').onclick=edit;el('cancel').onclick=close
+el('remove').onclick=()=>{version++;preview('');el('picture').value=''}
+const notice=s=>el('notice').textContent=s
+function lock(b){busy=b;editor.querySelectorAll('button,input,textarea').forEach(x=>x.disabled=b);el('delete').disabled=b||slides.length===1}
+el('picture').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ const token=++version;lock(true)
+ try{
+ const img=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.width,img.height))
+ c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale)
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close()
+ if(token===version){preview(c.toDataURL('image/jpeg',.86));notice('保存すると反映されます。')}
+ }catch{notice('画像を開けません。JPEG、PNG または WebP を選択してください。')}finally{lock(false)}
+}
+const xyz=({x,y,z})=>({x,y,z})
+function page(newView){
+ const s=slides[i],pos=xyz(cam.position),aim=xyz(cam.getWorldDirection(new T.Vector3()).multiplyScalar(30).add(cam.position))
+ return {motion:el("movement").value,title:el('subject').value.trim()||'新しいページ',text:el('description').value,image:draft,...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
+}
+async function commit(next,n){
+ lock(true)
+ try{await persist(next);slides=next;i=n;close()}catch{notice('保存できません。空き容量を確認するか、書き出してください。')}finally{lock(false)}
+}
+el('save').onclick=()=>commit(slides.map((s,j)=>j===i?page(el('capture').checked):s),i)
+el('insert').onclick=()=>{let next=slides.slice();next.splice(i+1,0,page(true));commit(next,i+1)}
+el('delete').onclick=()=>{if(slides.length>1&&confirm('このページを削除しますか？'))commit(slides.filter((_,j)=>j!==i),Math.min(i,slides.length-2))}
+el('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({slides:slides.map((s,j)=>j===i?page(el('capture').checked):s)})],{type:'application/json'}));a.download='Deck.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+el('import').onclick=()=>el('json').click()
+el('json').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;e.target.value=''
+ try{
+ const {slides:next}=JSON.parse(await f.text())
+ const valid=o=>o&&[o.x,o.y,o.z].every(x=>Number.isFinite(x)&&Math.abs(x)<3000)
+ if(!Array.isArray(next)||!next.length||!next.every(s=>typeof s.title==='string'&&typeof s.text==='string'&&valid(s.pos)&&valid(s.aim)&&(!s.image||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.image))))throw Error()
+ if(confirm('現在のプレゼンを読み込んだ内容に置き換えますか？'))await commit(next,0)
+ }catch{notice('Deck.json を確認してください。')}
+}
+window.addEventListener('keydown',e=>{
+ if(deck.hidden)return
+ e.stopImmediatePropagation()
+ if(busy)return
+ if(!editor.hidden){if(e.key==='Escape')close();return}
+ if(e.key==='Escape'){if(photo.classList.contains('zoom'))photo.classList.remove('zoom');else exit();return}
+ if(e.target===jump)return
+ if(['ArrowRight','PageDown',' ','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(['ArrowLeft','PageUp'].includes(e.key)?-1:1)}
+},true)
+if(location.hash==='#tour')start()
+})()
+
+
+{{CONTROLS}}
+{{QUALITY}}
+let last=performance.now()
+function frame(t){
+ adapt(t-last)
+ if(t-lastLife>=33||dirty){animateCampus(Math.min(.12,(t-lastLife)/1000));lastLife=t;dirty=true}
+ const moving=controls(Math.min(.1,(t-last)/1000));let speed=Math.min(.1,(t-last)/1000)*(keys.has('shift')||pad.run||pad.dash?36:cam.position.y>10?16:4);last=t
+ const floor=floorAt(cam.position),eye=cam.position.y-floor
+ if(keys.size||moving){cam.translateX((keys.has('a')-keys.has('d')-pad.x)*speed);cam.translateZ((keys.has('s')-keys.has('w')-pad.y)*speed);cam.position.y+=(keys.has('e')-keys.has('q')+pad.z)*speed;dirty=true}
+ tourTick(t);if(dirty){const ground=floorAt(cam.position);if(eye<2.5&&(keys.size||moving)&&ground-floor>-1.2)cam.position.y+=ground-floor;cam.position.y=Math.max(ground+1.55,cam.position.y);cull();r.render(scene,cam);mark();dirty=false}
+ requestAnimationFrame(frame)
+}
+frame(last);document.getElementById('status').hidden=true
+</script></body></html>

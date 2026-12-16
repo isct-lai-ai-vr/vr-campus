@@ -23,34 +23,35 @@
 
 ## 特徴
 
-- 🏫 **キャンパス全体** — 詳細モデル 6 棟と、輪郭から生成した校舎 107 棟、周辺 1296 街区。地形は国土地理院の 5 m 標高、道路・鉄道は OpenStreetMap から生成
-- 🚶 **自由に移動** — ブラウザ版は自由カメラ、Unity 版は徒歩と飛行を切り替え。左上のマップの地名をクリックするとその場所へ移動
+- 🏫 **高精度なキャンパス** — チームの VRChat 版シーンを元にした約 130 万ポリゴンのモデル。名前の付いた建物は 57 棟。本館の玄関、Taki Plaza、百年記念館は中にも入れます。光は Unity で焼き込んだものをそのまま使用
+- 🚶 **自由に移動** — ブラウザ版は自由カメラ、Unity 版は徒歩と飛行を切り替え。左上のマップの地名や建物をクリックするとその場所へ移動。景色の中の建物をクリックすると名前を表示
 - 🌦️ **天気・昼夜・電車・人** — 晴れ・雨・雪と昼・夜の切り替え（どの天気でも夜にできます）、線路を往復する 3 両編成の電車、キャンパスを行き交う 18 人
-- 🎞️ **プレゼンモード** — 全 12 ページのキャンパスツアー。カメラ演出つきで、ブラウザ上で編集・書き出しが可能
-- 📱 **スマホ・タブレット・ゲームパッド** — ブラウザ版は仮想スティックとゲームパッドで移動できます。Unity WebGL 版は端末に合わせて軽量モードに自動で切り替え
+- 🎞️ **プレゼンモード** — 全 14 ページのキャンパスツアー。カメラ演出つきで、ブラウザ上で編集・書き出しが可能
+- 📱 **スマホ・タブレット・ゲームパッド** — ブラウザ版は仮想スティックとゲームパッドで移動できます
+- ⚙️ **画質の自動調整** — 端末の性能と実際のフレームレートに合わせて、解像度や表示距離を自動で上げ下げ
 
 ## ギャラリー
 
 <table>
   <tr>
-    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#gate"><img src="Docs/images/gate.jpg" alt="正門前の石畳と守衛所"></a></td>
-    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#autumn"><img src="Docs/images/lawn.jpg" alt="中央の芝生と紅葉"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#gate"><img src="Docs/images/gate.jpg" alt="正門の校名板と百年記念館"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#cherry"><img src="Docs/images/cherry.jpg" alt="桜並木のウッドデッキと本館"></a></td>
   </tr>
   <tr>
     <td align="center"><b>正門</b> · <code>#gate</code></td>
-    <td align="center"><b>中央の芝生</b> · <code>#autumn</code></td>
+    <td align="center"><b>桜並木</b> · <code>#cherry</code></td>
   </tr>
   <tr>
-    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#north"><img src="Docs/images/north.jpg" alt="北地区の並木道"></a></td>
-    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#slope"><img src="Docs/images/slope.jpg" alt="柵に沿って下る坂道"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#library"><img src="Docs/images/library.jpg" alt="ガラスの三角形の附属図書館"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#entrance"><img src="Docs/images/entrance.jpg" alt="明かりのついた本館の玄関ホール"></a></td>
   </tr>
   <tr>
-    <td align="center"><b>北地区の並木道</b> · <code>#north</code></td>
-    <td align="center"><b>坂道</b> · <code>#slope</code></td>
+    <td align="center"><b>附属図書館</b> · <code>#library</code></td>
+    <td align="center"><b>本館の玄関</b> · <code>#entrance</code></td>
   </tr>
   <tr>
-    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#train"><img src="Docs/images/train.jpg" alt="線路を走る 3 両編成の電車"></a></td>
-    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#lawn"><img src="Docs/images/people.jpg" alt="芝生でくつろぐ人たち"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#train"><img src="Docs/images/train.jpg" alt="線路を走る 3 両編成の電車"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#lawn"><img src="Docs/images/people.jpg" alt="芝生でくつろぐ人たち"></a></td>
   </tr>
   <tr>
     <td align="center"><b>電車</b> · <code>#train</code></td>
@@ -58,13 +59,13 @@
   </tr>
 </table>
 
-<sub>画像はブラウザ版（GitHub Pages）を 2026-12-16 に撮影したものです。クリックするとその場所が開きます。</sub>
+<sub>画像はブラウザ版を 2026-12-16 に撮影したものです。クリックするとその場所が開きます。</sub>
 
 ## 操作方法
 
 ### ブラウザ版
 
-[isct-lai-ai-vr.github.io/vr-campus](https://isct-lai-ai-vr.github.io/vr-campus/) を開くだけで動きます（WebGL 2 対応ブラウザが必要。初回は約 18 MB を読み込みます）。手元では `Preview/index.html` をブラウザで直接開くこともできます。このページは書き出し時点のメッシュを内蔵した Three.js の単体ページなので、Unity のシーンを変更しても自動では反映されません。
+[isct-lai-ai-vr.github.io/vr-campus](https://isct-lai-ai-vr.github.io/vr-campus/) を開くだけで動きます（WebGL 2 対応ブラウザが必要。初回は約 33 MB を読み込みます）。手元では `Preview/index.html` をブラウザで直接開くこともできます。このページは書き出し時点のメッシュを内蔵した Three.js の単体ページなので、Unity のシーンを変更しても自動では反映されません。
 
 ### キー・マウス
 
@@ -83,7 +84,7 @@
 | 正門から歩く | <code>#gate</code> | <kbd>G</kbd> |
 | 桜並木から本館を見る | マップの「桜並木」 | <kbd>B</kbd> |
 
-<kbd>1</kbd>〜<kbd>6</kbd> は順に 本館、70 周年記念講堂、大岡山図書館、Taki Plaza、西 9 号館、つばめテラス。Unity 版は屋外中心のデスクトップ（キーボード・マウス）向けで、校舎には衝突判定がありますが、遠景の街区・植栽・線路は表示のみです。XR、マルチプレイ、室内ナビゲーションには対応していません。屋上の上空で徒歩に切り替えると正門に戻ることがあります。
+<kbd>1</kbd>〜<kbd>6</kbd> は順に 本館、70 周年記念講堂、大岡山図書館、Taki Plaza、西 9 号館、つばめテラス。どちらの版でも、建物をクリックすると名前が出ます。Unity 版の衝突判定は元のシーンのものを使い、植栽などの小物は表示のみです。XR とマルチプレイには対応していません。
 
 **プレゼン中**：<kbd>→</kbd> / <kbd>Space</kbd> / <kbd>PageDown</kbd> で次へ、<kbd>←</kbd> / <kbd>PageUp</kbd> で前へ、<kbd>Esc</kbd> で終了。
 
@@ -107,20 +108,25 @@
 
 | 場所 | ハッシュ |
 |---|---|
-| 正門・百年記念館 | `#gate` `#hall` |
-| 桜並木・中央の芝生 | `#run` `#lawn` `#autumn` |
-| 西 8 号館 | `#west8` `#lobby` `#side8` `#stairs` `#people` |
+| 正門・大岡山駅側 | `#gate` `#station` |
+| 桜並木・中央の芝生 | `#cherry` `#run` `#lawn` `#autumn` |
+| 本館・玄関の中 | `#honkan` `#entrance` |
 | 本館の西側 | `#corridor` `#westwalk` |
-| 西 1 号館 / 北 1・2 号館 / 南 7・8 号館 | `#west1` `#north12` `#south78` |
-| 北地区・緑が丘 | `#north` `#green` `#midori` |
-| 南地区・石川台 | `#south` `#passage` `#ishi` |
+| 70 周年記念講堂・附属図書館 | `#hall70` `#library` |
+| Taki Plaza・中 | `#taki` `#plaza` |
+| 百年記念館・中 | `#hall` `#museum` |
+| 西 9 号館・つばめテラス | `#west9` `#terrace` |
+| 西 8 号館 | `#west8` `#lobby` `#side8` `#people` |
+| 西地区・運動場 | `#west1` `#west` `#field` |
+| 北地区 | `#north` `#north12` |
+| 南地区 | `#south` `#south78` |
 | 坂道 | `#slope` |
 | 電車 | `#train` |
 | プレゼンを開始 | `#tour` |
 
 - 天気は `/rain`・`/snow` を続けて指定します（例：`#train/snow`）。`?weather=rain` でも指定できます。
 - 夜にするには最後に `/night` を付けます（例：`#gate/sun/night`、`#train/snow/night`）。`?time=night` でも指定できます。
-- Unity WebGL 版の画質は `?quality=low` / `?quality=high` で固定できます。
+- 画質は自動で決まります。確認用に `?quality=low` / `?quality=high` で固定できます（ブラウザ版・Unity WebGL 版とも）。
 
 ## Unity で開く
 
@@ -135,8 +141,8 @@ Hierarchy の構成：
 
 | グループ | 内容 |
 |---|---|
-| `Landmarks` | 詳細モデルの 6 棟。回転と縮尺はメッシュに焼き込み済みで、親ノードはメートル単位の位置を持つ |
-| `Buildings` | 輪郭から生成した校内の建物 |
+| `Landmarks` | 主要な 6 棟（本館、70周年記念講堂、大岡山図書館、Taki Plaza、西9号館、つばめテラス） |
+| `Buildings` | そのほかの名前の付いた建物 51 棟。建物ごとに 1 つの親ノード |
 | `Landscape` | 周辺の街区、道路・鉄道、植栽、地面 |
 
 WebGL ビルドには `Assets/WebGLTemplates/Campus` を使います（Player Settings → Resolution and Presentation → WebGL Template で **Campus** を選択。`ProjectSettings` に設定済み）。
@@ -144,26 +150,32 @@ WebGL ビルドには `Assets/WebGLTemplates/Campus` を使います（Player Se
 ## 座標系と再現範囲
 
 - **原点**：東経 139.683・北緯 35.6054。X が東、Z が北、1 単位 = 1 m。y = 0 は標高 34 m（正門・桜並木付近）。
-- **地形**：国土地理院の 5 m メッシュ標高。正門・桜並木・図書館・Taki Plaza 付近が約 0 m、本館の前後が約 −4 m、西 8・西 9・西 1・つばめテラス・運動場・北地区が約 −10〜−12 m で、石川台・緑が丘の方向で再び上がります。運動場・コート・池は OSM の輪郭で平らにし、呑川は河道に沿って掘り下げています。
-- **道路**：OSM の種別と `width` から幅と色を設定し、tertiary 以上の幹線にはセンターラインを引いています。歩道・階段・自転車道は色分け。大井町線の高架区間には橋脚があり、目黒線の地下区間は表示しません。
-- **建物**：詳細モデル以外は、窓・階の線・屋上設備つきの外観を輪郭から生成しています。階数は大学のバリアフリーマップ、色は実際の写真を参考にした概略です。周辺の 1296 街区はまとめて 1 つのメッシュにしています。室内は作っていません。
-- **配置の確認**：中心地区の相対的な位置は[東京科学大学 大岡山キャンパスの案内図](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)で確認しています（大学の中心地区の図は北が下）。
+- **元のモデル**：VRChat チームの `LectureroomScene.unity`（`LectureroomScene_2026-12-09.unitypackage`）のキャンパス部分です。向きと位置を合わせて、以前のマップと同じ座標系に載せています（`Tools/campus-names.mjs` の `ALIGN`）。
+- **圧縮**：11,895 個のオブジェクトを、材質と場所ごとに 1,184 個のメッシュへまとめました。省いた三角形は 4 mm 未満の約 2.6 万個だけです。頂点は約 4 mm 刻み、テクスチャは最大 1024 px（法線マップは 512 px）の JPEG にしています。
+- **光**：元のシーンのライトマップ 7 枚をそのまま使います。直射日光だけは実行時の光源で、天気と昼夜に合わせて変わります。
+- **建物の名前**：元のオブジェクト名と[大学の案内図](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)から 57 棟を対応づけました。対応が確かでない西 6 号館と、70 周年記念講堂の南の円形の建物には名前を付けていません。
+- **含まないもの**：緑が丘・石川台地区は元のモデルにありません。VRChat 用の展示・鏡・ポータル・メニューは除いています。附属図書館は元のパッケージに材質が含まれていなかったため、色は手作業で決めたものです。
 
 ## データの再生成
 
 プロジェクトのルートで Node.js 24 を使って実行します。通常の閲覧や Unity での実行には Node は不要です。再生成すると `Assets/Resources/Ookayama` と `Preview/index.html` が上書きされます。編集用のシーンを作ってある場合は、そちらは別途更新してください。
 
 ```sh
-node Tools/fetch.mjs      # 任意：OSM と国土地理院の標高を取得し直して Tools/data/ に保存
-node Tools/build.mjs      # 地形・道路・鉄道・地面・建物 → Geometry.bytes / Layout.json / Life.json / Deck.json
-node Tools/preview.mjs    # キャンパスマップ CampusMap.bytes とブラウザ版プレビュー
-node Tools/verify.mjs     # 出力データのチェック
+# 1. VRChat チームの Unity プロジェクトから書き出し（モデルが更新されたときだけ）
+#    Tools/unity/ の 2 ファイルをそのプロジェクトの Assets/Editor/ にコピーし、
+#    環境変数 CAMPUS_EXPORT に出力先フォルダを指定して ExportCampus.Run を実行
+Unity -batchmode -projectPath <VRChat のプロジェクト> -executeMethod ExportCampus.Run -quit
+
+# 2. このリポジトリで
+node --max-old-space-size=8000 Tools/campus.mjs <出力先フォルダ>   # 形状・材質・テクスチャ・ライトマップ
+node --max-old-space-size=8000 Tools/preview.mjs                  # カメラ位置・マップ・人と電車・ブラウザ版
+node --max-old-space-size=8000 Tools/verify.mjs                   # 出力データのチェック
 ```
 
-- `build.mjs` は V0.2（コミット `5345be7`）のデータを入力にしているので、繰り返し実行できます。詳細モデルの 6 棟、桜並木、樹木などは元のモデルのまま新しい地形に合わせて上下させ、以前の平らな地面・道路・緑地・単純な押し出しの建物は置き換えます。
-- 建物ごとの階数・外観の種類・色は `Tools/buildings.mjs` にあります。建物を追加したり外観を変えたりするときはここを編集します。`Tools/terrain.mjs` の `ZONES` は、平らなまま残す手作りの敷地（現在は正門から図書館前の広場まで）です。
-- ブラウザ版は V0.2 のページを元に作り直したもので、形状データを gzip で埋め込んでいます（約 18 MB）。カメラの初期位置は地形の高さに合わせて自動で換算されます。
-- 詳細モデルの 6 棟は、チームの `vr-campus/plateau/models` にある 6 つの GLB から変換しています。変換し直す方法は [Tools/legacy/README.md](Tools/legacy/README.md) を参照してください。
+- 建物の名前と元のオブジェクトの対応は `Tools/campus-names.mjs`、カメラの位置・マップのラベル・人の経路は `Tools/campus-spots.mjs` にあります。後者だけを変えたときは `preview.mjs` から実行すれば十分です。
+- `Geometry.bytes` の形式は `Tools/campus-data.mjs` の先頭に書いてあります。同じ読み込み処理が `Tools/preview-map.js`（ブラウザ）と `Assets/CampusLoader.cs`（Unity）にもあるので、形式を変えるときは 3 か所をそろえてください。
+- ブラウザ版のページは `Tools/preview.html` と `Tools/preview-*.js` から組み立てます。`Preview/index.html` を直接編集しても、次の実行で上書きされます。
+- 以前の OSM / PLATEAU 版と V0.2 の生成スクリプトは [Tools/legacy/](Tools/legacy/README.md) にあります。今のデータとは形式が違うので、実行しないでください。
 
 ### ディレクトリ構成
 
@@ -178,7 +190,9 @@ vr-campus/
 │  ├─ Resources/Ookayama/         形状・配置・人と電車・スライドのデータ
 │  ├─ Plugins/WebGL/              端末判定（jslib）
 │  └─ WebGLTemplates/Campus/      WebGL ビルド用テンプレート
-├─ Tools/                         データ生成スクリプト（legacy/ は V0.2 用）
+├─ Tools/                         データ生成スクリプトとブラウザ版の部品
+│  ├─ unity/                      VRChat 側のプロジェクトで使う書き出しスクリプト
+│  └─ legacy/                     以前のマップの生成スクリプト（参考）
 └─ Docs/images/                   README の画像
 ```
 
@@ -187,10 +201,10 @@ vr-campus/
 <details>
 <summary><b>キャンパスマップ・天気・電車</b></summary>
 
-- 左上の平面図は X [−255, 225]・Z [180, −260] の範囲を投影しています。ラベルやその近くをクリックすると移動します。
+- 左上の平面図は X [−350, 283]・Z [258, −322] の範囲を投影しています。建物をクリックするとその建物が見える位置へ、それ以外ではいちばん近いラベルの場所へ移動します。
 - 右上で 晴れ・雨・雪 と 昼・夜 を切り替えます。夜は月明かりになり、窓や照明が灯ります。晴れた夜は星と月が出て、雨の夜は路面が濡れて光り、雪の夜は雪明かりで少し明るくなります。
 - 昼夜の設定は `Tools/preview-daytime.js` にあり、`node Tools/preview.mjs` の実行時にページへ組み込まれます。
-- 「電車」ボタンは見る位置を切り替えるだけです。電車は 3 両編成で元の線路を往復します（実際の時刻表とは無関係）。
+- 「電車」ボタンは見る位置を切り替えるだけです。電車は 3 両編成でモデルの線路の上を往復します（実際の時刻表とは無関係）。
 - `Life.json` には線路、車体、18 人の経路と動きのフレームが入っています。`CampusMap.bytes` はシーンを真上から見た PNG です。
 - Unity 側は `CampusTour` が実行時にリソースを読み込みます。静的な形状を更新するときも、`Preview/index.html` の中の操作用モジュールは残してください。
 
@@ -221,20 +235,31 @@ vr-campus/
 
 - テンプレート `Campus` はキャンバスをウィンドウいっぱいに広げ、ページの拡大とスクロールを無効にしています。標準テンプレートのモバイル向け警告も表示しません。
 - **タッチ操作**：左下のドラッグは仮想スティック（大きく倒すほど速く歩く）、それ以外の場所のドラッグで視点を回します。右下のボタンは順に 上昇、下降（飛行中のみ）、走る（加速の切り替え）、歩く / 飛ぶ、隠す / 表示。タッチ端末ではマップは最初は折りたたまれています。プレゼン中は左右のスワイプでページを送ります。UI はデバイスピクセル比に合わせて拡大されます。
-- **軽量モード**：右上の「画質」で 標準 / 軽量 を切り替えます。手動で選んだ設定はブラウザの localStorage（`ookayama.quality`）に保存され、`?quality=low` / `?quality=high` で固定もできます。未設定のときは自動で判断し、スマホ・タブレット・メモリ 4 GB 以下・CPU 2 コア以下なら軽量モードで起動します。標準モードで起動したときは、3 秒目から 5 秒間 FPS を計り、平均が 24 FPS 未満なら軽量モードに切り替えて通知します。
-- **軽量モードで変わること**：描画解像度を CSS ピクセルと等倍に（標準は最大 2 倍）、影とアンチエイリアスを無効化、Solid / Glass シェーダーを LOD 100 の Lambert サブシェーダーに変更、遠方のクリップを 1450 m → 700 m にして霧を手前に、30 FPS を上限に、140 m より遠くの人物を停止、雨・雪の粒子を 2400 → 800 に削減。
+- **画質の自動調整**：スマホ・タブレット・メモリ 4 GB 以下・CPU 2 コア以下なら軽量モードで、それ以外は標準モードで起動します。そのあとは 3 秒ごとの平均 FPS に合わせて、標準 → 標準（解像度等倍、人と電車の影なし）→ 軽量 → 軽量（解像度 0.75 倍）の 4 段階を自動で切り替えます。右上の「画質」で手動で選ぶとその画質に固定され、ブラウザの localStorage（`ookayama.quality`）に保存されます。`?quality=low` / `?quality=high` でも固定できます。
+- **軽量モードで変わること**：描画解像度を CSS ピクセルと等倍に（標準は最大 2 倍）、人と電車の影とアンチエイリアスを無効化（建物と木の影は残ります）、シェーダーを LOD 100 の Lambert サブシェーダーに変更、遠方のクリップを 1450 m → 700 m にして霧を手前に、30 FPS を上限に、140 m より遠くの人物を停止、雨・雪の粒子を 2400 → 800 に削減。
 - **関連ファイル**：`Assets/CampusTour.Touch.cs`、`Assets/CampusTour.Quality.cs`、`Assets/CampusDevice.cs`、`Assets/Plugins/WebGL/CampusDevice.jslib`。jslib とテンプレートの端末判定は同じ内容に保ってください。
+
+- **ブラウザ版**：同じ考え方で自動調整します。スマホや性能の低い GPU では、はじめから半分の大きさのテクスチャを使い、法線マップを省きます。実行中は FPS に合わせて解像度（最大 2 倍〜0.62 倍）と小物の表示距離を変えます。実装は `Tools/preview-quality.js`。
 
 </details>
 
 ## 検証状況
 
 > [!NOTE]
-> C# の静的コンパイルとデータのチェック（`Tools/verify.mjs`）は実施済みです。手元の Unity のバッチ処理では有効なライセンスがなかったため、Unity でのインポート、シェーダーのコンパイル、Play モード、衝突判定、ビルドは確認していません。スマホ・タブレット対応も Unity でのビルドと実機でのテストは未実施です。
+> 2026-12-16 に Windows のノートパソコン（Intel Iris Xe）で確認しました。ブラウザ版は、全 57 棟と全スポットの表示、天気と昼夜、プレゼン、歩行を確認し、1440×900 で多くの場所が 60 FPS 以上、全景で約 50 FPS でした。Unity 版は、一時フォルダのコピーで WebGL ビルドが通ること、標準と軽量の表示、建物の名前、雨と雪、プレゼン、歩行を確認し、全景で約 34 FPS、そのほかの場所で 42〜60 FPS でした（2520×1575）。
+> スマートフォン・タブレットの実機と、Unity エディターの「Create editable campus」は未確認です。スマホの画面はブラウザの疑似表示だけで確認しています。
 
 ## 更新履歴
 
-### 2026-12　地形・道路・建物の作り直し
+### 2026-12　VRChat チームの高精度モデルへの置き換え
+
+- **マップ**：地形・道路・建物・植栽のすべてを、VRChat チームの高精度モデルに置き換え（[座標系と再現範囲](#座標系と再現範囲)を参照）。画面の構成と操作は以前のままです。
+- **建物**：57 棟に名前を対応づけ、マップと景色の中のどちらからでも選べるように変更。
+- **画質**：端末の性能に合わせた自動調整を追加。
+- **Unity**：新しい形式の読み込み、焼き込みの光を使うシェーダー、キャンパス全体の影を起動時に 1 回だけ描く方式に変更。WebGL で日本語が表示されない問題を、フォントの同梱で解消。
+- **なくなった場所**：緑が丘・石川台（`#green` `#midori` `#ishi` `#passage`）と西 8 号館の下の階段（`#stairs`）。
+
+### 2026-12　地形・道路・建物の作り直し（現在のマップでは使っていません）
 
 - **地形**：実測の 5 m メッシュの地面に置き換え（[座標系と再現範囲](#座標系と再現範囲)を参照）。
 - **道路・鉄道**：OSM の種別と幅から生成し直し。大井町線の高架区間は橋脚つき、目黒線の地下区間は非表示。
@@ -292,8 +317,9 @@ vr-campus/
 
 | 内容 | 出典 |
 |---|---|
-| 地図データ（道路・鉄道・地面・建物の輪郭） | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、ODbL 1.0 |
-| 標高 | [国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html#dem)（DEM5A。欠けている所は DEM10B で補完） |
-| 周辺の建物の高さ | 国土交通省 Project PLATEAU 2025 年度 [目黒区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)・[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025) |
-| 校舎の階数と外観 | [大岡山キャンパス バリアフリーマップ](https://www.ssc.titech.ac.jp/amap/home/ookayama/)の写真（写真はプロジェクトに含めていません） |
-| 詳細モデル 6 棟 | チームの `vr-campus/plateau/models` の GLB |
+| キャンパスの 3D モデル・テクスチャ・ライトマップ | VRChat チームの `LectureroomScene`（2026-12-09 版） |
+| 建物の名前 | [大岡山キャンパスの案内図](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama) |
+| 地図データ | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、ODbL 1.0 |
+| 標高・周辺の建物の高さ（以前のマップ） | [国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html#dem)、国土交通省 Project PLATEAU 2025 年度 [目黒区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)・[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025) |
+| Unity 版の日本語フォント | [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)（SIL Open Font License 1.1） |
+| 以前のマップの詳細モデル 6 棟 | チームの `vr-campus/plateau/models` の GLB |

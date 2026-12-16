@@ -26,7 +26,7 @@ public partial class CampusTour
         InitQuality();
     }
 
-    float UiPixel(){ return Mathf.Clamp(CampusDevice.PixelRatio(),1,4); }
+    float UiPixel(){ return Mathf.Clamp(CampusDevice.PixelRatio(),.5f,4); }
     float MenuScale(){ return Mathf.Min(UiPixel(),Screen.width/550f,Screen.height/505f); }
 
     void Block(Rect r){

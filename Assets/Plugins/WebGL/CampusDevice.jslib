@@ -25,9 +25,8 @@ mergeInto(LibraryManager.library, {
   CampusDevice_Remember: function (low) {
     try { localStorage.setItem('ookayama.quality', low ? 'low' : 'high'); } catch (e) {}
   },
-  CampusDevice_ApplyResolution: function (low) {
-    var dpr = window.devicePixelRatio || 1;
-    Module.devicePixelRatio = low ? 1 : Math.min(dpr, 2);
+  CampusDevice_ApplyResolution: function (cap) {
+    Module.devicePixelRatio = Math.min(window.devicePixelRatio || 1, cap);
   },
   CampusDevice_PixelRatio: function () {
     var c = Module.canvas;

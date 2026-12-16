@@ -2,8 +2,11 @@ using UnityEngine;
 
 public partial class CampusTour : MonoBehaviour
 {
-    public CampusLoader.Mark[] marks;
-    readonly string[] titles={"本館","70周年記念講堂","附属図書館","Taki Plaza","西9号館","つばめテラス"};
+    // all from Layout.json: the six landmarks, every named building, mini map area, camera spots, map labels
+    public CampusLoader.Mark[] marks,buildings;
+    public CampusLoader.Area map;
+    public CampusLoader.Spot[] spots;
+    public CampusLoader.Place[] places;
     bool flying=true,show=true;
     CharacterController body;
     float pitch,yaw;
@@ -18,8 +21,36 @@ public partial class CampusTour : MonoBehaviour
         RenderSettings.fogEndDistance=1020;
         RenderSettings.fogColor=new Color(.68f,.82f,.91f);
     }
-    void Start(){ Lighting(); SetupLife(); Overview(); InitDevice(); }
+    void Start(){ Lighting(); SunShadows(); SetupLife(); Overview(); InitDevice(); }
+    // One picture of the distances from the sun holds the shadows of everything that stands still
+    // (Baked.cginc reads it). Only people and the train use Unity's own shadows.
+    void SunShadows(){
+        const float half=310,near=20,far=900;
+        var sun=GameObject.Find("Afternoon sun").transform;
+        var eye=new GameObject("Sun camera").AddComponent<Camera>();
+        eye.enabled=false;
+        eye.transform.rotation=sun.rotation;
+        eye.transform.position=new Vector3(0,0,-30)-sun.forward*415;
+        eye.orthographic=true;eye.orthographicSize=half;eye.aspect=1;eye.nearClipPlane=near;eye.farClipPlane=far;
+        eye.clearFlags=CameraClearFlags.SolidColor;eye.backgroundColor=Color.white;eye.allowMSAA=false;eye.allowHDR=false;
+        Shader.SetGlobalMatrix("_SunMatrix",Matrix4x4.TRS(Vector3.one*.5f,Quaternion.identity,Vector3.one*.5f)
+            *Matrix4x4.Ortho(-half,half,-half,half,near,far)*eye.worldToCameraMatrix);
+        int size=Mathf.Min(SystemInfo.maxTextureSize,CampusDevice.LowEndHint()?2048:4096);
+        var work=RenderTexture.GetTemporary(size,size,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear);
+        var depth=new RenderTexture(size,size,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear){name="Sun depth",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+        work.filterMode=FilterMode.Point;
+        eye.targetTexture=work;
+        eye.RenderWithShader(Resources.Load<Shader>("Ookayama/SunDepth"),"RenderType");
+        Graphics.Blit(work,depth);
+        eye.targetTexture=null;
+        RenderTexture.ReleaseTemporary(work);
+        Destroy(eye.gameObject);
+        Shader.SetGlobalTexture("_SunDepth",depth);
+        Shader.SetGlobalFloat("_SunReady",1);
+        foreach(var r in transform.parent.GetComponentsInChildren<MeshRenderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
     void Place(Vector3 pos, Vector3 target,bool fly){
+        tagged=null;
         body=GetComponent<CharacterController>();
         body.enabled=false;
         transform.position=pos;
@@ -29,35 +60,40 @@ public partial class CampusTour : MonoBehaviour
         flying=fly;
         body.enabled=!fly;
     }
-    public void Overview(){Place(new Vector3(-70,167.7f,223),new Vector3(55,-3,7),true);}
-    void Gate(){Place(new Vector3(166,1.65f,124),new Vector3(119,2,99),false);}
-    void Visit(int i){
-        var m=marks[i];
-        var target=new Vector3(m.x,m.y+m.height*.33f,m.z);
-        var offset=new Vector3(-.28f,.68f,i==0||i==4?1:-1);
-        Place(target+offset*Mathf.Max(50,m.height*2.85f),target,true);
+    void Go(string key,bool fly=true){
+        foreach(var s in spots)if(s.key==key){Place(s.pos,s.aim,fly);return;}
     }
-    // Heights come from the GSI 5 m survey (Tools/build.mjs): the promenade is y=0, the west
-    // and north districts lie 6-12 m lower. GroundAt finds the walkable surface under a point:
-    // the terrain mesh, or a stair, deck or roof below the point when onTop is set.
-    Collider terrain;
-    readonly RaycastHit[] hits=new RaycastHit[16];
-    float GroundAt(Vector3 point,bool onTop=true){
-        if(!terrain){
-            var surface=GameObject.Find("Terrain");
-            if(surface)terrain=surface.GetComponent<Collider>();
+    public void Overview(){Go("overview");}
+    void Gate(){Go("gate",false);}
+    void Visit(int i){Go(new[]{"honkan","hall70","library","taki","west9","terrace"}[i]);}
+    // Looks at any named building from the side where nothing stands in between.
+    void Visit(CampusLoader.Mark m){
+        var target=new Vector3(m.x,m.y+m.height*.45f,m.z);
+        float reach=Mathf.Max(40,new Vector2(m.w,m.d).magnitude*.7f+m.height),best=-1e9f;
+        var at=target+Vector3.up*reach;
+        foreach(float up in new[]{24f,36f,54f})for(int k=0;k<24;k++){
+            var dir=Quaternion.Euler(-up,k*15,0)*Vector3.forward;
+            // from the camera inwards: the first thing hit should be the building itself
+            float free=Physics.Raycast(target+dir*reach,-dir,out var hit,reach)?hit.distance/reach:1;
+            if(hit.collider&&hit.collider.transform.parent.name==m.name)free=1.4f;
+            float score=free*3+dir.z*.25f-up*.01f;
+            if(score>best){best=score;at=target+dir*reach;}
         }
-        var ray=new Ray(new Vector3(point.x,400,point.z),Vector3.down);
-        float ground=-60;
-        RaycastHit hit;
-        if(terrain && terrain.Raycast(ray,out hit,800))ground=hit.point.y;
-        if(onTop){
-            int n=Physics.RaycastNonAlloc(ray,hits,800,~0,QueryTriggerInteraction.Ignore);
-            for(int i=0;i<n;i++){
-                float y=hits[i].point.y;
-                if(y>ground && y<=point.y-.3f && hits[i].collider!=body)ground=y;
-            }
+        Place(at,target,true);
+        ShowName(m.name,new Vector2(Screen.width,Screen.height)/2);
+    }
+    // The highest surface below a point: ground, stairs, decks, floors inside buildings, roofs.
+    readonly RaycastHit[] hits=new RaycastHit[64];
+    float GroundAt(Vector3 point){
+        int n=Physics.RaycastNonAlloc(new Ray(new Vector3(point.x,400,point.z),Vector3.down),hits,800,~0,QueryTriggerInteraction.Ignore);
+        float ground=-60,lowest=1e9f;
+        for(int i=0;i<n;i++){
+            if(hits[i].collider==body)continue;
+            float y=hits[i].point.y;
+            lowest=Mathf.Min(lowest,y);
+            if(y>ground && y<=point.y-.3f)ground=y;
         }
+        if(ground==-60&&lowest<1e9f)ground=lowest; // below everything: come up again
         return ground+.04f;
     }
     [System.Serializable] class Slide {
@@ -192,9 +228,8 @@ public partial class CampusTour : MonoBehaviour
 
     void ToggleWalk(){
         if(!flying){body.enabled=false;flying=true;return;}
-        var pos=transform.position;pos.y=GroundAt(pos,false)+1.65f;
-        if(!Physics.CheckCapsule(pos-Vector3.up*1.2f,pos,.35f) &&
-           !Physics.Raycast(pos,Vector3.up,100)){
+        var pos=transform.position;pos.y=GroundAt(pos)+1.65f;
+        if(!Physics.CheckCapsule(pos-Vector3.up*1.2f,pos,.35f)){
             transform.position=pos;body.enabled=true;flying=false;
         } else Gate();
     }
@@ -205,7 +240,7 @@ public partial class CampusTour : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.H))show=!show;
         if(Input.GetKeyDown(KeyCode.Alpha0))Overview();
         if(Input.GetKeyDown(KeyCode.G))Gate();
-        if(Input.GetKeyDown(KeyCode.B))Place(new Vector3(95,1.65f,15),new Vector3(78,9.7f,-94),false);
+        if(Input.GetKeyDown(KeyCode.B))Go("cherry",false);
         for(int i=0;i<marks.Length;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))Visit(i);
         if(Input.GetKeyDown(KeyCode.F))ToggleWalk();
         if(Input.GetMouseButton(1)){
@@ -222,7 +257,7 @@ public partial class CampusTour : MonoBehaviour
             transform.position=new Vector3(Mathf.Clamp(pos.x,-540,540),Mathf.Clamp(pos.y,GroundAt(pos)+1.8f,430),Mathf.Clamp(pos.z,-595,540));
         } else {
             body.Move(Quaternion.Euler(0,yaw,0)*Vector3.ClampMagnitude(dir,1)*speed*3.6f-Vector3.up*Time.deltaTime*5);
-            if(transform.position.y< -12f)Gate();
+            if(transform.position.y< -30f)Gate();
         }
     }
     [System.Serializable] class Part { public string color; public Vector3 pos,size; }
@@ -267,13 +302,42 @@ public partial class CampusTour : MonoBehaviour
         renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         return t;
     }
+    // A click (not a drag) on a building shows its name.
+    string tagged;Vector2 tagAt,pressAt;float tagUntil;
+    // (GUI events, because a quick tap can begin and end within one frame.)
+    void ReadClick(){
+        var e=Event.current;
+        if(e.button!=0||slideIndex>=0)return;
+        var g=e.mousePosition;
+        if(e.type==EventType.MouseDown)pressAt=g;
+        if(e.type!=EventType.MouseUp||(g-pressAt).magnitude>6*UiPixel())return;
+        if(OverUI(g)||(touchUI&&PadAt(g)>=0))return;
+        tagged=null;
+        if(!Physics.Raycast(GetComponent<Camera>().ScreenPointToRay(new Vector3(g.x,Screen.height-g.y)),out var hit,1400))return;
+        string owner=hit.collider.transform.parent.name;
+        foreach(var b in buildings)if(b.name==owner)ShowName(owner,g);
+    }
+    void ShowName(string name,Vector2 at){tagged=name;tagAt=at;tagUntil=Time.unscaledTime+3.2f;}
+    void DrawTag(){
+        if(tagged==null||Time.unscaledTime>tagUntil||slideIndex>=0)return;
+        var saved=GUI.matrix;float s=UiPixel();
+        GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
+        var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};
+        style.normal.textColor=Color.white;style.wordWrap=false;
+        float w=style.CalcSize(new GUIContent(tagged)).x+24;
+        var r=new Rect(tagAt.x/s-w/2,tagAt.y/s-40,w,28);
+        var before=GUI.color;GUI.color=ink;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=before;
+        GUI.Label(r,tagged,style);
+        GUI.matrix=saved;
+    }
+    // Height of the ground along each walking lane.
+    float[][] lanes;
+    const int LaneSteps=40;
     void SetupLife(){
         life=JsonUtility.FromJson<LifeData>(Resources.Load<TextAsset>("Ookayama/Life").text);
         identity=new Texture2D(2,2);identity.LoadImage(Resources.Load<TextAsset>("Ookayama/ScienceTokyo").bytes);
         plan=new Texture2D(2,2);plan.LoadImage(Resources.Load<TextAsset>("Ookayama/CampusMap").bytes);
-        var sample=GameObject.CreatePrimitive(PrimitiveType.Cube);
-        unit=sample.GetComponent<MeshFilter>().sharedMesh;
-        sample.SetActive(false);Destroy(sample);
+        unit=Resources.GetBuiltinResource<Mesh>("Cube.fbx");
         var root=Group("Campus life",transform.parent);
         dist=new float[life.route.Length];
         for(int i=1;i<dist.Length;i++)dist[i]=dist[i-1]+Vector3.Distance(life.route[i-1],life.route[i]);
@@ -286,6 +350,11 @@ public partial class CampusTour : MonoBehaviour
         for(int i=0;i<actors.Length;i++){
             actors[i]=Group("学生",root);
             for(int j=0;j<life.shapes.Length;j++)bones[i*life.shapes.Length+j]=Piece(actors[i],life.shapes[j],life.coats[i%life.coats.Length]);
+        }
+        lanes=new float[life.walks.Length][];
+        for(int i=0;i<lanes.Length;i++){
+            lanes[i]=new float[LaneSteps+1];
+            for(int k=0;k<=LaneSteps;k++)lanes[i][k]=GroundAt(Vector3.Lerp(life.walks[i].a,life.walks[i].b,k/(float)LaneSteps)+Vector3.up*1.6f)-.04f;
         }
         sunlight=GameObject.Find("Afternoon sun").GetComponent<Light>();
         precipitation=Group("降水",root).gameObject;
@@ -307,16 +376,27 @@ public partial class CampusTour : MonoBehaviour
         int i=1;while(i<dist.Length-1&&dist[i]<d)i++;
         return Vector3.Lerp(life.route[i-1],life.route[i],Mathf.InverseLerp(dist[i-1],dist[i],d));
     }
+    float fogNear,fogFar;
     void Weather(int mode){
         weather=mode;precipitation.SetActive(mode!=0);
-        sunlight.intensity=mode==0?1.13f:mode==1?.32f:.67f;
-        RenderSettings.fogStartDistance=mode==0?280:26;
-        RenderSettings.fogEndDistance=mode==0?1020:mode==1?320:245;
+        sunlight.intensity=mode==0?1:mode==1?.12f:.24f;
+        // the baked light dims with the sun (_CampusDim: Baked.cginc)
+        Shader.SetGlobalVector("_CampusDim",mode==0?Vector4.zero:mode==1?new Vector4(.38f,.32f,.24f):new Vector4(.14f,.1f,.04f));
+        fogNear=mode==0?280:26;
+        fogFar=mode==0?1020:mode==1?320:245;
         GetComponent<Camera>().backgroundColor=RenderSettings.fogColor=mode==0?new Color(.68f,.82f,.91f):mode==1?new Color(.44f,.53f,.6f):new Color(.86f,.9f,.94f);
-        if(lowPower){
-            RenderSettings.fogStartDistance=Mathf.Min(RenderSettings.fogStartDistance,180);
-            RenderSettings.fogEndDistance=Mathf.Min(RenderSettings.fogEndDistance,LowFar-60);
-        }
+        if(lowPower){fogNear=Mathf.Min(fogNear,180);fogFar=Mathf.Min(fogFar,LowFar-60);}
+        Fog();
+    }
+    // Rain and snow hide the distance; from high up they would hide the whole campus.
+    void Fog(){
+        float high=weather==0?1:1+Mathf.Max(0,transform.position.y-15)/65;
+        RenderSettings.fogStartDistance=fogNear*high;
+        RenderSettings.fogEndDistance=lowPower?Mathf.Min(fogFar*high,LowFar-60):fogFar*high;
+    }
+    static float Along(float[] lane,float t){
+        float k=Mathf.Clamp01(t)*LaneSteps;int i=Mathf.Min((int)k,LaneSteps-1);
+        return Mathf.Lerp(lane[i],lane[i+1],k-i);
     }
     void LateUpdate(){
         if(life==null)return;
@@ -336,12 +416,16 @@ public partial class CampusTour : MonoBehaviour
                 if(!near)continue;
             }
             float phase=Mathf.Repeat(t*w.speed/Mathf.Max(1,Vector3.Distance(w.a,w.b))+w.phase,2);
-            actors[i].position=Vector3.Lerp(w.a,w.b,Mathf.PingPong(phase,1));
+            float way=Mathf.PingPong(phase,1);
+            var spot=Vector3.Lerp(w.a,w.b,way);spot.y=Along(lanes[i],way);
+            actors[i].position=spot;
             actors[i].rotation=rest?Quaternion.Euler(0,89+(i-13)*41,0):Quaternion.LookRotation((phase>1?-1:1)*(w.b-w.a));
             if(rest&&weather!=0){
                 var lane=life.walks[i-3];
                 float path=Mathf.Repeat(t/Vector3.Distance(lane.a,lane.b)+.48f+i*.224f,2);
-                actors[i].position=Vector3.Lerp(lane.a,lane.b,Mathf.PingPong(path,1));
+                way=Mathf.PingPong(path,1);
+                spot=Vector3.Lerp(lane.a,lane.b,way);spot.y=Along(lanes[i-3],way);
+                actors[i].position=spot;
                 actors[i].rotation=Quaternion.LookRotation((path>1?-1:1)*(lane.b-lane.a));
             }
             int mode=rest&&weather!=0?0:w.kind;
@@ -353,7 +437,12 @@ public partial class CampusTour : MonoBehaviour
                 part.localRotation=Quaternion.Euler(p[k+3]*Mathf.Rad2Deg,p[k+4]*Mathf.Rad2Deg,0);
             }
         }
+        Fog();
         if(weather==0)return;
+        // no rain or snow under a roof
+        bool sheltered=Physics.Raycast(transform.position,Vector3.up,60);
+        if(precipitation.activeSelf==sheltered)precipitation.SetActive(!sheltered);
+        if(sheltered)return;
         bool ice=weather==2;Vector3 eye=transform.position;
         var right=transform.right*(ice?.036f:.009f);
         var up=ice?transform.up*.036f:new Vector3(-.032f,.32f,0);
@@ -366,20 +455,18 @@ public partial class CampusTour : MonoBehaviour
         }
         drops.vertices=verts;drops.bounds=new Bounds(Vector3.zero,Vector3.one*45);
     }
-    readonly string[] names={"正門","桜並木","本館","講堂","図書館","Taki Plaza","西9","テラス","西8","北地区","南地区","運動場","西地区","芝生"};
-    readonly float[] mx={176,110,79,48,79,155,-28,-36,-24,-165,55,-110,-163,28};
-    readonly float[] mz={148,4,-108,64,129,65,41,114,-58,126,-217,4,-116,8};
     readonly string[] climates={"晴れ","雨","雪"};
-    void Jump(int i){
-        if(i==0)Gate();
-        else if(i==1)Place(new Vector3(95,2.3f,15),new Vector3(78,9.7f,-94),true);
-        else if(i<=7)Visit(i-2);
-        else if(i==8)Place(new Vector3(19,-.3f,-54),new Vector3(-10,-.4f,-58),true);
-        else if(i==9)Place(new Vector3(-205,-2.8f,116),new Vector3(-205,-4.1f,138),true);
-        else if(i==10)Place(new Vector3(54,20.9f,-229),new Vector3(28,15.9f,-235),true);
-        else if(i==11)Place(new Vector3(-116,26,68),new Vector3(-117,-13.5f,0),true);
-        else if(i==12)Place(new Vector3(-142,43.5f,-62),new Vector3(-120,-14.5f,-132),true);
-        else Place(new Vector3(61,2.1f,15),new Vector3(54.6f,-2.1f,20),true);
+    // Click on the mini map (metres): a building there, otherwise the nearest label.
+    void Jump(float x,float z){
+        CampusLoader.Mark building=null;float near=8;
+        foreach(var b in buildings){
+            float gap=new Vector2(Mathf.Max(0,Mathf.Abs(x-b.x)-b.w/2),Mathf.Max(0,Mathf.Abs(z-b.z)-b.d/2)).magnitude+new Vector2(x-b.x,z-b.z).magnitude*.01f;
+            if(gap<near){near=gap;building=b;}
+        }
+        if(building!=null){Visit(building);return;}
+        CampusLoader.Place place=places[0];near=float.MaxValue;
+        foreach(var p in places){float d=new Vector2(p.x-x,p.z-z).sqrMagnitude;if(d<near){near=d;place=p;}}
+        Go(place.spot,place.spot!="gate");
     }
     Texture2D identity;
     GUISkin brand;
@@ -392,6 +479,8 @@ public partial class CampusTour : MonoBehaviour
         var saved=GUI.skin;
         if(!brand){
             brand=Instantiate(saved);
+            // browsers have no Japanese system font to fall back on
+            brand.font=Resources.Load<Font>("Ookayama/NotoSansJP-Light");
             brand.box=new GUIStyle(saved.box);
             brand.label=new GUIStyle(saved.label);
             brand.button=new GUIStyle(saved.button);
@@ -410,6 +499,8 @@ public partial class CampusTour : MonoBehaviour
         DrawUI();
         DrawTouchControls();
         DrawNotice();
+        DrawTag();
+        ReadClick();
         GUI.skin=saved;
     }
 
@@ -431,20 +522,18 @@ public partial class CampusTour : MonoBehaviour
         if(GUI.Button(new Rect(280,91,40,26),expanded?"−":"＋"))expanded=!expanded;
         if(expanded){
             var rect=new Rect(22,125,300,275);GUI.DrawTexture(rect,plan);
-            var mouse=Event.current.mousePosition;float best=float.MaxValue;int closest=0;
-            for(int i=0;i<names.Length;i++){
-                var pt=new Vector2(22+(mx[i]+255)*.625f,125+(180-mz[i])*.625f);
-                float w=i==5?68:i==4||i==1||i==7||i>=9?49:36;
-                if(GUI.Button(new Rect(pt.x-w/2,pt.y-10,w,20),names[i]))Jump(i);
-                float d=(mouse-pt).sqrMagnitude;
-                if(d<best){best=d;closest=i;}
+            var mouse=Event.current.mousePosition;
+            float kx=rect.width/map.w,kz=rect.height/map.h;
+            foreach(var p in places){
+                float w=p.name.Length>5?68:p.name.Length>2?49:36,px=rect.x+(p.x-map.x)*kx,py=rect.y+(map.z-p.z)*kz;
+                if(GUI.Button(new Rect(px-w/2,py-10,w,20),p.name))Go(p.spot,p.spot!="gate");
             }
             if(Event.current.type==EventType.MouseUp&&Event.current.button==0&&rect.Contains(mouse)){
-                Jump(closest);Event.current.Use();
+                Jump(map.x+(mouse.x-rect.x)/kx,map.z-(mouse.y-rect.y)/kz);Event.current.Use();
             }
             var eye=transform.position;
             var prev=GUI.color;GUI.color=ink;
-            GUI.DrawTexture(new Rect(19+Mathf.Clamp((eye.x+255)*.625f,4,296),122+Mathf.Clamp((180-eye.z)*.625f,4,271),7,7),Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(19+Mathf.Clamp((eye.x-map.x)*kx,4,296),122+Mathf.Clamp((map.z-eye.z)*kz,4,271),7,7),Texture2D.whiteTexture);
             GUI.color=prev;
         }
         if(GUI.Button(new Rect(12,expanded?416:131,320,31),"プレゼンを開始"))StartTour();
@@ -459,7 +548,7 @@ public partial class CampusTour : MonoBehaviour
         GUI.Box(new Rect(x,58,195,36),"");GUI.Label(new Rect(x+8,64,40,25),"画質");
         for(int i=0;i<2;i++){
             var col=GUI.backgroundColor;if(lowPower==(i==1))GUI.backgroundColor=new Color(.64f,.75f,1);
-            if(GUI.Button(new Rect(x+44+i*74,63,70,26),i==0?"標準":"軽量"))SetLowPower(i==1,true);
+            if(GUI.Button(new Rect(x+44+i*74,63,70,26),i==0?"標準":"軽量"))SetLowPower(i==1);
             GUI.backgroundColor=col;
         }
         float bar=Mathf.Min(780,Screen.width/scale-20);

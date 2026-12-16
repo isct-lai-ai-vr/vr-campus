@@ -1,13 +1,16 @@
 using UnityEngine;
 
-// 軽量モード（低性能端末向け）
+// 画質の自動調整
 // 起動時: ?quality=low|high → 保存済みの選択 → 端末情報（モバイル・メモリ・コア数）で判定。
-// 選択がない場合は、起動 3 秒後から 5 秒間の平均 FPS が 24 未満なら自動で軽量モードへ切り替える。
+// 選択がない場合は、実行中の平均 FPS に合わせて段階（grade）を上げ下げする。
+//   0 標準 / 1 標準・解像度等倍 / 2 軽量 / 3 軽量・解像度 0.75 倍
 public partial class CampusTour
 {
-    bool lowPower,qualityChosen,probed;
-    float probeDelay=3,probeTime;
-    int probeFrames;
+    bool lowPower,qualityChosen;
+    int grade,smooth,slow;
+    readonly System.Collections.Generic.List<float> times=new System.Collections.Generic.List<float>();
+    bool sharpTried;             // 段階 0 で一度重くなった端末は 0 に戻さない
+    float probeDelay=5,probeTime;
     int defaultAA,defaultLOD;
     ShadowQuality defaultShadows;
     string notice;
@@ -22,17 +25,24 @@ public partial class CampusTour
         defaultLOD=Shader.globalMaximumLOD;
         int pref=CampusDevice.Preference();
         qualityChosen=pref>=0;
-        SetLowPower(qualityChosen?pref==1:CampusDevice.LowEndHint(),false);
+        SetGrade((qualityChosen?pref==1:CampusDevice.LowEndHint())?2:0);
     }
 
-    void SetLowPower(bool low,bool remember){
-        lowPower=low;
-        if(remember){qualityChosen=true;CampusDevice.Remember(low);}
-        CampusDevice.ApplyResolution(low);
+    // 「画質」ボタン: 選んだ画質に固定する
+    void SetLowPower(bool low){
+        qualityChosen=true;CampusDevice.Remember(low);
+        SetGrade(low?2:0);
+    }
+
+    void SetGrade(int g){
+        grade=g;smooth=slow=0;
+        bool low=lowPower=g>=2;
+        CampusDevice.ApplyResolution(g==0?2:g==3?.75f:1);
         // シェーダーは LOD 100 の Lambert 版へ切り替わる（Solid/Glass.shader 参照）
         Shader.globalMaximumLOD=low?150:defaultLOD;
+        // 建物や木の影は SunShadows の 1 枚の絵なので、どの段階でも出る
         QualitySettings.shadows=low?ShadowQuality.Disable:defaultShadows;
-        QualitySettings.antiAliasing=low?0:defaultAA;
+        QualitySettings.antiAliasing=g>0?0:defaultAA;
         if(sunlight)sunlight.shadows=low?LightShadows.None:LightShadows.Soft;
         GetComponent<Camera>().farClipPlane=low?LowFar:1450;
         Application.targetFrameRate=low?30:-1;
@@ -46,16 +56,25 @@ public partial class CampusTour
     }
 
     void ProbePerformance(){
-        if(probed||qualityChosen||lowPower)return;
-        float dt=Mathf.Min(Time.unscaledDeltaTime,.25f); // タブ非表示などの長い停止は計測しない
+        if(qualityChosen)return;
+        float dt=Time.unscaledDeltaTime;
+        if(dt>1)return; // タブ非表示などの長い停止は計測しない
         if(probeDelay>0){probeDelay-=dt;return;}
-        probeTime+=dt;probeFrames++;
-        if(probeTime<5)return;
-        probed=true;
-        if(probeFrames/probeTime<24){
-            SetLowPower(true,false);
-            Notify("動作が重いため軽量モードに切り替えました（右上「画質」で変更可）");
+        probeTime+=dt;times.Add(dt);
+        if(probeTime<3)return;
+        // 中央値で比べる（初めて見る場所ではシェーダーの準備で数フレームだけ止まることがある）
+        times.Sort();
+        float fps=1/Mathf.Max(.001f,times[times.Count/2]);
+        probeTime=0;times.Clear();
+        if(fps>=(lowPower?20:28))slow=0;     // 軽量は 30 FPS が上限
+        if(grade<3&&fps<(lowPower?20:28)){
+            if(++slow<2)return;              // 2 回続いたら下げる
+            if(grade==0)sharpTried=true;
+            SetGrade(grade+1);probeDelay=1;
+            if(grade==2)Notify("動作が重いため軽量モードに切り替えました（右上「画質」で変更可）");
         }
+        else if(fps<52)smooth=0;
+        else if(++smooth>=4&&grade==1&&!sharpTried){SetGrade(0);probeDelay=1;}
     }
 
     void Notify(string text){notice=text;noticeUntil=Time.unscaledTime+6;}

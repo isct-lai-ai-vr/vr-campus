@@ -1,9 +1,10 @@
-# V0.2 data scripts (kept for reference)
+# Earlier data scripts (kept for reference)
 
-These scripts produced the V0.2 data (commit 5345be7) from the team's `vr-campus/plateau` models:
-`prepare.mjs`, then `detail.cjs`, `site.cjs`, `west8.cjs`, `relief.cjs`, `districts.cjs`, `facades.cjs`, `entrance.cjs`.
+None of these belong to the current pipeline (`Tools/campus.mjs` → `Tools/preview.mjs` → `Tools/verify.mjs`).
+They write an older data format: running them would overwrite `Assets/Resources/Ookayama` with files that
+the current `CampusLoader.cs` and web page cannot read. Check out commit e1c480b to use them.
 
-They are no longer part of the pipeline. `Tools/build.mjs` reads the V0.2 data straight from git
-(`git show 5345be7:...`) and rebuilds terrain, roads and plain buildings on top of it, so these
-scripts only matter if the six landmark models themselves have to be converted again.
-Run them from the project root, e.g. `node Tools/legacy/prepare.mjs ../vr-campus`.
+- **December 2026, OSM/PLATEAU campus** (replaced by the VRChat team's model): `fetch.mjs`, then `build.mjs`,
+  with `terrain.mjs`, `buildings.mjs`, `facade.mjs`, `geo.mjs` and the sources in `data/`.
+- **V0.2** (commit 5345be7), from the team's `vr-campus/plateau` models: `prepare.mjs`, then `detail.cjs`,
+  `site.cjs`, `west8.cjs`, `relief.cjs`, `districts.cjs`, `facades.cjs`, `entrance.cjs`.
