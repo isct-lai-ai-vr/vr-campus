@@ -177,6 +177,20 @@ i = find(/if\(y<district\(x,z\)\)y-=1000/);
 lines[i] = lines[i].replace('if(y<district(x,z))y-=1000', 'if(y<floorAt({x,z}))y-=1000');
 html = lines.join('\n');
 if (/\bdistrict\(/.test(html)) throw Error('district() still referenced');
+// Weather recolours the ground: darker and wet in rain, white in snow (roads only partly).
+// V0.2 listed its ground materials by index; the rebuilt terrain, ground cover, streets and
+// bridges have new materials, so the list is taken from the layout.
+const ground = new Set([124, 125, 131, 132, 137, 138, 160]), asphalt = new Set([131]);
+for (const p of layout.parts) {
+  const name = layout.materials[p.mat].name;
+  if (!/^Landscape\/(Terrain|Ground cover|Streets|Bridges|Green Hill)$/.test(p.group) || name === 'Water' || name === 'Lane marking') continue;
+  ground.add(p.mat);
+  if (/^(Road|Bridge) (primary|secondary|tertiary|residential|unclassified|service)$|^Parking$/.test(name)) asphalt.add(p.mat);
+}
+const list = s => '[' + [...s].sort((a, b) => a - b).join(',') + ']';
+const wetFrom = 'if([124,125,131,132,137,138,160].includes(i)){', snowFrom = 'i===131?.35:.81';
+if (!html.includes(wetFrom) || !html.includes(snowFrom)) throw Error('weather materials not found');
+html = html.replace(wetFrom, `if(${list(ground)}.includes(i)){`).replace(snowFrom, `${list(asphalt)}.includes(i)?.35:.81`);
 // Like Unity's CampusLoader: the ground does not cast shadows (self-shadowing on slopes shows as stripes).
 const cast = "mesh.castShadow=p.solid||p.group.endsWith('Trees');";
 if (!html.includes(cast)) throw Error('shadow line not found');

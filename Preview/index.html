@@ -174,10 +174,10 @@ function climate(k){
  scene.background.setHex([0xc4dfec,0x708898,0xdbe4eb][k]);scene.fog.color.copy(scene.background)
  scene.fog.near=[270,30,24][k];scene.fog.far=[900,320,245][k]
  sun.intensity=[2,.44,.69][k];skyLight.intensity=[1.8,1.32,2.02][k]
- for(let [i,m] of mats.entries())if([124,125,131,132,137,138,160].includes(i)){
+ for(let [i,m] of mats.entries())if([122,124,125,131,132,137,138,160,214,293,294,295,296,297,299,300,301,302,303,304,306,310,311,312,313,314,315,316,317,318,319,320,321].includes(i)){
  m.color.fromArray(layout.materials[i].color)
  if(k===1)m.color.multiplyScalar(.59)
- if(k===2)m.color.lerp(new T.Color(0xe4eaf0),i===131?.35:.81)
+ if(k===2)m.color.lerp(new T.Color(0xe4eaf0),[131,301,303,304,306,314,315,317,319,320,321].includes(i)?.35:.81)
  m.roughness=k===1?.26:.8
  }
  Array.from(bar.children).forEach((b,i)=>{if(i<3){b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k?'true':'false')}})
