@@ -1,108 +1,283 @@
-# 大冈山校园 · Unity 6000.6.11f1
+<div align="center">
 
-使用 Unity Hub 添加包含 Assets、Packages、ProjectSettings 的 OokayamaUnity 文件夹。建议将工程复制到本机非同步目录后打开，避免 Box 同步 Unity 的 Library 缓存。使用内置渲染管线和旧版 Input Manager。工程已包含场景数据，无需导入其他包。
+# 大岡山キャンパス 3D 散策
 
-浏览器可直接打开 Preview/index.html 漫游。该独立 Three.js 页面包含导出时的网格快照，修改 Unity 场景后不会自动同步。
+**Institute of Science Tokyo · Ookayama Campus**
 
-## 开始
+東京科学大学 大岡山キャンパスを、ブラウザと Unity で歩いて回れる 3D モデルです。
 
-1. 在 Unity 打开 Assets/Scenes/Start.unity，按 Play。此入口场景在运行时创建模型，编辑状态只显示 Ookayama 根对象。
-2. 如需在编辑状态移动、替换或检查楼栋，退出 Play，选择 Campus → Create editable campus。脚本新建并保存 Assets/Scenes/Ookayama.unity 和 CampusMeshes.asset。重复执行会自动更名保存。若要发布修改后的场景，在 Build Profiles 的场景列表中用新场景替换 Start。
-3. Hierarchy 下 Landmarks 放六座详细建筑，Buildings 放按轮廓生成的校内楼栋，Landscape 放周边街区、交通、植被和地面。详细建筑的旋转和比例已写入网格，父节点保留米制位置。
+[![Unity](https://img.shields.io/badge/Unity-6000.6.11f1-222222?logo=unity&logoColor=white)](#unity-で開く)
+[![Three.js](https://img.shields.io/badge/Web-Three.js-2D3979?logo=threedotjs&logoColor=white)](https://isct-lai-ai-vr.github.io/vr-campus/)
+[![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)](#データの再生成)
+[![OpenStreetMap](https://img.shields.io/badge/Map-OpenStreetMap_ODbL-758BBC?logo=openstreetmap&logoColor=white)](#出典とライセンス)
 
-## 漫游
+### [▶ ブラウザで開く](https://isct-lai-ai-vr.github.io/vr-campus/)
 
-- 0 回到中心区鸟瞰，1 至 6 依次查看本馆、70 周年纪念讲堂、大冈山图书馆、Taki Plaza、西 9 号馆、つばめテラス。
-- G 从正门内侧步行，B 从樱花步道看本馆。右键拖动转向，WASD 移动，左 Shift 加速，Q/E 降低或升高飞行高度，F 切换步行和飞行，H 隐藏或显示菜单。在屋顶上空切换步行时可能回到正门。
-- 桌面键鼠版，以室外为主。校内楼体具有碰撞，远景街区、植被和轨道仅供展示。未配置 XR、多人联机或室内导航。
+<a href="https://isct-lai-ai-vr.github.io/vr-campus/"><img src="Docs/images/overview.jpg" alt="ブラウザ版の全景。左上にキャンパスマップ、右上に天気の切り替え" width="100%"></a>
 
-## 范围与校准
+[特徴](#特徴) · [ギャラリー](#ギャラリー) · [操作方法](#操作方法) · [URL ショートカット](#url-ショートカット) · [Unity で開く](#unity-で開く) · [データの再生成](#データの再生成) · [更新履歴](#更新履歴)
 
-以东经 139.683、北纬 35.6054 为原点，X 向东，Z 向北，1 单位为 1 米，y=0 为标高 34 m（正门・樱花大道一带）。参照[东京科学大学大冈山校区分区图及名录](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)核对中心区相对方位。校方中心区图北向朝下。地形取自国土地理院 5 m 数值标高，道路、铁路、地面覆盖取自 OpenStreetMap。校内 107 栋楼，其中 6 座为详细地标，其余按轮廓生成带窗格、楼层线和屋顶设备的外观，楼层数参考校方无障碍地图，颜色参考实拍照片，均为示意。周边 1296 个街区轮廓合批。未建室内。
+</div>
 
-Preview 中三张图片通过 Three.js 读取本工程相同的网格与颜色贴图渲染，光照和相机与 Unity 有差异。已执行 C# 静态编译及数据检查。本机 Unity 批处理报告没有有效许可证，未完成 Unity 导入、着色器编译、Play 模式、碰撞及构建验证。
+---
 
-## 数据维护
+## 特徴
 
-在工程根目录使用 Node.js 24 执行。普通运行无需 Node。重新生成会写入 Assets/Resources/Ookayama 和 Preview/index.html，已有的编辑场景需另行更新。
+- 🏫 **キャンパス全体** — 詳細モデル 6 棟と、輪郭から生成した校舎 107 棟、周辺 1296 街区。地形は国土地理院の 5 m 標高、道路・鉄道は OpenStreetMap から生成
+- 🚶 **自由に移動** — ブラウザ版は自由カメラ、Unity 版は徒歩と飛行を切り替え。左上のマップの地名をクリックするとその場所へ移動
+- 🌦️ **天気・電車・人** — 晴れ・雨・雪の切り替え、線路を往復する 3 両編成の電車、キャンパスを行き交う 18 人
+- 🎞️ **プレゼンモード** — 全 12 ページのキャンパスツアー。カメラ演出つきで、ブラウザ上で編集・書き出しが可能
+- 📱 **スマホ・タブレット** — Unity WebGL 版は仮想スティックで操作でき、端末に合わせて軽量モードに自動で切り替え
 
+## ギャラリー
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#gate"><img src="Docs/images/gate.jpg" alt="正門前の石畳と守衛所"></a></td>
+    <td width="50%"><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#autumn"><img src="Docs/images/lawn.jpg" alt="中央の芝生と紅葉"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>正門</b> · <code>#gate</code></td>
+    <td align="center"><b>中央の芝生</b> · <code>#autumn</code></td>
+  </tr>
+  <tr>
+    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#north"><img src="Docs/images/north.jpg" alt="北地区の並木道"></a></td>
+    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#slope"><img src="Docs/images/slope.jpg" alt="柵に沿って下る坂道"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>北地区の並木道</b> · <code>#north</code></td>
+    <td align="center"><b>坂道</b> · <code>#slope</code></td>
+  </tr>
+  <tr>
+    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#train"><img src="Docs/images/train.jpg" alt="線路を走る 3 両編成の電車"></a></td>
+    <td><a href="https://isct-lai-ai-vr.github.io/vr-campus/Preview/#lawn"><img src="Docs/images/people.jpg" alt="芝生でくつろぐ人たち"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>電車</b> · <code>#train</code></td>
+    <td align="center"><b>芝生でくつろぐ人たち</b> · <code>#lawn</code></td>
+  </tr>
+</table>
+
+<sub>画像はブラウザ版（GitHub Pages）を 2026-12-16 に撮影したものです。クリックするとその場所が開きます。</sub>
+
+## 操作方法
+
+### ブラウザ版
+
+[isct-lai-ai-vr.github.io/vr-campus](https://isct-lai-ai-vr.github.io/vr-campus/) を開くだけで動きます（WebGL 2 対応ブラウザが必要。初回は約 18 MB を読み込みます）。手元では `Preview/index.html` をブラウザで直接開くこともできます。このページは書き出し時点のメッシュを内蔵した Three.js の単体ページなので、Unity のシーンを変更しても自動では反映されません。
+
+### キー・マウス
+
+| 操作 | ブラウザ版 | Unity 版 |
+|---|---|---|
+| 視点を回す | 左ドラッグ | 右ドラッグ |
+| 平行移動 | 右ドラッグ | — |
+| 前後移動 | ホイール | — |
+| 移動 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
+| 下降 / 上昇 | <kbd>Q</kbd> / <kbd>E</kbd> | <kbd>Q</kbd> / <kbd>E</kbd>（飛行中） |
+| 加速 | <kbd>Shift</kbd> | 左 <kbd>Shift</kbd> |
+| 徒歩 ⇄ 飛行 | — | <kbd>F</kbd> |
+| メニューの表示 / 非表示 | — | <kbd>H</kbd> |
+| 全景 | 「全景」ボタン | <kbd>0</kbd> |
+| 主要な建物へ | マップの地名をクリック | <kbd>1</kbd>〜<kbd>6</kbd> |
+| 正門から歩く | <code>#gate</code> | <kbd>G</kbd> |
+| 桜並木から本館を見る | マップの「桜並木」 | <kbd>B</kbd> |
+
+<kbd>1</kbd>〜<kbd>6</kbd> は順に 本館、70 周年記念講堂、大岡山図書館、Taki Plaza、西 9 号館、つばめテラス。Unity 版は屋外中心のデスクトップ（キーボード・マウス）向けで、校舎には衝突判定がありますが、遠景の街区・植栽・線路は表示のみです。XR、マルチプレイ、室内ナビゲーションには対応していません。屋上の上空で徒歩に切り替えると正門に戻ることがあります。
+
+**プレゼン中**：<kbd>→</kbd> / <kbd>Space</kbd> / <kbd>PageDown</kbd> で次へ、<kbd>←</kbd> / <kbd>PageUp</kbd> で前へ、<kbd>Esc</kbd> で終了。
+
+## URL ショートカット
+
+アドレスの末尾に付けて再読み込みすると、その場所から始まります。
+
+| 場所 | ハッシュ |
+|---|---|
+| 正門・百年記念館 | `#gate` `#hall` |
+| 桜並木・中央の芝生 | `#run` `#lawn` `#autumn` |
+| 西 8 号館 | `#west8` `#lobby` `#side8` `#stairs` `#people` |
+| 本館の西側 | `#corridor` `#westwalk` |
+| 西 1 号館 / 北 1・2 号館 / 南 7・8 号館 | `#west1` `#north12` `#south78` |
+| 北地区・緑が丘 | `#north` `#green` `#midori` |
+| 南地区・石川台 | `#south` `#passage` `#ishi` |
+| 坂道 | `#slope` |
+| 電車 | `#train` |
+| プレゼンを開始 | `#tour` |
+
+- 天気は `/rain`・`/snow` を続けて指定します（例：`#train/snow`）。`?weather=rain` でも指定できます。
+- Unity WebGL 版の画質は `?quality=low` / `?quality=high` で固定できます。
+
+## Unity で開く
+
+> [!TIP]
+> Box の同期フォルダのまま開くと、Unity の `Library` キャッシュまで同期されてしまいます。同期されないローカルのフォルダにコピーしてから開いてください。
+
+1. Unity Hub で **Unity 6000.6.11f1** を用意し、このリポジトリのフォルダ（`Assets`・`Packages`・`ProjectSettings` を含むフォルダ）を追加します。ビルトインレンダーパイプラインと旧 Input Manager を使用。シーンのデータは同梱済みで、追加のパッケージは不要です。
+2. `Assets/Scenes/Start.unity` を開いて **Play**。この入口シーンは実行時にモデルを生成するため、編集中は `Ookayama` のルートオブジェクトだけが表示されます。
+3. 建物を編集中に移動・置き換え・確認したいときは、Play を止めてメニューの **Campus → Create editable campus** を実行します。`Assets/Scenes/Ookayama.unity` と `CampusMeshes.asset` が新しく保存されます（繰り返すと別名で保存）。変更したシーンを公開するときは、Build Profiles のシーン一覧で `Start` を新しいシーンに置き換えます。
+
+Hierarchy の構成：
+
+| グループ | 内容 |
+|---|---|
+| `Landmarks` | 詳細モデルの 6 棟。回転と縮尺はメッシュに焼き込み済みで、親ノードはメートル単位の位置を持つ |
+| `Buildings` | 輪郭から生成した校内の建物 |
+| `Landscape` | 周辺の街区、道路・鉄道、植栽、地面 |
+
+WebGL ビルドには `Assets/WebGLTemplates/Campus` を使います（Player Settings → Resolution and Presentation → WebGL Template で **Campus** を選択。`ProjectSettings` に設定済み）。
+
+## 座標系と再現範囲
+
+- **原点**：東経 139.683・北緯 35.6054。X が東、Z が北、1 単位 = 1 m。y = 0 は標高 34 m（正門・桜並木付近）。
+- **地形**：国土地理院の 5 m メッシュ標高。正門・桜並木・図書館・Taki Plaza 付近が約 0 m、本館の前後が約 −4 m、西 8・西 9・西 1・つばめテラス・運動場・北地区が約 −10〜−12 m で、石川台・緑が丘の方向で再び上がります。運動場・コート・池は OSM の輪郭で平らにし、呑川は河道に沿って掘り下げています。
+- **道路**：OSM の種別と `width` から幅と色を設定し、tertiary 以上の幹線にはセンターラインを引いています。歩道・階段・自転車道は色分け。大井町線の高架区間には橋脚があり、目黒線の地下区間は表示しません。
+- **建物**：詳細モデル以外は、窓・階の線・屋上設備つきの外観を輪郭から生成しています。階数は大学のバリアフリーマップ、色は実際の写真を参考にした概略です。周辺の 1296 街区はまとめて 1 つのメッシュにしています。室内は作っていません。
+- **配置の確認**：中心地区の相対的な位置は[東京科学大学 大岡山キャンパスの案内図](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)で確認しています（大学の中心地区の図は北が下）。
+
+## データの再生成
+
+プロジェクトのルートで Node.js 24 を使って実行します。通常の閲覧や Unity での実行には Node は不要です。再生成すると `Assets/Resources/Ookayama` と `Preview/index.html` が上書きされます。編集用のシーンを作ってある場合は、そちらは別途更新してください。
+
+```sh
+node Tools/fetch.mjs      # 任意：OSM と国土地理院の標高を取得し直して Tools/data/ に保存
+node Tools/build.mjs      # 地形・道路・鉄道・地面・建物 → Geometry.bytes / Layout.json / Life.json / Deck.json
+node Tools/preview.mjs    # キャンパスマップ CampusMap.bytes とブラウザ版プレビュー
+node Tools/verify.mjs     # 出力データのチェック
 ```
-node Tools/fetch.mjs      # 可选：重新下载 OSM 与国土地理院标高，写入 Tools/data/
-node Tools/build.mjs      # 地形、道路、铁路、地面、楼栋 → Geometry.bytes / Layout.json / Life.json / Deck.json
-node Tools/preview.mjs    # 校园平面图 CampusMap.bytes 与网页预览
-node Tools/verify.mjs
+
+- `build.mjs` は V0.2（コミット `5345be7`）のデータを入力にしているので、繰り返し実行できます。詳細モデルの 6 棟、桜並木、樹木などは元のモデルのまま新しい地形に合わせて上下させ、以前の平らな地面・道路・緑地・単純な押し出しの建物は置き換えます。
+- 建物ごとの階数・外観の種類・色は `Tools/buildings.mjs` にあります。建物を追加したり外観を変えたりするときはここを編集します。`Tools/terrain.mjs` の `ZONES` は、平らなまま残す手作りの敷地（現在は正門から図書館前の広場まで）です。
+- ブラウザ版は V0.2 のページを元に作り直したもので、形状データを gzip で埋め込んでいます（約 18 MB）。カメラの初期位置は地形の高さに合わせて自動で換算されます。
+- 詳細モデルの 6 棟は、チームの `vr-campus/plateau/models` にある 6 つの GLB から変換しています。変換し直す方法は [Tools/legacy/README.md](Tools/legacy/README.md) を参照してください。
+
+### ディレクトリ構成
+
+```text
+vr-campus/
+├─ index.html                     GitHub Pages の入口（Preview/ へ転送）
+├─ Preview/index.html             ブラウザ版（Three.js の単体ページ）
+├─ Assets/
+│  ├─ Scenes/Start.unity          Unity の入口シーン
+│  ├─ CampusLoader.cs             実行時にキャンパスを生成
+│  ├─ CampusTour*.cs              移動・プレゼン・タッチ操作・画質
+│  ├─ Resources/Ookayama/         形状・配置・人と電車・スライドのデータ
+│  ├─ Plugins/WebGL/              端末判定（jslib）
+│  └─ WebGLTemplates/Campus/      WebGL ビルド用テンプレート
+├─ Tools/                         データ生成スクリプト（legacy/ は V0.2 用）
+└─ Docs/images/                   README の画像
 ```
 
-- build.mjs 以 V0.2（提交 5345be7）的数据为输入，可重复执行。六座地标、樱花大道、树木等保留原模型，按新地形整体升降；原平地、道路、绿地和简单拉伸的楼栋被替换。
-- Tools/buildings.mjs 记录每栋楼的层数、立面类型和颜色，新增或修改楼栋外观改这里。Tools/terrain.mjs 中 ZONES 指定需要保持平整的手工场地（目前为正门至图书馆广场）。
-- 网页预览从 V0.2 页面重建，几何数据以 gzip 内嵌（约 18 MB）。相机预设随地形高度自动换算。
-- 六座地标模型来自团队 vr-campus/plateau/models 的六份 GLB。如需重新转换，见 Tools/legacy/README.md。
-- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。标高：[国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html#dem)（DEM5A，缺测处以 DEM10B 补）。周边建筑高度采用国土交通省 Project PLATEAU 2025 年度[目黑区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)与[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025)。楼栋层数与外观参考[大岡山キャンパス バリアフリーマップ](https://www.ssc.titech.ac.jp/amap/home/ookayama/)的照片，照片未嵌入项目。
+## 機能の詳細
 
-### 地形・道路・建筑重建（2026-12）
+<details>
+<summary><b>キャンパスマップ・天気・電車</b></summary>
 
-- 地形：5 m 网格的实测地面。正门、樱花大道、图书馆、Taki Plaza 一带约为 0 m，本馆前后约 -4 m，西 8・西 9・西 1・つばめテラス・运动场・北区约 -10 至 -12 m，石川台、绿丘方向回升。运动场、球场、池塘按 OSM 轮廓压平，吞川沿河道下切。
-- 道路：按 OSM 类别和 width 设定宽度、颜色，tertiary 以上的干道加中心线；步道、台阶、自行车道单独着色。大井町线高架段带桥墩，目黑线地下段不显示。
-- 楼栋：89 栋原拉伸楼按照片重建外观（窗格、窗台、楼层线、玻璃幕墙、金属百叶等），新增石川台 5 号馆、石川台 9 号馆；Annex 100/55 更名为东工大藏前会馆，Annex 76 为事务局 6 号馆。顺坡的一侧补基座。
-- Unity：地面检测改为对 Terrain 网格射线检测（站在台阶、平台或屋顶上时取脚下最高处），取代原 West terrace 的手工坡度。地标视角加上 Layout 中各地标的 y。快捷位置按新地形调整高度。
-- 以下各节记录的是 V0.2 时期的手工调整，其中「平地」「West terrace」「高差为视觉估算」等描述已由实测地形取代。
+- 左上の平面図は X [−255, 225]・Z [180, −260] の範囲を投影しています。ラベルやその近くをクリックすると移動します。
+- 右上で 晴れ・雨・雪 を切り替えます。
+- 「電車」ボタンは見る位置を切り替えるだけです。電車は 3 両編成で元の線路を往復します（実際の時刻表とは無関係）。
+- `Life.json` には線路、車体、18 人の経路と動きのフレームが入っています。`CampusMap.bytes` はシーンを真上から見た PNG です。
+- Unity 側は `CampusTour` が実行時にリソースを読み込みます。静的な形状を更新するときも、`Preview/index.html` の中の操作用モジュールは残してください。
 
-### 建筑外观更新
+</details>
 
-参考 https://www.youtube.com/watch?v=i4AkMO3SOY8 的百年纪念馆特写及教学楼屋顶，补充金属半圆挑檐、阶梯幕墙、女儿墙、设备间和部分光伏阵列。细节尺寸和设备位置为示意，原碰撞体保持不变。重新生成时请在 prepare.mjs 后、verify.mjs 前按顺序执行 node Tools/detail.cjs、node Tools/site.cjs、node Tools/west8.cjs、node Tools/relief.cjs、node Tools/districts.cjs、node Tools/facades.cjs、node Tools/entrance.cjs，勿对同一批数据重复执行。
+<details>
+<summary><b>プレゼン（キャンパスツアー）</b></summary>
 
-### 2021 航拍对照更新
+<img src="Docs/images/tour.jpg" alt="プレゼンモード。左下に説明文、下部にページ送り" width="100%">
 
-00:21 正门外道路与斑马线，01:45 樱花大道夏季树冠、铺装与中央导向带，02:49 西1号馆屋面，03:02 运动场，03:14 北3号馆外遮阳与铁路高架，03:27 北区实验楼屋顶。中央草坪局部缓坡在 Unity 中使用网格碰撞，网页仍为自由相机。坡高、桥墩、路宽和标线位置都是视觉估算。Preview 保留原有九处视角，左键转向、右键平移。
+- マップの下の「プレゼンを開始」か、URL の `#tour` で始まります。「自動」を選ぶと 1 ページ 10 秒で進みます。
+- ブラウザ版の「編集」では、カメラの調整、文章と画像の保存、今の編集内容を新しいページとして挿入できます。画像は JPEG・PNG・WebP に対応し、1 ページ 1 枚、長辺 1600 px の JPEG に変換されます。
+- データは今使っているブラウザの IndexedDB（同一オリジン）にだけ保存されます。端末やポートを変える前に「書き出し」、開き直したら「読み込み」をしてください。
+- Unity は `Assets/Resources/Ookayama/Deck.json` を再生します。置き換える前にバックアップを取り、ブラウザ版で書き出した同名のファイルで更新してから再ビルドします。
+- ロゴはメンバーから提供されたもので、`ScienceTokyo.bytes` は透過 PNG です。テーマ色は `#2D3979` と `#758BBC`。
 
+**カメラ**
 
-### 大岡山西8号館
+- 「カメラ ON / OFF」でカメラのアニメーションを切り替えます。自動送りは ON / OFF どちらでも 1 ページ 10 秒です。
+- 編集画面ではページごとに motion（`auto`・`orbit`・`pan`・`push`・`still`）を選べます。高さ 12 m 未満の orbit は、その場で首を振る動きに変わります。
+- 遠い場所へ切り替えるときは、ブラウザ版はクロスフェード、Unity はフェードアウト・フェードインします。
+- ブラウザ版でドラッグやホイールを操作すると、カメラを手動に切り替えて自動再生を一時停止します。motion を設定していない古い原稿では、カメラの動きを自動で選びます。
 
-建筑外观参考团队航拍约 02:55。东栋地上 10 层、西栋 11 层、仅三层连接，依据 https://www.ssc.titech.ac.jp/amap/home/ookayama/west/bldg8e_bldg8w/ 。原 Annex 102 占地改为连廊。层高、窗格和设备为近似，未建室内。在预览网址末尾加 #west8 后刷新可查看本楼。
+</details>
 
+<details>
+<summary><b>スマホ・タブレット対応と軽量モード（Unity WebGL 版）</b></summary>
 
-### 本馆与西 8 号馆高差
-本馆前与西 8 号馆三层采用同一地面基准，一层按模型两层层高下沉 8.24 米。地面碰撞取自 West terrace 网格。南侧道路和东 1、东 2 临路轮廓局部调整。地面、台阶、通路和退界均属模型估算。网页使用 #west8 或 #stairs 刷新查看上层入口方向或下层楼梯。重新生成后仍需单独更新网页快照。
+- テンプレート `Campus` はキャンバスをウィンドウいっぱいに広げ、ページの拡大とスクロールを無効にしています。標準テンプレートのモバイル向け警告も表示しません。
+- **タッチ操作**：左下のドラッグは仮想スティック（大きく倒すほど速く歩く）、それ以外の場所のドラッグで視点を回します。右下のボタンは順に 上昇、下降（飛行中のみ）、走る（加速の切り替え）、歩く / 飛ぶ、隠す / 表示。タッチ端末ではマップは最初は折りたたまれています。プレゼン中は左右のスワイプでページを送ります。UI はデバイスピクセル比に合わせて拡大されます。
+- **軽量モード**：右上の「画質」で 標準 / 軽量 を切り替えます。手動で選んだ設定はブラウザの localStorage（`ookayama.quality`）に保存され、`?quality=low` / `?quality=high` で固定もできます。未設定のときは自動で判断し、スマホ・タブレット・メモリ 4 GB 以下・CPU 2 コア以下なら軽量モードで起動します。標準モードで起動したときは、3 秒目から 5 秒間 FPS を計り、平均が 24 FPS 未満なら軽量モードに切り替えて通知します。
+- **軽量モードで変わること**：描画解像度を CSS ピクセルと等倍に（標準は最大 2 倍）、影とアンチエイリアスを無効化、Solid / Glass シェーダーを LOD 100 の Lambert サブシェーダーに変更、遠方のクリップを 1450 m → 700 m にして霧を手前に、30 FPS を上限に、140 m より遠くの人物を停止、雨・雪の粒子を 2400 → 800 に削減。
+- **関連ファイル**：`Assets/CampusTour.Touch.cs`、`Assets/CampusTour.Quality.cs`、`Assets/CampusDevice.cs`、`Assets/Plugins/WebGL/CampusDevice.jslib`。jslib とテンプレートの端末判定は同じ内容に保ってください。
 
+</details>
 
-### 大岡山各地区の歩行景観
+## 検証状況
 
-参考 397246125-1-208.mp4 的 01:56、03:38、04:46、05:54、10:05 和 13:01，以及以下校方资料。
+> [!NOTE]
+> C# の静的コンパイルとデータのチェック（`Tools/verify.mjs`）は実施済みです。手元の Unity のバッチ処理では有効なライセンスがなかったため、Unity でのインポート、シェーダーのコンパイル、Play モード、衝突判定、ビルドは確認していません。スマホ・タブレット対応も Unity でのビルドと実機でのテストは未実施です。
+
+## 更新履歴
+
+### 2026-12　地形・道路・建物の作り直し
+
+- **地形**：実測の 5 m メッシュの地面に置き換え（[座標系と再現範囲](#座標系と再現範囲)を参照）。
+- **道路・鉄道**：OSM の種別と幅から生成し直し。大井町線の高架区間は橋脚つき、目黒線の地下区間は非表示。
+- **建物**：単純な押し出しだった 89 棟を写真を元に作り直し（窓、窓台、階の線、ガラスのカーテンウォール、金属ルーバーなど）。石川台 5 号館と石川台 9 号館を追加。Annex 100/55 を東工大蔵前会館、Annex 76 を事務局 6 号館に名前を変更。坂に面した側には基礎を追加。
+- **Unity**：地面の判定を Terrain メッシュへのレイキャストに変更し（階段・テラス・屋上では足元のいちばん高い面）、以前の West terrace による手作業の傾斜を廃止。ランドマークの視点に Layout の各 y を加え、ショートカットの位置を新しい地形に合わせて調整。
+
+<details>
+<summary><b>V0.2 の手作業による調整（参考）</b></summary>
+
+> 以下は V0.2 の時期の記録です。「平らな地面」「West terrace」「高低差は目視で推定」といった部分は、2026-12 の実測地形に置き換わっています。
+
+#### 建物の外観
+
+[動画](https://www.youtube.com/watch?v=i4AkMO3SOY8)の百年記念館のアップと校舎の屋上を参考に、金属の半円形の庇、段々のカーテンウォール、パラペット、設備室、一部の太陽光パネルを追加しました。細部の寸法や設備の位置は概略で、元の衝突判定は変えていません。V0.2 のデータを作り直すときは、`prepare.mjs` の後、`verify.mjs` の前に `Tools/legacy/` の `detail.cjs` → `site.cjs` → `west8.cjs` → `relief.cjs` → `districts.cjs` → `facades.cjs` → `entrance.cjs` の順に実行します。同じデータに二度実行しないでください。
+
+#### 2021 年の空撮との照合
+
+00:21 正門の外の道路と横断歩道、01:45 桜並木の夏の樹冠・舗装・中央の誘導帯、02:49 西 1 号館の屋根、03:02 運動場、03:14 北 3 号館の外付けの日よけと鉄道の高架、03:27 北地区の実験棟の屋上。中央の芝生のゆるい斜面は Unity ではメッシュで衝突判定し、ブラウザ版は自由カメラのままです。坂の高さ、橋脚、道幅、路面標示の位置は目視による推定です。
+
+#### 西 8 号館
+
+外観はチームの空撮（約 02:55）を参考にしました。東棟は地上 10 階、西棟は 11 階で、3 階だけでつながっています（[西 8 号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/west/bldg8e_bldg8w/)）。旧 Annex 102 の敷地は渡り廊下にしました。階高・窓割り・設備は近似で、室内はありません。`#west8` で確認できます。
+
+#### 本館と西 8 号館の高低差
+
+本館前と西 8 号館の 3 階を同じ地盤の高さとし、1 階はモデル 2 階分の 8.24 m 下げています。地面の衝突判定は West terrace のメッシュを使用。南側の道路と、東 1・東 2 の道路沿いの輪郭を一部調整しました。地面・階段・通路・セットバックはいずれもモデル上の推定です。`#west8` で上の入口側、`#stairs` で下の階段を確認できます。
+
+#### 大岡山の各地区の歩行景観
+
+動画 397246125-1-208.mp4 の 01:56・03:38・04:46・05:54・10:05・13:01 と、次の大学の資料を参考にしました。
 
 - [大岡山キャンパス](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama)
 - [各地区の坂とアクセス](https://www.ssc.titech.ac.jp/amap/home/ookayama/)
 - [桜並木とウッドデッキ](https://g-www.jim.titech.ac.jp/public-relations/about/campus-maps/campus-highlights)
 - [ELSI 研究棟](https://www.elsi.jp/about_elsi/overview/buildings/)
 
-北区低地相对本馆低 5.6 米，绿丘高处相对北区高 3.2 米，均为视觉估算。新增立面、树木、坡岸与街具为示意，街具未独立配置碰撞。7 号馆底层开口用于衔接既有道路。既有西 8 号馆地势保留。
-网页预览可在地址末尾追加 #midori、#green、#north、#slope、#south、#ishi、#passage，刷新进入对应区域。仍支持不带后缀的全景和原日语菜单。
+北地区の低い所は本館より 5.6 m 低く、緑が丘の高い所は北地区より 3.2 m 高くしました（いずれも目視による推定）。追加した外壁・樹木・法面・ストリートファニチャーは概略で、ストリートファニチャーには個別の衝突判定はありません。7 号館の 1 階の開口は既存の道路とつなぐためのものです。西 8 号館の地形はそのまま残しています。`#midori` `#green` `#north` `#slope` `#south` `#ishi` `#passage` で各地区へ移動できます。
 
+#### 西 1 号館・北 1 号館・北 2 号館・南 7 号館・南 8 号館
 
-### 西1号館・北1号館・北2号館・南7号館・南8号館
-预览网址后加 #west1、#north12 或 #south78 并刷新查看。西1号馆两层及屋顶突出部参考校园实拍约 02:41。北区二到四楼连廊、南区五楼连廊仅表现外观，未开放室内通行。尺寸和窗格为估算。
-[西1号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/west/bldg1/) · [北1号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/north/bldg1/) · [南7号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/south/bldg7/)
+`#west1` `#north12` `#south78` で確認できます。西 1 号館の 2 階建ての部分と屋上の突き出しは校内の実写（約 02:41）を参考にしました。北地区の 2〜4 階、南地区の 5 階の渡り廊下は外観のみで、中は通れません。寸法と窓割りは推定です。
+参考：[西 1 号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/west/bldg1/) · [北 1 号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/north/bldg1/) · [南 7 号館](https://www.ssc.titech.ac.jp/amap/home/ookayama/south/bldg7/)
 
+#### 正門・本館周辺・西 8 号館の東側
 
-### 正門・本館周辺・西8号館東側
-参考 IMG_2262 至 IMG_2277。正门补充条石广场、引导砖和门卫室，百年纪念馆增加面板与护栏，西 8 号馆东侧补充玻璃幕墙、主楼梯和侧向下行楼梯。三层入口平台高于道路，局部高差和台阶尺寸来自照片估计。预览页使用 #gate、#west8、#lobby、#side8、#autumn 或 #hall 后刷新查看。照片未嵌入项目。
+写真 IMG_2262〜IMG_2277 を参考に、正門に石畳の広場・誘導ブロック・守衛所を、百年記念館にパネルと手すりを、西 8 号館の東側にガラスのカーテンウォール・正面の階段・脇の下り階段を追加しました。3 階の入口のテラスは道路より高く、細かな高低差と段の寸法は写真からの推定です。`#gate` `#west8` `#lobby` `#side8` `#autumn` `#hall` で確認できます。写真はプロジェクトに含めていません。
 
-### 本館西側の配置
-国土地理院「全国最新写真（シームレス）」 https://maps.gsi.go.jp/#18/35.60443/139.68378/&base=seamlessphoto 及 https://www.is.c.titech.ac.jp/ 、https://www.titech.ac.jp/student-support/pdf/291b645057380abe690f1daee153cdde.pdf 。以图上屋顶估算本馆外轮廓，非实测。保留门厅中轴，调整侧翼和进深。西侧通道裁除旧路面，桥下高差待测。运行 Tools/entrance.cjs 时以 facades.cjs 后的数据为输入。预览 #corridor 和 #westwalk。
+#### 本館の西側
 
-### キャンパスマップ・天気・電車
-左上平面图按 X [-255,225] Z [180,-260] 投影，点击标签或邻近区域切换。右上角晴れ・雨・雪。電車按钮仅切换观察位置。列车三节沿原轨道往返，非真实时刻表。Life.json 含轨道、车身、18 人路线和动作帧。CampusMap.bytes 为场景俯视 PNG。网页版快捷位置 #people、#run、#lawn、#train/snow，切换地址后刷新。Unity 侧 CampusTour 运行时加载资源。更新静态几何时请保留 Preview/index.html 内的交互模块。
+国土地理院の[全国最新写真（シームレス）](https://maps.gsi.go.jp/#18/35.60443/139.68378/&base=seamlessphoto)と、[情報理工学院のサイト](https://www.is.c.titech.ac.jp/)、[大学の資料（PDF）](https://www.titech.ac.jp/student-support/pdf/291b645057380abe690f1daee153cdde.pdf)を参考に、写真の屋根から本館の外形を推定しました（実測ではありません）。玄関ホールの中心軸はそのままに、両翼と奥行きを調整しています。西側の通路は古い路面を切り取りましたが、橋の下の高低差はまだ測っていません。`Tools/legacy/entrance.cjs` は `facades.cjs` を実行した後のデータを入力にします。`#corridor` `#westwalk` で確認できます。
 
-### プレゼン・Science Tokyo
-地图下方「プレゼンを開始」或网页 #tour 启动。方向键、空格翻页，Esc 结束。自動每页 10 秒。网页「編集」中可以调整镜头、保存图文或把当前编辑内容作为新页插入。支持 JPEG、PNG、WebP，每页一张，转为最长边 1600px 的 JPEG。数据仅保存于当前浏览器同源 IndexedDB。换设备或端口前请「書き出し」，重新打开时「読み込み」。Unity 播放 Assets/Resources/Ookayama/Deck.json，替换前备份，再用网页版导出的同名文件更新并重新构建。图标由用户提供，ScienceTokyo.bytes 为透明 PNG，蓝白主题使用 #2D3979 和 #758BBC。
+</details>
 
-### プレゼンのカメラ
-「カメラ ON / OFF」切换镜头动画，自动翻页保持每页 10 秒。网页编辑器可按页选择 motion (auto, orbit, pan, push, still)。低于 12 米的环绕改为原地摇镜。远景切换在网页使用画面叠化，Unity 使用淡出淡入。网页手动拖动或滚轮可接管镜头并暂停自动播放。旧讲解稿未设置 motion 时自动选取镜头运动。
+## 出典とライセンス
 
-### スマートフォン・タブレット対応と軽量モード
-WebGL 构建使用 Assets/WebGLTemplates/Campus（Player Settings → Resolution and Presentation → WebGL Template 选 Campus，已写入 ProjectSettings）。画布铺满窗口，禁止页面缩放和滚动，并且不再显示默认模板的移动端警告。
-
-- 触屏：左下拖动为虚拟摇杆（推得越远走得越快），其余空白处拖动转视角。右下按钮依次为 上昇、下降（仅飞行时）、走る（切换加速）、歩く/飛ぶ、隠す/表示。在触屏设备上，地图默认折叠。プレゼン中左右滑动可翻页。界面按设备像素比放大。
-- 軽量モード：右上「画質」可切换 標準/軽量。手动选择保存在浏览器 localStorage（ookayama.quality）。网址加 ?quality=low 或 ?quality=high 可强制指定。未选择时自动判断：手机、平板、内存 ≤4GB 或 CPU ≤2 核时以轻量模式启动；标准模式启动后，从第 3 秒起测 5 秒，若平均低于 24 FPS 自动切换并提示。
-- 軽量模式的内容：渲染分辨率降为 CSS 像素等倍（标准模式最高 2 倍），关闭阴影和抗锯齿，Solid/Glass 换用 LOD 100 的 Lambert 子着色器，远裁剪 1450→700 m 并拉近雾，30 FPS 上限，140 m 外行人停用，雨雪粒子 2400→800。
-- 相关文件：Assets/CampusTour.Touch.cs、Assets/CampusTour.Quality.cs、Assets/CampusDevice.cs、Assets/Plugins/WebGL/CampusDevice.jslib。jslib 与模板中的设备判断需保持一致。
-- 未在 Unity 中编译和构建，也未在实机上测试。
+| 内容 | 出典 |
+|---|---|
+| 地図データ（道路・鉄道・地面・建物の輪郭） | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、ODbL 1.0 |
+| 標高 | [国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html#dem)（DEM5A。欠けている所は DEM10B で補完） |
+| 周辺の建物の高さ | 国土交通省 Project PLATEAU 2025 年度 [目黒区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)・[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025) |
+| 校舎の階数と外観 | [大岡山キャンパス バリアフリーマップ](https://www.ssc.titech.ac.jp/amap/home/ookayama/)の写真（写真はプロジェクトに含めていません） |
+| 詳細モデル 6 棟 | チームの `vr-campus/plateau/models` の GLB |
