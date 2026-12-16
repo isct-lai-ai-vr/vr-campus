@@ -174,6 +174,10 @@ i = find(/^walks\.field=/); lines[i] = triple(lines[i]);
 // Touch joystick and gamepad, read by the frame loop through controls() and pad.
 i = find(/^let last=performance\.now\(\)$/);
 lines.splice(i, 0, fs.readFileSync('Tools/preview-controls.js', 'utf8').replace(/\r\n/g, '\n').trimEnd());
+// Day and night: sky() sets the sky, fog and lights for the weather and the time of day.
+// It goes after the weather buttons and before the first climate() call.
+i = find(/^climate\(Math\.max\(0,/);
+lines.splice(i, 0, fs.readFileSync('Tools/preview-daytime.js', 'utf8').replace(/\r\n/g, '\n').trimEnd());
 // Rain and snow drop each particle that falls below the ground. district() went with the
 // V0.2 relief above, so they test against the new floorAt() instead.
 i = find(/if\(y<district\(x,z\)\)y-=1000/);
@@ -199,6 +203,7 @@ for (const [from, to] of [
   ["if(keys.size){cam.translateX((keys.has('a')-keys.has('d'))*speed);cam.translateZ((keys.has('s')-keys.has('w'))*speed);cam.position.y+=(keys.has('e')-keys.has('q'))*speed;dirty=true}",
    "if(keys.size||moving){cam.translateX((keys.has('a')-keys.has('d')-pad.x)*speed);cam.translateZ((keys.has('s')-keys.has('w')-pad.y)*speed);cam.position.y+=(keys.has('e')-keys.has('q')+pad.z)*speed;dirty=true}"],
   ['if(eye<2.5&&keys.size)', 'if(eye<2.5&&(keys.size||moving))'],
+  [" scene.background.setHex([0xc4dfec,0x708898,0xdbe4eb][k]);scene.fog.color.copy(scene.background)\n scene.fog.near=[270,30,24][k];scene.fog.far=[900,320,245][k]\n sun.intensity=[2,.44,.69][k];skyLight.intensity=[1.8,1.32,2.02][k]\n", ' sky()\n'],
 ]) {
   if (html.split(from).length !== 2) throw Error('frame line not found: ' + from);
   html = html.replace(from, to);
