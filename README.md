@@ -1,6 +1,6 @@
 <div align="center">
 
-# <a href="https://www.isct.ac.jp/ja" title="東京科学大学 公式サイト"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/images/science-tokyo-dark.png"><img src="Docs/images/science-tokyo.png" alt="Institute of Science Tokyo" height="46" align="middle"></picture></a>&nbsp;&nbsp;3D 大岡山キャンパス
+# <a href="https://www.isct.ac.jp/ja" title="東京科学大学 公式サイト"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/images/science-tokyo-dark.png"><img src="Docs/images/science-tokyo.png" alt="Institute of Science Tokyo" height="70" align="middle"></picture></a>&nbsp;&nbsp;3D 大岡山キャンパス
 
 **Institute of Science Tokyo · Ookayama Campus**
 
