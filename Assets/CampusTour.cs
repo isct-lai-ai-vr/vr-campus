@@ -17,11 +17,11 @@ public partial class CampusTour : MonoBehaviour
         RenderSettings.ambientGroundColor=new Color(.43f,.42f,.38f);
         RenderSettings.fog=true;
         RenderSettings.fogMode=FogMode.Linear;
-        RenderSettings.fogStartDistance=280;
-        RenderSettings.fogEndDistance=1020;
-        RenderSettings.fogColor=new Color(.68f,.82f,.91f);
+        RenderSettings.fogStartDistance=400;
+        RenderSettings.fogEndDistance=9000;
+        RenderSettings.fogColor=new Color32(198,220,234,255);
     }
-    void Start(){ Lighting(); SunShadows(); SetupLife(); Overview(); InitDevice(); }
+    void Start(){ Lighting(); SunShadows(); SetupHorizon(); SetupLife(); Overview(); InitDevice(); }
     // One picture of the distances from the sun holds the shadows of everything that stands still
     // (Baked.cginc reads it). Only people and the train use Unity's own shadows.
     void SunShadows(){
@@ -269,6 +269,7 @@ public partial class CampusTour : MonoBehaviour
         public Walk[] walks;
         public Pose[] poses;
         public Vector3[] route;
+        public Person[] crowd; public Ball ball; public Signals signal; public Box[] boxes; // CampusTour.Crowd.cs
     }
     LifeData life;
     float[] dist;
@@ -356,6 +357,7 @@ public partial class CampusTour : MonoBehaviour
             lanes[i]=new float[LaneSteps+1];
             for(int k=0;k<=LaneSteps;k++)lanes[i][k]=GroundAt(Vector3.Lerp(life.walks[i].a,life.walks[i].b,k/(float)LaneSteps)+Vector3.up*1.6f)-.04f;
         }
+        SetupCrowd(root);
         sunlight=GameObject.Find("Afternoon sun").GetComponent<Light>();
         precipitation=Group("降水",root).gameObject;
         drops=new Mesh();drops.MarkDynamic();verts=new Vector3[2400*4];seeds=new Vector3[2400];
@@ -382,17 +384,17 @@ public partial class CampusTour : MonoBehaviour
         sunlight.intensity=mode==0?1:mode==1?.12f:.24f;
         // the baked light dims with the sun (_CampusDim: Baked.cginc)
         Shader.SetGlobalVector("_CampusDim",mode==0?Vector4.zero:mode==1?new Vector4(.38f,.32f,.24f):new Vector4(.14f,.1f,.04f));
-        fogNear=mode==0?280:26;
-        fogFar=mode==0?1020:mode==1?320:245;
-        GetComponent<Camera>().backgroundColor=RenderSettings.fogColor=mode==0?new Color(.68f,.82f,.91f):mode==1?new Color(.44f,.53f,.6f):new Color(.86f,.9f,.94f);
-        if(lowPower){fogNear=Mathf.Min(fogNear,180);fogFar=Mathf.Min(fogFar,LowFar-60);}
+        fogNear=mode==0?400:26;
+        fogFar=mode==0?9000:mode==1?320:245;
+        Sky(mode); // CampusTour.Horizon.cs
         Fog();
     }
     // Rain and snow hide the distance; from high up they would hide the whole campus.
     void Fog(){
         float high=weather==0?1:1+Mathf.Max(0,transform.position.y-15)/65;
         RenderSettings.fogStartDistance=fogNear*high;
-        RenderSettings.fogEndDistance=lowPower?Mathf.Min(fogFar*high,LowFar-60):fogFar*high;
+        RenderSettings.fogEndDistance=fogFar*high;
+        Mist();
     }
     static float Along(float[] lane,float t){
         float k=Mathf.Clamp01(t)*LaneSteps;int i=Mathf.Min((int)k,LaneSteps-1);
@@ -437,6 +439,7 @@ public partial class CampusTour : MonoBehaviour
                 part.localRotation=Quaternion.Euler(p[k+3]*Mathf.Rad2Deg,p[k+4]*Mathf.Rad2Deg,0);
             }
         }
+        MoveCrowd(t);
         Fog();
         if(weather==0)return;
         // no rain or snow under a roof
@@ -555,8 +558,8 @@ public partial class CampusTour : MonoBehaviour
         Block(new Rect(10,Screen.height/scale-34,bar,32));
         GUI.Box(new Rect(10,Screen.height/scale-34,bar,32),"");
         GUI.Label(new Rect(14,Screen.height/scale-29,850,26),touchUI
-            ?"左下ドラッグ 移動　画面ドラッグ 視点　© OpenStreetMap contributors / MLIT PLATEAU"
-            :"WASD 移動　右ドラッグ 回転　F 徒歩／飛行　H 表示切替　© OpenStreetMap contributors / MLIT PLATEAU");
+            ?"左下ドラッグ 移動　画面ドラッグ 視点　© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院"
+            :"WASD 移動　右ドラッグ 回転　F 徒歩／飛行　H 表示切替　© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院");
         GUI.matrix=old;
     }
 }

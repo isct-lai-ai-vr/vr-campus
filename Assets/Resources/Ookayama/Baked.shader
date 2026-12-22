@@ -10,6 +10,7 @@ Shader "Campus/Baked" {
   _Vertex ("Vertex colour", Range(0,1)) = 0
   _Glow ("Glow", Vector) = (0,0,0,0)
   _GlowMap ("Glow uses albedo", Range(0,1)) = 0
+  _Land ("Colour from the map of the town", Range(0,1)) = 0
   _Cutoff ("Cutoff", Range(0,1)) = 0.45
   _LightMaps ("Light maps", 2DArray) = "" {}
  }

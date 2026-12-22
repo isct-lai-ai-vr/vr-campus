@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {OUT, save, load, readPart, floors, floorAt} from './campus-data.mjs';
 import {MAP, SPOTS, PLACES, LANES} from './campus-spots.mjs';
+import {populate} from './campus-people.mjs';
+import {png} from './png.mjs';
 
 const campus = load(), {layout, data} = campus, cells = floors(campus);
 const xyz = ([x, y, z]) => ({x, y, z});
@@ -15,6 +17,8 @@ layout.map = MAP;
 layout.spots = Object.entries(SPOTS).map(([key, [pos, aim]]) => ({key, pos: xyz(pos), aim: xyz(aim)}));
 layout.places = PLACES.map(([name, spot, x, z]) => ({name, spot, x, z}));
 for (const p of layout.places) if (!SPOTS[p.spot]) throw Error('no spot ' + p.spot);
+// the lamps of the traffic lights are dark in the model: the ones that are on come from Life.json
+for (const m of layout.materials) if (/^CL_Lamp(Green|Red|Yellow)$/.test(m.name)) delete m.glow;
 save(OUT + 'Layout.json', JSON.stringify(layout));
 
 // ---------------------------------------------------------------- people and train
@@ -23,6 +27,8 @@ for (const [i, [a, b]] of Object.entries(LANES)) { Object.assign(life.walks[i].a
 for (const w of life.walks) for (const p of [w.a, w.b]) p.y = +floorAt(cells, p.x, p.z, p.y + 2.6).toFixed(3);
 const low = Math.min(...life.cars.map(c => c.pos.y - c.size.y / 2));
 if (layout.rails) life.route = layout.rails.map(([x, y, z]) => ({x, y: +(y - low).toFixed(3), z}));
+const {people, odd} = populate(campus, life);
+for (const s of odd) console.warn('people:', s);
 save(OUT + 'Life.json', JSON.stringify(life));
 
 // ---------------------------------------------------------------- mini map (seen from above)
@@ -60,13 +66,6 @@ for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) for (let c = 0; c < 3;
   let s = 0; for (let a = 0; a < SS; a++) for (let b = 0; b < SS; b++) s += px[((y * SS + a) * W + x * SS + b) * 3 + c];
   rgb[(y * MW + x) * 3 + c] = Math.round(s / SS / SS);
 }
-function png(w, h, pixels) {
-  const raw = Buffer.alloc((w * 3 + 1) * h);
-  for (let y = 0; y < h; y++) pixels.copy(raw, y * (w * 3 + 1) + 1, y * w * 3, (y + 1) * w * 3);
-  const chunk = (type, d) => { const l = Buffer.alloc(4), c = Buffer.alloc(4), td = Buffer.concat([Buffer.from(type), d]); l.writeUInt32BE(d.length); c.writeUInt32BE(zlib.crc32(td)); return Buffer.concat([l, td, c]); };
-  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw, {level: 9})), chunk('IEND', Buffer.alloc(0))]);
-}
 const plan = png(MW, MH, rgb);
 save(OUT + 'CampusMap.bytes', plan);
 
@@ -75,14 +74,16 @@ const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trimEnd(), b
 const pictures = {};
 for (const m of layout.materials) { if (m.texture) pictures[m.texture] ??= base64(OUT + m.texture); if (m.normal) pictures[m.normal] ??= base64(OUT + m.normal); }
 for (const f of layout.lights) pictures[f] = base64(OUT + f);
+const town = {...JSON.parse(read(OUT + 'Town.json')), things: base64(OUT + 'TownThings.bytes'), map: 'data:image/png;base64,' + base64(OUT + 'TownMap.bytes')};
 const fill = {
   THREE: 'data:text/javascript;base64,' + Buffer.from(read('Tools/vendor/three.module.min.js')).toString('base64'),
   LOGO: 'data:image/webp;base64,' + base64('Tools/vendor/logo.webp'),
   PLAN: 'data:image/png;base64,' + plan.toString('base64'),
   LAYOUT: JSON.stringify(layout).replace(/</g, '\\u003c'), PICTURES: JSON.stringify(pictures), GEOMETRY: zlib.gzipSync(data, {level: 9}).toString('base64'),
   LIFE: JSON.stringify(life), DECK: JSON.stringify(JSON.parse(read(OUT + 'Deck.json'))),
-  MAP: read('Tools/preview-map.js'), BUILDINGS: read('Tools/preview-buildings.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'),
+  MAP: read('Tools/preview-map.js'), BUILDINGS: read('Tools/preview-buildings.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'), CROWD: read('Tools/preview-crowd.js'),
+  HORIZON: read('Tools/preview-horizon.js').replace('{{TOWN}}', () => JSON.stringify(town)),
 };
 const html = read('Tools/preview.html').replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw Error('unknown ' + m); return fill[k]; });
 save('Preview/index.html', html + '\n');
-console.log('map', (plan.length / 1e3).toFixed(0), 'KB, page', (html.length / 1e6).toFixed(1), 'MB');
+console.log(people, 'people, map', (plan.length / 1e3).toFixed(0), 'KB, page', (html.length / 1e6).toFixed(1), 'MB');

@@ -15,7 +15,7 @@ public partial class CampusTour
     ShadowQuality defaultShadows;
     string notice;
     float noticeUntil;
-    const float LowFar=700;
+    const float LowFar=900;      // 軽量モードでキャンパスの部品を描く距離（街並みと空は常に描く）
     const float PeopleRange=140;
     int DropCount=>lowPower?800:2400;
 
@@ -44,7 +44,8 @@ public partial class CampusTour
         QualitySettings.shadows=low?ShadowQuality.Disable:defaultShadows;
         QualitySettings.antiAliasing=g>0?0:defaultAA;
         if(sunlight)sunlight.shadows=low?LightShadows.None:LightShadows.Soft;
-        GetComponent<Camera>().farClipPlane=low?LowFar:1450;
+        var view=GetComponent<Camera>();var reach=view.layerCullDistances;
+        reach[0]=low?LowFar:0;view.layerCullDistances=reach;
         Application.targetFrameRate=low?30:-1;
         if(precipitation)Weather(weather);
         if(verts!=null){

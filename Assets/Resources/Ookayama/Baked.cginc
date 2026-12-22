@@ -6,14 +6,15 @@
 #define CAMPUS_BAKED
 sampler2D _MainTex,_BumpMap;
 float4 _Tint,_Glow;
-half _Glossiness,_Metallic,_BumpScale,_Vertex,_GlowMap;
+half _Glossiness,_Metallic,_BumpScale,_Vertex,_GlowMap,_Land;
+sampler2D _LandMap;float4 _LandArea; // CampusTour.Horizon.cs
 float3 _CampusDim; // how much of the baked light the weather takes away (0 = none)
 UNITY_DECLARE_TEX2DARRAY(_LightMaps);
 sampler2D_float _SunDepth;
 float4 _SunDepth_TexelSize;
 float4x4 _SunMatrix;
 float _SunReady;
-struct Input { float2 uv_MainTex; float3 baked; float3 sun; float4 tint:COLOR; };
+struct Input { float2 uv_MainTex; float3 baked; float3 sun; float4 tint:COLOR; float3 worldPos; };
 struct SurfaceCampus { half3 Albedo; float3 Normal; half3 Emission; half Metallic,Smoothness,Occlusion,Alpha,Sunlit; };
 void vert(inout appdata_full v,out Input o){
  UNITY_INITIALIZE_OUTPUT(Input,o);
@@ -24,6 +25,7 @@ void vert(inout appdata_full v,out Input o){
 float4 Surface(Input IN){
  float4 c=tex2D(_MainTex,IN.uv_MainTex)*_Tint;
  c.rgb*=lerp(1,IN.tint.rgb*IN.tint.rgb,_Vertex);
+ if(_Land>.5)c.rgb=tex2Dlod(_LandMap,float4((IN.worldPos.xz-_LandArea.xy)/_LandArea.z,0,0)).rgb*.8;
  return c;
 }
 float Seen(float2 uv,float depth){ return step(depth,DecodeFloatRGBA(tex2Dlod(_SunDepth,float4(uv,0,0)))); }

@@ -4,7 +4,7 @@ export const MAP = {x: -350, z: 258, w: 632.7, h: 580}; // the area of CampusMap
 
 // key (also the #hash of the web page): [camera x, y, z], [looking at x, y, z]
 export const SPOTS = {
-  overview: [[-70, 167.7, 223], [55, -3, 7]],
+  overview: [[-90, 125, 265], [50, 12, -40]],
   gate: [[199, 1.75, 182], [175, 7, 150]],
   station: [[222, 2, 196], [178, 9, 150]],
   cherry: [[93.5, 1.75, 20], [84, 5, -60]],

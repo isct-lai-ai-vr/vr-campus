@@ -61,6 +61,37 @@ for (const w of life.walks) for (const e of [w.a, w.b]) {
   assert(Math.abs(f - e.y) < .6, `walker at ${e.x}, ${e.z} is ${(e.y - f).toFixed(2)} m above the floor`);
 }
 
+// the crowd, the traffic lights and the ball (Tools/campus-people.mjs)
+const {crowd, signal, ball, boxes} = life, limbs = life.shapes.length, colour = /^[0-9a-f]{6}$/i;
+assert(life.poses.length % 48 === 0 && life.poses.every(o => o.p.length === limbs * 5 && o.p.every(Number.isFinite)), 'poses');
+for (const [i, e] of crowd.entries()) {
+  const at = `crowd ${i} (${e.act})`, look = e.look.split(',');
+  assert(['walk', 'cross', 'stay', 'chase'].includes(e.act) && e.kind * 48 < life.poses.length, at);
+  assert(look.length === 5 && look.every((c, k) => colour.test(c) || k === 4 && c === ''), at + ' look');
+  for (const h of e.hold || []) assert(h.part < limbs && h.at.length === 3 && h.size.length === 3 && colour.test(h.color), at + ' hold');
+  const points = e.act === 'stay' ? e.at : e.act === 'chase' ? [] : e.path;
+  assert(points.length % 3 === 0 && points.every(Number.isFinite) && (e.act !== 'walk' && e.act !== 'cross' || points.length >= 6 && e.speed > 0), at);
+  for (let k = 0; k < points.length; k += 3) {
+    const f = floorAt(cells, points[k], points[k + 2], points[k + 1] + 1.5);
+    assert(Math.abs(f - points[k + 1]) < .6, `${at} at ${points[k]}, ${points[k + 2]} is ${(points[k + 1] - f).toFixed(2)} m above the floor`);
+  }
+}
+assert(ball.size > 0 && [ball.x, ball.y, ball.z].every(Number.isFinite) && boxes.every(b => colour.test(b.color)));
+assert(signal.period > 0 && signal.walk.length === 4 && signal.car.length === 6);
+for (const l of signal.lamps) assert('gyr'.includes(l.color) && ['walk', 'car'].includes(l.who) && [0, 1].includes(l.axis) && l.at.length === 3, 'lamp');
+// cars and people of one street must not have green at the same moment as the other street
+for (let u = 0; u < signal.period; u += .25) assert(![0, 1].every(a => u >= signal.car[a * 3] && u < signal.car[a * 3 + 2]), 'both streets have green at ' + u);
+
+// the neighbourhood, the skyline and the mountains (Tools/campus-town.mjs)
+const town = JSON.parse(fs.readFileSync(OUT + 'Town.json', 'utf8')), things = fs.readFileSync(OUT + 'TownThings.bytes');
+assert(town.heights.length === town.xs.length * town.zs.length && town.heights.every(Number.isFinite), 'ground of the town');
+assert(things.length % 12 === 0 && things.length > 12e4 && magic('TownMap.bytes') === PNG);
+for (let i = 0; i < things.length; i += 12) assert(things[i + 10] < 3 && things[i + 6] && things[i + 7] && things[i + 8], 'thing ' + i / 12);
+assert(town.towers.length > 100 && town.towers.every(t => t.top > t.foot && colour.test(t.color)));
+const count = town.ridges[0].points.length; assert(town.ridges.every(o => o.points.length === count && o.points.every(Number.isFinite)));
+let summit = [0, 0]; for (let i = 0; i < count; i += 2) { const k = town.ridges[0].points[i + 1] / town.ridges[0].points[i]; if (k > summit[1]) summit = [town.from + i / 2 * town.step, k]; }
+assert(Math.abs(summit[0] - 252.5) < 1, 'Mt. Fuji is at ' + summit[0] + ' degrees');
+
 // start scene and web page
 const scene = fs.readFileSync('Assets/Scenes/Start.unity', 'utf8'), guid = f => fs.readFileSync(f + '.meta', 'utf8').match(/guid: (\w+)/)[1];
 assert(scene.includes(guid('Assets/CampusLoader.cs')));
@@ -72,4 +103,4 @@ assert(page.includes(`"offset":${parts.at(-1).offset}`), 'the page is older than
 const script = page.slice(page.lastIndexOf('<script type=module>') + 20, page.lastIndexOf('</script>')).replace(/^\s*import [^\n]*\n/, '');
 new (async () => {}).constructor(script);
 console.log('PASS', parts.length, 'parts,', triangles, 'triangles drawn,', solid, 'solid,', materials.length, 'materials,',
-  buildings.length, 'buildings,', spots.length, 'camera spots,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');
+  buildings.length, 'buildings,', spots.length, 'camera spots,', crowd.length + life.walks.length, 'people,', things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');

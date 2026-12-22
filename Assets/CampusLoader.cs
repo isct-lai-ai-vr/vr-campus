@@ -203,9 +203,9 @@ public class CampusLoader : MonoBehaviour
         cam.transform.SetParent(root,false);
         cam.tag="MainCamera";
         cam.clearFlags=CameraClearFlags.SolidColor;
-        cam.backgroundColor=new Color(.68f,.82f,.91f);
+        cam.backgroundColor=new Color32(198,220,234,255);
         cam.nearClipPlane=.12f;
-        cam.farClipPlane=1450;
+        cam.farClipPlane=3600;
         cam.fieldOfView=58;
         var reach=new float[32];
         foreach(var p in layout.parts)reach[Details]=Mathf.Max(reach[Details],p.far);

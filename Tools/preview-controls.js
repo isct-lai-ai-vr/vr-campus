@@ -69,7 +69,7 @@ function touchMode(fold){
  if(document.body.classList.contains('touch'))return
  document.body.classList.add('touch')
  const tip='左下のスティックで移動　画面をドラッグで視点回転　2 本指で前後移動'
- footer.innerHTML=`<span class="tip">${tip}　·　</span>© OpenStreetMap contributors / MLIT PLATEAU`
+ footer.innerHTML=`<span class="tip">${tip}　·　</span>© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院`
  // Narrow screens drop the tip from the footer and show it for a few seconds instead.
  const hint=document.createElement('div');hint.id='hint';hint.textContent=tip.replace(/　/g,' · ');document.body.append(hint)
  setTimeout(()=>hint.classList.add('gone'),7000);hint.ontransitionend=()=>hint.remove()
