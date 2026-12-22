@@ -24,6 +24,14 @@ public partial class CampusTour
     static Color32[] Shades(string[] list){ return System.Array.ConvertAll(list,h=>(Color32)Hex(h)); }
     static T Ookayama<T>(string file) where T:Object { return Resources.Load<T>("Ookayama/"+file); }
 
+    // Where the rooms are: Baked.cginc gives everything below a roof the light of the lamps.
+    void SetupRooms(){
+        var file=Ookayama<TextAsset>("Roofs");if(!file)return;
+        var roofs=new Texture2D(2,2,TextureFormat.RGB24,false,true);roofs.name="Roofs";
+        roofs.LoadImage(file.bytes,true);roofs.wrapMode=TextureWrapMode.Clamp;roofs.filterMode=FilterMode.Point;
+        Shader.SetGlobalTexture("_RoofMap",roofs);
+        Shader.SetGlobalVector("_RoofArea",new Vector4(-440,-440,1f/roofs.width,1f/roofs.height)); // FLOOR in campus-data.mjs
+    }
     void SetupHorizon(){
         var file=Ookayama<TextAsset>("Town");if(!file)return;
         var town=JsonUtility.FromJson<Town>(file.text);

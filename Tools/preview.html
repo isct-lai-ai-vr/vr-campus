@@ -126,7 +126,7 @@ function railAt(d){
  let i=1;while(i<dist.length-1&&dist[i]<d)i++
  return track[i-1].clone().lerp(track[i],(d-dist[i-1])/(dist[i]-dist[i-1]))
 }
-const cube=new T.BoxGeometry(),paint=new T.MeshStandardMaterial(),train=new T.InstancedMesh(cube,paint,3*life.cars.length)
+const cube=new T.BoxGeometry(),paint=underRoof(new T.MeshStandardMaterial()),train=new T.InstancedMesh(cube,paint,3*life.cars.length)
 train.frustumCulled=false;scene.add(train)
 const parts=life.cars.map((b,i)=>{
  for(let j=0;j<3;j++)train.setColorAt(i+j*life.cars.length,new T.Color('#'+b.color))

@@ -2,13 +2,15 @@ using UnityEngine;
 
 // The people of Tools/campus-people.mjs (`crowd` in Life.json), the traffic lights and the ball.
 // Tools/preview-crowd.js does the same on the web page: everything is a function of the time, so both
-// show the same scene. All these people are one mesh with colours in its vertices (one draw call).
+// show the same scene. The people outdoors are one mesh with colours in its vertices (one draw call), and so
+// are the people of every room, which are only there for someone near it.
 public partial class CampusTour
 {
     [System.Serializable] class Held { public int part; public float[] at,size; public string color; }
     [System.Serializable] class Person {
         public string act,look;       // walk, cross, stay, chase; coat,thigh,shin,hair,bag
         public int kind;              // set of 48 poses
+        public int room;              // 0 outdoors, n = rooms[n-1]
         public float[] path,at;       // x,y,z of every point; the place of `stay`
         public float speed,phase,yaw,rate,stop,wait,delay,dash,period,shift,lag,x,z;
         public bool fair;             // only in fair weather
@@ -21,12 +23,14 @@ public partial class CampusTour
     [System.Serializable] class Lamp { public int axis; public string who,color; public float[] at,size; }
     [System.Serializable] class Signals { public float period; public float[] walk,car; public Lamp[] lamps; }
     [System.Serializable] class Box { public float[] at,size; public string color; }
+    [System.Serializable] class Room { public string name; public float x,y,z,w,d,far; }
+    class Crew { public Mesh mesh; public Vector3[] points,normals; public MeshRenderer view; public Room room; public System.Collections.Generic.List<int> who=new System.Collections.Generic.List<int>(); public int bits; }
     struct Stand { public Vector3 at; public float yaw,rate,size; public int kind; }
 
     const int Corners=24;            // of one box
     const float CrowdRange=260;      // m; PeopleRange in the light mode
-    Mesh crew;
-    Vector3[] crewPoints,crewNormals;
+    Crew[] crews;
+    Vector3[] crewPoints,crewNormals; // of the crew that is being moved
     static Vector3[] boxPoints,boxNormals;
     Transform football;
     MeshRenderer[] lampFaces;
@@ -74,11 +78,14 @@ public partial class CampusTour
         finish.name="People";
         finish.mainTexture=null;finish.SetTexture("_BumpMap",null);
         finish.SetVector("_Tint",Vector4.one);finish.SetVector("_Glow",Vector4.zero);
-        finish.SetFloat("_GlowMap",0);finish.SetFloat("_Metallic",0);finish.SetFloat("_Glossiness",.15f);finish.SetFloat("_Vertex",1);
+        finish.SetFloat("_GlowMap",0);finish.SetFloat("_Metallic",0);finish.SetFloat("_Glossiness",.15f);finish.SetFloat("_Vertex",1);finish.SetFloat("_Person",1);
 
-        int limbs=life.shapes.Length,count=0;
-        foreach(var e in life.crowd){
-            e.first=count;e.bits=limbs+(e.hold==null?0:e.hold.Length);count+=e.bits;
+        int limbs=life.shapes.Length,rooms=life.rooms==null?0:life.rooms.Length;
+        crews=new Crew[rooms+1];
+        for(int i=0;i<=rooms;i++)crews[i]=new Crew{room=i>0?life.rooms[i-1]:null};
+        for(int n=0;n<life.crowd.Length;n++){
+            var e=life.crowd[n];var crew=crews[e.room];crew.who.Add(n);
+            e.first=crew.bits;e.bits=limbs+(e.hold==null?0:e.hold.Length);crew.bits+=e.bits;
             if(e.path==null||e.path.Length<6)continue;
             e.dist=new float[e.path.Length/3];
             for(int i=1;i<e.dist.Length;i++){
@@ -86,34 +93,8 @@ public partial class CampusTour
                 e.dist[i]=e.dist[i-1]+Mathf.Sqrt(dx*dx+dz*dz);
             }
         }
-        int boxes=life.boxes==null?0:life.boxes.Length,total=count+boxes;
         var order=BoxShape();
-        crewPoints=new Vector3[total*Corners];crewNormals=new Vector3[total*Corners];
-        var colors=new Color32[total*Corners];var baked=new Vector3[total*Corners];var triangles=new int[total*order.Length];
-        var sky=new Vector3(.5f,.5f,finish.GetTexture("_LightMaps") is Texture2DArray?((Texture2DArray)finish.GetTexture("_LightMaps")).depth-1:0); // the last layer is plain daylight
-        for(int i=0;i<total;i++){
-            for(int k=0;k<order.Length;k++)triangles[i*order.Length+k]=i*Corners+order[k];
-            for(int k=0;k<Corners;k++){baked[i*Corners+k]=sky;crewNormals[i*Corners+k]=boxNormals[k];}
-        }
-        foreach(var e in life.crowd){
-            var wear=e.look.Split(',');e.bag=wear.Length>4&&wear[4]!="";
-            for(int j=0;j<limbs;j++){
-                string c=life.shapes[j].color;
-                if(j==2)c=wear[3];else if(j==3)c=e.bag?wear[4]:wear[0];
-                else if(j==5||j==12)c=wear[1];else if(j==6||j==13)c=wear[2];else if(c=="coat")c=wear[0];
-                Tint(colors,e.first+j,c);
-            }
-            for(int k=limbs;k<e.bits;k++)Tint(colors,e.first+k,e.hold[k-limbs].color);
-        }
-        for(int i=0;i<boxes;i++){
-            Tint(colors,count+i,life.boxes[i].color);
-            SetBox(count+i,Triple(life.boxes[i].at),Quaternion.identity,Triple(life.boxes[i].size));
-        }
-        crew=new Mesh();crew.name="People";crew.MarkDynamic();
-        if(crewPoints.Length>65535)crew.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
-        crew.vertices=crewPoints;crew.normals=crewNormals;crew.colors32=colors;crew.SetUVs(1,baked);crew.triangles=triangles;
-        crew.bounds=new Bounds(Vector3.zero,Vector3.one*1400);
-        Show("人々",root,crew,finish);
+        foreach(var crew in crews)Build(crew,root,finish,order);
 
         if(life.ball!=null&&life.ball.size>0)football=Show("ボール",root,Globe(life.ball.size/2),Paint("ffffff")).transform;
 
@@ -130,6 +111,37 @@ public partial class CampusTour
             lampFaces[i]=Show("信号",root,unit,lampPaint[1]);
             lampFaces[i].transform.localPosition=Triple(l.at);lampFaces[i].transform.localScale=Triple(l.size);
         }
+    }
+    void Build(Crew crew,Transform root,Material finish,int[] order){
+        int limbs=life.shapes.Length,count=crew.bits,boxes=crew.room!=null||life.boxes==null?0:life.boxes.Length,total=count+boxes;
+        if(total==0)return;
+        crewPoints=new Vector3[total*Corners];crewNormals=new Vector3[total*Corners];
+        var colors=new Color32[total*Corners];var baked=new Vector3[total*Corners];var triangles=new int[total*order.Length];
+        var sky=new Vector3(.5f,.5f,finish.GetTexture("_LightMaps") is Texture2DArray?((Texture2DArray)finish.GetTexture("_LightMaps")).depth-1:0); // the last layer is plain daylight
+        for(int i=0;i<total;i++){
+            for(int k=0;k<order.Length;k++)triangles[i*order.Length+k]=i*Corners+order[k];
+            for(int k=0;k<Corners;k++){baked[i*Corners+k]=sky;crewNormals[i*Corners+k]=boxNormals[k];}
+        }
+        foreach(int who in crew.who){
+            var e=life.crowd[who];var wear=e.look.Split(',');e.bag=wear.Length>4&&wear[4]!="";
+            for(int j=0;j<limbs;j++){
+                string c=life.shapes[j].color;
+                if(j==2)c=wear[3];else if(j==3)c=e.bag?wear[4]:wear[0];
+                else if(j==5||j==12)c=wear[1];else if(j==6||j==13)c=wear[2];else if(c=="coat")c=wear[0];
+                Tint(colors,e.first+j,c);
+            }
+            for(int k=limbs;k<e.bits;k++)Tint(colors,e.first+k,e.hold[k-limbs].color);
+        }
+        for(int i=0;i<boxes;i++){
+            Tint(colors,count+i,life.boxes[i].color);
+            SetBox(count+i,Triple(life.boxes[i].at),Quaternion.identity,Triple(life.boxes[i].size));
+        }
+        var mesh=new Mesh();mesh.name="People";mesh.MarkDynamic();
+        if(crewPoints.Length>65535)mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
+        mesh.vertices=crewPoints;mesh.normals=crewNormals;mesh.colors32=colors;mesh.SetUVs(1,baked);mesh.triangles=triangles;
+        mesh.bounds=new Bounds(Vector3.zero,Vector3.one*1400);
+        crew.mesh=mesh;crew.points=crewPoints;crew.normals=crewNormals;
+        crew.view=Show(crew.room==null?"人々":"人々 "+crew.room.name,root,mesh,finish);
     }
     MeshRenderer Show(string title,Transform root,Mesh mesh,Material mat){
         var t=Group(title,root);
@@ -207,12 +219,9 @@ public partial class CampusTour
         return o;
     }
 
-    void MoveCrowd(float t){
-        if(crew==null||t-crowdTime<1/31f&&t>=crowdTime)return; // 30 times a second, like the web page
-        crowdTime=t;
-        int limbs=life.shapes.Length;
-        float reach=lowPower?PeopleRange:CrowdRange;Vector3 viewer=transform.position;
-        for(int i=0;i<life.crowd.Length;i++){
+    void Move(Crew crew,float t,float reach,Vector3 viewer,int limbs){
+        crewPoints=crew.points;crewNormals=crew.normals;
+        foreach(int i in crew.who){
             var e=life.crowd[i];var o=Behave(e,life.ball,t,weather!=0);
             if(o.size<=0||(o.at-viewer).sqrMagnitude>reach*reach){
                 if(!e.gone){System.Array.Clear(crewPoints,e.first*Corners,e.bits*Corners);e.gone=true;}
@@ -233,8 +242,23 @@ public partial class CampusTour
                 SetBox(e.first+k,o.at+turn*(hand+Triple(h.at))*o.size,turn,Triple(h.size)*o.size);
             }
         }
-        crew.vertices=crewPoints;crew.normals=crewNormals;
-        crew.bounds=new Bounds(Vector3.zero,Vector3.one*1400);
+        crew.mesh.vertices=crewPoints;crew.mesh.normals=crewNormals;
+        crew.mesh.bounds=new Bounds(Vector3.zero,Vector3.one*1400);
+    }
+
+    void MoveCrowd(float t){
+        if(crews==null||t-crowdTime<1/31f&&t>=crowdTime)return; // 30 times a second, like the web page
+        crowdTime=t;
+        int limbs=life.shapes.Length;
+        float reach=lowPower?PeopleRange:CrowdRange;Vector3 viewer=transform.position;
+        foreach(var crew in crews)if(crew.mesh){
+            var near=crew.room;
+            if(near!=null){
+                float away=new Vector3(Mathf.Max(0,Mathf.Abs(viewer.x-near.x)-near.w/2),viewer.y-near.y,Mathf.Max(0,Mathf.Abs(viewer.z-near.z)-near.d/2)).magnitude;
+                crew.view.enabled=away<near.far;if(!crew.view.enabled)continue;
+            }
+            Move(crew,t,reach,viewer,limbs);
+        }
         if(football){
             Vector2 b=BallAt(life.ball,t);
             football.position=new Vector3(b.x,life.ball.y+.12f+.35f*Mathf.Abs(Mathf.Sin(t*2.1f))*Mathf.Max(0,Mathf.Sin(t*.7f)),b.y);

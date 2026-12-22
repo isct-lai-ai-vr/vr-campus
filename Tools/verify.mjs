@@ -1,7 +1,8 @@
 // Checks the data of Assets/Resources/Ookayama and the web page:  node Tools/verify.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {OUT, load, readPart, floors, floorAt} from './campus-data.mjs';
+import zlib from 'node:zlib';
+import {OUT, FLOOR, load, readPart, floors, floorAt} from './campus-data.mjs';
 
 const {layout, data} = load(), {parts, materials, marks, buildings, spots, places, map, rails, lights, daylight} = layout;
 const magic = f => fs.readFileSync(OUT + f).readUInt32BE(0), PNG = 0x89504e47, isJpeg = f => magic(f) >>> 8 === 0xffd8ff;
@@ -62,7 +63,7 @@ for (const w of life.walks) for (const e of [w.a, w.b]) {
 }
 
 // the crowd, the traffic lights and the ball (Tools/campus-people.mjs)
-const {crowd, signal, ball, boxes} = life, limbs = life.shapes.length, colour = /^[0-9a-f]{6}$/i;
+const {crowd, signal, ball, boxes, rooms} = life, limbs = life.shapes.length, colour = /^[0-9a-f]{6}$/i;
 assert(life.poses.length % 48 === 0 && life.poses.every(o => o.p.length === limbs * 5 && o.p.every(Number.isFinite)), 'poses');
 for (const [i, e] of crowd.entries()) {
   const at = `crowd ${i} (${e.act})`, look = e.look.split(',');
@@ -75,6 +76,25 @@ for (const [i, e] of crowd.entries()) {
     const f = floorAt(cells, points[k], points[k + 2], points[k + 1] + 1.5);
     assert(Math.abs(f - points[k + 1]) < .6, `${at} at ${points[k]}, ${points[k + 2]} is ${(points[k + 1] - f).toFixed(2)} m above the floor`);
   }
+}
+// the people inside: in their room, on its floor (or on a chair) and below a roof
+const inside = rooms.map(() => 0);
+for (const [i, e] of crowd.entries()) if (e.room) {
+  const o = rooms[e.room - 1], points = e.path ?? e.at, at = `crowd ${i} in ${o?.name}`; assert(o, at); inside[e.room - 1]++;
+  for (let k = 0; k < points.length; k += 3) {
+    const [x, y, z] = points.slice(k, k + 3), c = cells[Math.round(z - FLOOR.z0) * FLOOR.nx + Math.round(x - FLOOR.x0)];
+    assert(Math.abs(x - o.x) <= o.w / 2 && Math.abs(z - o.z) <= o.d / 2 && Math.abs(y - o.y) < .4, at + ' is outside of it');
+    assert(c.at(-1) > y + 1.8, `${at} has no roof at ${x}, ${z}`);
+  }
+}
+assert(rooms.length > 5 && inside.every(n => n > 2), 'an empty room');
+// Roofs.bytes holds the same heights as the floors above
+{
+  const b = fs.readFileSync(OUT + 'Roofs.bytes'), {nx, nz} = FLOOR; let o = 8; const idat = [];
+  assert(b.readUInt32BE(16) === nx && b.readUInt32BE(20) === nz, 'size of Roofs.bytes');
+  while (o < b.length) { const l = b.readUInt32BE(o); if (b.toString('latin1', o + 4, o + 8) === 'IDAT') idat.push(b.subarray(o + 8, o + 8 + l)); o += l + 12; }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  for (let j = 0; j < nz; j += 7) for (let i = 0; i < nx; i += 7) { const p = (nz - 1 - j) * (nx * 3 + 1) + 1 + i * 3; assert(Math.abs(raw.readUInt16BE(p) / 256 - 40 - (cells[j * nx + i].at(-1) ?? -30)) < .01, `roof at ${i}, ${j}`); }
 }
 assert(ball.size > 0 && [ball.x, ball.y, ball.z].every(Number.isFinite) && boxes.every(b => colour.test(b.color)));
 assert(signal.period > 0 && signal.walk.length === 4 && signal.car.length === 6);
@@ -103,4 +123,4 @@ assert(page.includes(`"offset":${parts.at(-1).offset}`), 'the page is older than
 const script = page.slice(page.lastIndexOf('<script type=module>') + 20, page.lastIndexOf('</script>')).replace(/^\s*import [^\n]*\n/, '');
 new (async () => {}).constructor(script);
 console.log('PASS', parts.length, 'parts,', triangles, 'triangles drawn,', solid, 'solid,', materials.length, 'materials,',
-  buildings.length, 'buildings,', spots.length, 'camera spots,', crowd.length + life.walks.length, 'people,', things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');
+  buildings.length, 'buildings,', spots.length, 'camera spots,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');

@@ -72,7 +72,7 @@ const roofAt=(x,z)=>roof[cell(x,z)],crownAt=(x,z)=>crown[cell(x,z)]
 // ---------------------------------------------------------------- materials
 // The light of the scene was baked in Unity into seven light maps. They are the layers of one
 // array texture, so parts do not have to be split by light map. Layer 7 is plain daylight.
-const common={lightMaps:{value:null},lightGain:{value:new T.Color(1,1,1)},indoorGain:{value:new T.Color(1,1,1)},roomLight:{value:new T.Color(0,0,0)},snowfall:{value:0},wetness:{value:0},roofMap:{value:null},landMap:{value:null},landArea:{value:new T.Vector3()},windowGlow:{value:0},reach:1}
+const common={lightMaps:{value:null},lightGain:{value:new T.Color(1,1,1)},roomLight:{value:new T.Color(1,1,1)},snowfall:{value:0},wetness:{value:0},roofMap:{value:null},landMap:{value:null},landArea:{value:new T.Vector3()},windowGlow:{value:0},reach:1}
 const picture=async(file,max)=>{
  const img=await createImageBitmap(new Blob([bytesOf(pictures[file])],{type:file.endsWith('png')?'image/png':'image/jpeg'}),{imageOrientation:'none'})
  const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas')
@@ -91,6 +91,17 @@ async function lightMaps(){
  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v)
  Object.assign(r.properties.get(tex),{__webglTexture:id,__webglInit:true,__version:0});r.resetState();return tex
 }
+// Rooms: which places have a roof over them, and the light of the ceiling lamps there. Baked.cginc does the same in Unity.
+const ROOMS=`uniform sampler2D roofMap;uniform vec3 roomLight;
+// how far a point lies above (or below) the highest surface at x, z
+float overRoof(vec3 p){return p.y-texture2D(roofMap,(p.xz-vec2(${FLOOR.x0}.,${FLOOR.z0}.)+.5)/vec2(${FLOOR.nx}.,${FLOOR.nz}.)).r;}
+// 0 in a room, 1 in the open air. Each metre of the map is judged by itself and then blended, for a soft edge.
+float openAir(vec3 p){vec2 q=p.xz-vec2(${FLOOR.x0}.,${FLOOR.z0}.),f=fract(q);ivec2 c=ivec2(floor(q));
+ vec4 h=vec4(texelFetch(roofMap,c,0).r,texelFetch(roofMap,c+ivec2(1,0),0).r,texelFetch(roofMap,c+ivec2(0,1),0).r,texelFetch(roofMap,c+ivec2(1,1),0).r);
+ h=smoothstep(-.7,-.3,p.y-h);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
+// Lamps everywhere: the same light in every corner. The baked light only adds a little depth, so its dark patches are gone.
+vec3 lampLight(vec3 baked,vec3 up){return roomLight*(.86+.08*up.y+.05*up.x+.03*up.z)+baked*.3/(1.+dot(baked,vec3(.333)));}
+`
 const isWindow=/glass|ガラス|窓/i,notWindow=/rail|手すり|枠|半透明|Mu|Holo|Prop/
 function patch(m,info){
  const ground=/Asphalt|Paint$|横断/.test(info.name)?.35:.81,painted=/BgFacade/.test(info.name),clear=info.color[3]<1,base=/Underlay/.test(info.name),windows=painted||isWindow.test(info.name)&&!notWindow.test(info.name)
@@ -101,16 +112,10 @@ function patch(m,info){
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 light;varying vec3 vLight,vPlace,vUp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLight=vec3(light.xy/65528.,light.z);vPlace=position;vUp=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 precision highp sampler2DArray;
-uniform sampler2DArray lightMaps;uniform sampler2D roofMap,landMap;uniform vec3 landArea;uniform vec3 lightGain,indoorGain,roomLight;uniform float snowfall,wetness,windowGlow;varying vec3 vLight,vPlace,vUp;
-// how far a point lies above (or below) the highest surface at x, z
-float overRoof(vec2 at){return vPlace.y-texture2D(roofMap,(at-vec2(${FLOOR.x0}.,${FLOOR.z0}.)+.5)/vec2(${FLOOR.nx}.,${FLOOR.nz}.)).r;}
-// 0 in a room, 1 in the open air. Each metre of the map is judged by itself and then blended, for a soft edge.
-float openAir(vec2 at){vec2 q=at-vec2(${FLOOR.x0}.,${FLOOR.z0}.),f=fract(q);ivec2 c=ivec2(floor(q));
- vec4 h=vec4(texelFetch(roofMap,c,0).r,texelFetch(roofMap,c+ivec2(1,0),0).r,texelFetch(roofMap,c+ivec2(0,1),0).r,texelFetch(roofMap,c+ivec2(1,1),0).r);
- h=smoothstep(-2.6,-1.6,vPlace.y-h);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
-// clear glass shines when seen from the open air and stays clear from inside a room
-float lookIn(){vec2 n=vUp.xz*1.6;float a=overRoof(vPlace.xz+n),b=overRoof(vPlace.xz-n);
- return .15+2.*smoothstep(-2.6,-1.6,max(a,b))*step(0.,dot(cameraPosition.xz-vPlace.xz,a>b?n:-n));}`)
+uniform sampler2DArray lightMaps;uniform sampler2D landMap;uniform vec3 landArea,lightGain;uniform float snowfall,wetness,windowGlow;varying vec3 vLight,vPlace,vUp;
+${ROOMS}// clear glass shines when seen from the open air and stays clear from inside a room
+float lookIn(){vec3 n=vec3(vUp.x,0.,vUp.z)*1.6;float a=overRoof(vPlace+n),b=overRoof(vPlace-n);
+ return .15+2.*smoothstep(-2.6,-1.6,max(a,b))*step(0.,dot(cameraPosition-vPlace,a>b?n:-n));}`)
   .replace('#include <map_fragment>',base?'diffuseColor.rgb=texture2D(landMap,(vPlace.xz-landArea.xy)/landArea.z).rgb*.8;':'#include <map_fragment>') // the bare base shows the streets of preview-horizon.js
   .replace('#include <color_fragment>',`#ifdef USE_COLOR
 diffuseColor.rgb*=vColor.rgb*vColor.rgb;
@@ -118,7 +123,7 @@ diffuseColor.rgb*=vColor.rgb*vColor.rgb;
 float open=0.;
 if(snowfall+wetness>0.){
  // snow and rain reach what faces up and has nothing above it
- open=smoothstep(-.8,-.3,overRoof(vPlace.xz))*smoothstep(.5,.85,normalize(vUp).y);
+ open=smoothstep(-.8,-.3,overRoof(vPlace))*smoothstep(.5,.85,normalize(vUp).y);
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.45*wetness*open),vec3(.78,.83,.88),snowfall*open*${ground});
 }`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.24,wetness*open);')
@@ -126,15 +131,25 @@ if(snowfall+wetness>0.){
 {vec3 room=floor(vPlace/vec3(3.4,3.5,3.4)+vec3(.13,.31,.27));float n=fract(sin(dot(room,vec3(12.99,78.23,37.72)))*43758.55);
 totalEmissiveRadiance+=${pane}*windowGlow*(.6+.4*fract(n*17.))*(.7+.3*fract(vPlace.y/3.5+.31))*vec3(1.,.66,.34);}`:'#include <emissivemap_fragment>')
   .replace('#include <lights_fragment_maps>',`vec3 baked=pow(texture(lightMaps,vLight).rgb,vec3(2.2))*4.;
-// walls look at the space in front of them, so that only rooms get the indoor light
-vec2 front=vPlace.xz+vUp.xz*1.6;
-float outside=${modest?'openAir(front)':'(openAir(front+vec2(.5,.25))+openAir(front+vec2(-.25,.5))+openAir(front-vec2(.5,.25))+openAir(front-vec2(-.25,.5)))*.25'};
-irradiance=(baked*mix(indoorGain,lightGain,outside)+roomLight*(1.-outside)*(.75-.25*normalize(vUp).y))*PI;
+// what counts is the space in front of a surface: a floor looks up, a wall sideways and a ceiling down
+vec3 front=vPlace+normalize(vUp)*1.6;
+float outside=${modest?'openAir(front)':'(openAir(front+vec3(.5,0,.25))+openAir(front+vec3(-.25,0,.5))+openAir(front-vec3(.5,0,.25))+openAir(front-vec3(-.25,0,.5)))*.25'};
+irradiance=mix(lampLight(baked,normalize(vUp)),baked*lightGain,outside)*PI;
 #ifdef USE_ENVMAP
-radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*min(1.,dot(baked,vec3(.5)));
+radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*min(1.,mix(.5,dot(baked,vec3(.5)),outside));
 #endif`)
  }
  m.customProgramCacheKey=()=>'campus'+ground+base+windows+painted+clear
+}
+// People and the train are not baked: outdoors the sun and the sky light them, in a room the lamps.
+function underRoof(m){
+ m.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,common)
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPlace,vUp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPlace=(instanceMatrix*vec4(position,1.)).xyz;vUp=mat3(instanceMatrix)*normal;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPlace,vUp;\n'+ROOMS)
+  .replace('#include <lights_fragment_maps>','float outside=openAir(vPlace+vec3(0.,.4,0.));reflectedLight.directDiffuse*=outside;reflectedLight.directSpecular*=outside;irradiance=mix(lampLight(vec3(1.),normalize(vUp))*PI,irradiance,outside);')
+ }
+ return m
 }
 // A plain sky for reflections in glass and metal.
 const heaven=new T.Scene();heaven.add(new T.Mesh(new T.SphereGeometry(50,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){float y=normalize(d).y;gl_FragColor=vec4(y>0.?mix(vec3(.72,.8,.86),vec3(.2,.38,.66),pow(y,.55)):mix(vec3(.5,.52,.5),vec3(.16,.16,.15),min(1.,-y*4.)),1.);}'})))

@@ -21,7 +21,7 @@ public partial class CampusTour : MonoBehaviour
         RenderSettings.fogEndDistance=9000;
         RenderSettings.fogColor=new Color32(198,220,234,255);
     }
-    void Start(){ Lighting(); SunShadows(); SetupHorizon(); SetupLife(); Overview(); InitDevice(); }
+    void Start(){ Lighting(); SunShadows(); SetupRooms(); SetupHorizon(); SetupLife(); Overview(); InitDevice(); }
     // One picture of the distances from the sun holds the shadows of everything that stands still
     // (Baked.cginc reads it). Only people and the train use Unity's own shadows.
     void SunShadows(){
@@ -269,7 +269,7 @@ public partial class CampusTour : MonoBehaviour
         public Walk[] walks;
         public Pose[] poses;
         public Vector3[] route;
-        public Person[] crowd; public Ball ball; public Signals signal; public Box[] boxes; // CampusTour.Crowd.cs
+        public Person[] crowd; public Ball ball; public Signals signal; public Box[] boxes; public Room[] rooms; // CampusTour.Crowd.cs
     }
     LifeData life;
     float[] dist;

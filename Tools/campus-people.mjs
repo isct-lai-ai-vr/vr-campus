@@ -2,9 +2,12 @@
 // to Life.json (`crowd`, `signal`, `boxes`, `ball`); the web page and Unity play the same data.
 //   walk   to and fro along a line        cross  waits for the green light, then dashes into the campus
 //   stay   one place, one pose            chase  runs after the ball
+// People with `room` are inside a building (life.rooms, counted from 1) and only shown to someone nearby.
 import {readPart} from './campus-data.mjs';
+import {survey} from './campus-rooms.mjs';
+import {SPOTS} from './campus-spots.mjs';
 
-const KIND = {walk: 0, run: 1, phone: 2, sit: 3, idle: 5, lunch: 6, gym: 7}; // sets of 48 poses
+const KIND = {walk: 0, run: 1, phone: 2, sit: 3, idle: 5, lunch: 6, gym: 7, talk: 8, seat: 9}; // sets of 48 poses
 // lines (x, z), how many people; `side` by side when true
 const ROUTES = [
   [[[-232, 126], [-150, 126]], 2], [[[-156.5, 165], [-156.5, 228]], 2, true],                                         // 北地区
@@ -12,6 +15,18 @@ const ROUTES = [
   [[[28, 31.5], [86, 24]], 2, true], [[[128, 40], [119.5, -10]], 2],                                              // 芝生・東側
   [[[19, 12], [13, -34], [9, -52]], 2], [[[-5.5, -33.4], [-54, -30]], 2, true], [[[-78, 32], [-78, -18]], 1], [[[-18, 66], [-62, 66]], 2], // 西地区
   [[[4, -150], [70, -156], [136, -162]], 3], [[[6, -206.5], [72, -211]], 1], [[[133, -178], [129.5, -240], [128, -280]], 1], [[[-6, -200], [8, -263]], 1], // 南地区
+];
+// Inside: the area to look at, the height of the floor, and how many people sit, stand and talk (groups), look at
+// something and walk. Only furnished rooms: empty ones stay empty. campus-rooms.mjs finds the seats and the free floor, so nobody has to be placed by hand.
+const ROOMS = [
+  {name: 'Taki Plaza 1F', x: [118, 168], z: [60, 115], y: 0, sit: 19, talk: 5, look: 4, walk: 10},
+  {name: 'Taki Plaza B1F', x: [118, 168], z: [60, 115], y: -3.4, sit: 11, talk: 5, look: 5, walk: 10},
+  {name: '本館の玄関', x: [74, 101], z: [-76, -50], y: .1, talk: 3, look: 3, walk: 5},
+  {name: '本館 1F', x: [10, 151], z: [-158, -50], y: .1, talk: 5, look: 3, walk: 14, far: 30},
+  {name: '本館 2F', x: [10, 151], z: [-158, -50], y: 4.6, talk: 2, walk: 7, far: 30},
+  {name: '本館 B1F', x: [10, 151], z: [-158, -50], y: -4, talk: 2, walk: 7, far: 30},
+  {name: '第一食堂', x: [10, 31], z: [-110, -66], y: -3.8, eat: 64, walk: 5},
+  {name: '博物館', x: [147, 197], z: [145, 176], y: -4, talk: 1, look: 9, walk: 4},
 ];
 const TRACK = [[-212, 28], [-211.6, 0], [-206, -35], [-203, -76]];
 const SIGNAL = {period: 34, walk: [0, 11, 17, 27], car: [0, 13, 15, 17, 30, 32]}; // s, for both directions: people green from, to (the last 3 s blink); cars green, yellow, red from
@@ -21,6 +36,7 @@ const COATS = ['b64f39', '347975', 'e6ae44', '375779', '88719c', '506348', 'd9d4
 
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)], r2 = v => Math.round(v * 100) / 100;
 const clothes = () => [pick(COATS), ...pick(TROUSERS), pick(HAIR), rnd() < .6 ? pick(['334557', '7a3b34', '3f5a46', '2b2d33']) : '']; // coat, thighs, shins, hair, bag
+let dressed = 0; const dress = () => [COATS[dressed++ * 3 % COATS.length], ...clothes().slice(1)]; // neighbours in other colours
 const sport = coat => [coat, '2b2d33', 'dfae89', pick(HAIR), ''];
 
 // ---------------------------------------------------------------- new poses (18 body parts: x, y, z, pitch, yaw)
@@ -45,6 +61,10 @@ const POSES = [
     return {y: .54, lean: mix(.12, .05, f), nod: mix(.3, .06, f), arms: [[-.45, -1.45, .16], [mix(-.5, -.95, f), mix(-1.5, -2.75, f), mix(.1, .2, f)]], legs: [[-1.22, -.06], [-1.2, .04]]}; },
   t => { const u = ease(1 - Math.abs(t * 4 % 2 - 1)); // stretching: arms up, then bend forward
     return t > .5 ? {lean: mix(.03, 1.15, u), z: -.12 * u, arms: [[-.1, -.1], [-.1, -.1]], legs: [[-.04, 0], [-.04, 0]]} : {lean: -.06 * u, arms: [[-3 * u, -3.05 * u], [-3 * u, -3.05 * u]], legs: [[0, 0], [0, 0]]}; },
+  t => { const f = ease(wave(t) * 1.6), g = ease(wave(t + .4) * 1.6); // talking: one hand, then the other
+    return {lean: .02 + .02 * wave(t), nod: .04 + .06 * wave(t * 3), look: .18 * wave(t + .2), arms: [[mix(-.08, -.35, g), mix(-.25, -1.75, g), .05], [mix(-.08, -.4, f), mix(-.25, -1.9, f), .05]], legs: [[-.03, .02], [.05, .06]]}; },
+  t => { const u = ease(wave(t) * 2.5 - 1); // on a chair with a telephone; now and then a look around
+    return {y: .54, lean: -.04, nod: mix(.34, .02, u), look: .5 * u, arms: [[-.42, -1.5, .17], [-.5, -1.62, .12]], legs: [[-1.24, -.1], [-1.22, .06]]}; },
 ];
 
 // ---------------------------------------------------------------- height of the ground: the highest surface below `top`
@@ -62,6 +82,7 @@ function heights({layout, data}, asked) {
       }
     }
   }
+  for (const q of asked) if (q.level !== undefined && !(Math.abs(q.y - q.level) < .35)) q.y = q.level; // a gap in the floor of a room
   for (const q of asked) if (q.y < -100) { // a hairline gap between two surfaces
     const near = asked.find(o => o.y > -100 && Math.hypot(o.x - q.x, o.z - q.z) < 1.5); if (!near) throw Error(`no ground at ${r2(q.x)}, ${r2(q.z)}`); q.y = near.y;
   }
@@ -103,6 +124,44 @@ export function populate(campus, life) {
   stay(-139.2, -58.5, KIND.idle, 0, {look: sport('e6ae44')}); stay(-139, 31.5, KIND.idle, Math.PI, {look: sport('7fb069')});
   for (let k = 0; k < 6; k++) stay(-186 + k % 3 * 2.4, 8 + Math.floor(k / 3) * 2.6, KIND.gym, 0);
   stay(-183.6, 14.6, KIND.gym, Math.PI); stay(-103.5, -22, KIND.sit, -1.4, {fair: true}); stay(-103.2, -20.6, KIND.sit, -1.8, {fair: true});
+
+  // inside the buildings
+  life.rooms = [];
+  for (const o of ROOMS) {
+    const s = survey(campus, o), room = life.rooms.push({name: o.name, x: (o.x[0] + o.x[1]) / 2, y: r2(s.y), z: (o.z[0] + o.z[1]) / 2, w: o.x[1] - o.x[0], d: o.z[1] - o.z[0], far: o.far ?? 45}), from = crowd.length;
+    const here = (x, z) => Object.assign(at(x, z, s.y + .3), {level: s.y}), inside = {room}, free = [...s.seats], use = i => { const [x, z] = s.place(i); s.block(x, z); return [x, z]; };
+    // nobody stands close to a camera spot or in the middle of its view
+    const views = Object.values(SPOTS).filter(([p]) => Math.abs(p[1] - 1.7 - s.y) < 2), clear = i => { const [x, z] = s.place(i); return views.every(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]), a = ((x - p[0]) * (q[0] - p[0]) + (z - p[2]) * (q[2] - p[2])) / l, b = Math.abs((x - p[0]) * (q[2] - p[2]) - (z - p[2]) * (q[0] - p[0])) / l; return Math.hypot(a, b) > 4 && !(a > 0 && a < 9 && b < 1.2 + a * .15); }); };
+    // friends sit together: a seat, and then the ones next to it
+    for (let left = (o.sit ?? 0) + (o.eat ?? 0); left > 0 && free.length;) {
+      const first = pick(free), group = free.sort((a, b) => Math.hypot(a.x - first.x, a.z - first.z) - Math.hypot(b.x - first.x, b.z - first.z)).splice(0, Math.min(left, 1 + Math.floor(rnd() * (o.eat ? 4 : 2.4))));
+      for (const q of group) {
+        left--; const back = q.sofa ? .1 : .02, tray = pick(['c98d4e', '8c4a35', 'd9d4c7']);
+        stay(q.x - Math.sin(q.yaw) * back, q.z - Math.cos(q.yaw) * back, o.eat ? KIND.lunch : KIND.seat, q.yaw + (rnd() - .5) * .12, {...inside, look: dress().with(4, ''), spot: {y: s.y + q.up - .45}, rate: r2((o.eat ? .16 : .06) + rnd() * .06), phase: r2(rnd()),
+          hold: o.eat ? [{part: -1, at: [0, r2(1.2 - q.up), .44], size: [.38, .02, .27], color: tray}, {part: -1, at: [.07, r2(1.24 - q.up), .45], size: [.13, .06, .13], color: 'f4f1e8'}, {part: 17, at: [0, -.02, .08], size: [.02, .02, .16], color: '6b4a2f'}]
+            : [{part: 17, at: [-.06, .03, .06], size: [.08, .13, .02], color: '1c1f26'}]});
+      }
+    }
+    s.measure();
+    for (let k = 0; k < (o.talk ?? 0); k++) {
+      let spots = s.cells(6).filter(clear); if (!spots.length) spots = s.cells(4).filter(clear); if (!spots.length) break;
+      const [x, z] = use(pick(spots)), n = rnd() < .4 ? 3 : 2, turn = rnd() * 6.28, r = n === 3 ? .62 : .5;
+      for (let j = 0; j < n; j++) { const a = turn + j / n * 2 * Math.PI, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; stay(px, pz, KIND.talk, a + Math.PI, {...inside, look: dress(), spot: here(px, pz), rate: r2(.13 + rnd() * .08), phase: r2(rnd())}); s.block(px, pz); }
+      s.measure();
+    }
+    for (let k = 0; k < (o.look ?? 0); k++) {
+      const spots = s.cells(3).filter(i => (s.gap[i] === 3 || s.gap[i] === 4) && clear(i)); if (!spots.length) break;
+      const i = pick(spots), yaw = s.nearest(i), [x, z] = use(i); stay(x, z, KIND.idle, yaw, {...inside, look: dress(), spot: here(x, z), rate: r2(.08 + rnd() * .06), phase: r2(rnd())}); s.measure();
+    }
+    for (let k = 0, tries = 0; k < (o.walk ?? 0) && tries < 60; tries++) {
+      const ends = s.cells(3).filter(clear), a = pick(ends), b = pick(ends), [p, q] = [s.place(a), s.place(b)]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 9) continue;
+      const points = s.way(a, b); if (!points) continue;
+      const path = []; points.forEach(([x, z], i) => { if (!i) return path.push(here(x, z)); const [u, w] = points[i - 1], n = Math.ceil(Math.hypot(x - u, z - w)); for (let j = 1; j <= n; j++) path.push(here(u + (x - u) * j / n, w + (z - w) * j / n)); });
+      if (path.length > 90) continue;
+      crowd.push({act: 'walk', kind: rnd() < .25 ? KIND.phone : KIND.walk, path, speed: r2(.95 + rnd() * .35), phase: r2(rnd() * 2), ...inside, look: dress()}); k++;
+    }
+    console.log(' ', o.name, crowd.length - from, 'people,', s.seats.length, 'seats');
+  }
 
   // traffic lights: the lamps of the scene, plus one that faces the people who wait
   const lamps = [], lamp = (axis, who, color, p, size) => lamps.push({axis, who, color, at: p, size}), flat = (k, a, t) => { const s = [a, a, a]; s[k] = t; return s; };

@@ -1,12 +1,13 @@
 // Finishes the data written by Tools/campus.mjs and builds the web page from it:
 //  - Layout.json       camera spots, mini map labels and map area from Tools/campus-spots.mjs
 //  - Life.json         people on the ground, the train on the modelled rails
+//  - Roofs.bytes       the height of the roofs, which tells the Unity shaders where the rooms are
 //  - CampusMap.bytes   the plan used by the Unity and web mini maps, drawn from the geometry
 //  - Preview/index.html  Tools/preview.html filled with data, pictures and the preview-*.js files
 // Running it twice is harmless:  node Tools/preview.mjs
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import {OUT, save, load, readPart, floors, floorAt} from './campus-data.mjs';
+import {OUT, FLOOR, save, load, readPart, floors, floorAt} from './campus-data.mjs';
 import {MAP, SPOTS, PLACES, LANES} from './campus-spots.mjs';
 import {populate} from './campus-people.mjs';
 import {png} from './png.mjs';
@@ -30,6 +31,15 @@ if (layout.rails) life.route = layout.rails.map(([x, y, z]) => ({x, y: +(y - low
 const {people, odd} = populate(campus, life);
 for (const s of odd) console.warn('people:', s);
 save(OUT + 'Life.json', JSON.stringify(life));
+
+// ---------------------------------------------------------------- roofs, for the indoor light in Unity
+// The highest surface of every square metre, 1/256 m above -40 m in red and green; the bottom row is z0.
+// The web page works it out by itself (roofMap in preview-map.js).
+{
+  const {nx, nz} = FLOOR, rgb = Buffer.alloc(nx * nz * 3);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const v = Math.max(0, Math.min(65535, Math.round(((cells[j * nx + i].at(-1) ?? -30) + 40) * 256))), o = ((nz - 1 - j) * nx + i) * 3; rgb[o] = v >> 8; rgb[o + 1] = v & 255; }
+  save(OUT + 'Roofs.bytes', png(nx, nz, rgb));
+}
 
 // ---------------------------------------------------------------- mini map (seen from above)
 const MW = 960, MH = 880, SS = 2, W = MW * SS, H = MH * SS, px = new Uint8Array(W * H * 3), depth = new Float32Array(W * H).fill(-1e9);

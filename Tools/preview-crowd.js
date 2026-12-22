@@ -5,11 +5,16 @@ const limbs=life.shapes.length,white=new T.Color(1,1,1),crowd=life.crowd.map((e,
  const[coat,thigh,shin,hair,bag]=e.look.split(',')
  return{...e,i,dist,len:dist.at(-1),bag,tint:j=>j===2?hair:j===3?bag||coat:j===5||j===12?thigh:j===6||j===13?shin:life.shapes[j].color==='coat'?coat:life.shapes[j].color}
 })
-const held=crowd.flatMap(e=>(e.hold||[]).map(h=>({e,h}))),crew=new T.InstancedMesh(cube,paint,crowd.length*limbs+held.length+life.boxes.length)
-crew.frustumCulled=false;scene.add(crew)
-crowd.forEach((e,i)=>{for(let j=0;j<limbs;j++)crew.setColorAt(i*limbs+j,new T.Color('#'+e.tint(j)))})
-held.forEach(({h},k)=>crew.setColorAt(crowd.length*limbs+k,new T.Color('#'+h.color)))
-life.boxes.forEach((b,k)=>{const n=crowd.length*limbs+held.length+k;crew.setColorAt(n,new T.Color('#'+b.color));crew.setMatrixAt(n,new T.Matrix4().makeScale(...b.size).setPosition(...b.at))})
+const boxed=life.boxes.length
+// one mesh for the people outdoors and one for every room, which is only there for someone near it
+const crews=[null,...life.rooms].map((room,n)=>{
+ const who=crowd.filter(e=>(e.room||0)===n);let count=0;for(const e of who){e.first=count;count+=limbs+(e.hold||[]).length}
+ const crew=new T.InstancedMesh(cube,paint,count+(n?0:boxed));crew.frustumCulled=false;scene.add(crew)
+ for(const e of who){e.crew=crew;for(let j=0;j<limbs;j++)crew.setColorAt(e.first+j,new T.Color('#'+e.tint(j)));(e.hold||[]).forEach((h,k)=>crew.setColorAt(e.first+limbs+k,new T.Color('#'+h.color)))}
+ return{crew,room,who,count}
+})
+const near=({x,y,z,w,d,far},p)=>Math.hypot(Math.max(0,Math.abs(p.x-x)-w/2),Math.max(0,Math.abs(p.z-z)-d/2),p.y-y)<far
+life.boxes.forEach((b,k)=>{const{crew,count}=crews[0],n=count+k;crew.setColorAt(n,new T.Color('#'+b.color));crew.setMatrixAt(n,new T.Matrix4().makeScale(...b.size).setPosition(...b.at))})
 const football=new T.Mesh(new T.SphereGeometry(life.ball.size/2,14,10),new T.MeshStandardMaterial({color:0xffffff,roughness:.5}));scene.add(football)
 // lamps shine by themselves, so they are not lit
 const lamps=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),life.signal.lamps.length);lamps.frustumCulled=false;scene.add(lamps)
@@ -44,18 +49,21 @@ function behave(e,t){
  }else{[spot.x,spot.y,spot.z]=e.at;spot.yaw=e.yaw;spot.rate=e.rate}
 }
 const body=new T.Object3D(),bit=new T.Object3D(),gone=new T.Matrix4().makeScale(0,0,0);body.rotation.order=bit.rotation.order='YXZ'
-function moveCrowd(){
- let h=crowd.length*limbs
- for(const e of crowd){
-  behave(e,clock);body.position.set(spot.x,spot.y,spot.z);body.rotation.set(0,spot.yaw,0);body.scale.setScalar(spot.size||1e-4);body.updateMatrix()
-  const p=life.poses[spot.kind*48+Math.floor(mod(clock*spot.rate+(e.phase||0)+(e.kind===7?0:e.i*.29),1)*48)].p
-  for(let j=0;j<limbs;j++){
-   if(j===3&&!e.bag){crew.setMatrixAt(e.i*limbs+j,gone);continue}
-   const k=j*5;bit.position.set(p[k],p[k+1],p[k+2]);bit.rotation.set(p[k+3],p[k+4],0);bit.scale.copy(life.shapes[j].size);bit.updateMatrix();crew.setMatrixAt(e.i*limbs+j,tmp.multiplyMatrices(body.matrix,bit.matrix))
-  }
-  for(const o of e.hold||[]){const k=o.part*5,at=o.part<0?[0,0,0]:[p[k],p[k+1],p[k+2]];bit.position.set(at[0]+o.at[0],at[1]+o.at[1],at[2]+o.at[2]);bit.rotation.set(0,0,0);bit.scale.set(...o.size);bit.updateMatrix();crew.setMatrixAt(h++,tmp.multiplyMatrices(body.matrix,bit.matrix))}
+function place(e){
+ const{crew}=e;behave(e,clock);body.position.set(spot.x,spot.y,spot.z);body.rotation.set(0,spot.yaw,0);body.scale.setScalar(spot.size||1e-4);body.updateMatrix()
+ const p=life.poses[spot.kind*48+Math.floor(mod(clock*spot.rate+(e.phase||0)+(e.kind===7?0:e.i*.29),1)*48)].p
+ for(let j=0;j<limbs;j++){
+  if(j===3&&!e.bag){crew.setMatrixAt(e.first+j,gone);continue}
+  const k=j*5;bit.position.set(p[k],p[k+1],p[k+2]);bit.rotation.set(p[k+3],p[k+4],0);bit.scale.copy(life.shapes[j].size);bit.updateMatrix();crew.setMatrixAt(e.first+j,tmp.multiplyMatrices(body.matrix,bit.matrix))
  }
- crew.instanceMatrix.needsUpdate=true
+ let h=e.first+limbs;for(const o of e.hold||[]){const k=o.part*5,at=o.part<0?[0,0,0]:[p[k],p[k+1],p[k+2]];bit.position.set(at[0]+o.at[0],at[1]+o.at[1],at[2]+o.at[2]);bit.rotation.set(0,0,0);bit.scale.set(...o.size);bit.updateMatrix();crew.setMatrixAt(h++,tmp.multiplyMatrices(body.matrix,bit.matrix))}
+}
+function moveCrowd(){
+ for(const{crew,room,who}of crews){
+  crew.visible=!room||near(room,cam.position);if(!crew.visible)continue
+  for(const e of who)place(e)
+  crew.instanceMatrix.needsUpdate=true
+ }
  const[x,z]=ballAt(clock);football.position.set(x,life.ball.y+.12+.35*Math.abs(Math.sin(clock*2.1))*Math.max(0,Math.sin(clock*.7)),z)
  life.signal.lamps.forEach((l,i)=>lamps.setColorAt(i,glow[l.color][lampOn(l,clock)?0:1]));lamps.instanceColor.needsUpdate=true
 }
