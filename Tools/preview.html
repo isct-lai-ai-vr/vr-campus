@@ -57,7 +57,7 @@ footer{font-weight:500;line-height:1.6;max-width:calc(100vw - 65px)}aside{font-s
 @media(max-width:550px){nav{padding:7px}aside{font-size:0}.decktop strong{display:none}.decktop img{margin-right:auto}#brand span{font-size:11px}}
 @media(max-height:490px){nav{max-height:78vh;overflow-y:auto}footer{display:none}.decktop{top:4px}.deckbar{bottom:4px}#deck article{bottom:64px}#copy{max-height:25vh}}
 #editor select{display:block;margin-top:5px;max-width:100%}#editor input[hidden]{display:none}#editor button{margin:0 6px 6px 0}#thumb{margin-right:6px}#editor .pair{display:flex;gap:10px;margin-bottom:7px}#editor .pair label{flex:1;margin:0}#editor .pair select{width:100%;padding:9px 8px}#deck #motion[aria-pressed=true]{background:var(--blue);color:white}#enter{width:100%;margin-top:6px}#gait{display:flex;gap:6px;margin-top:6px}#gait button{flex:1}#enter[hidden],#gait[hidden]{display:none}@media(max-width:620px){.decktop strong{display:none}.decktop img{width:58px;margin-right:auto}#deck .decktop button{font-size:11px;padding:8px 6px}}</style>
-<body><div id="status">大岡山キャンパスを読み込んでいます…</div><nav><div id="brand"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><span><em>OOKAYAMA</em>大岡山<br>キャンパス</span></div><header><strong>マップ</strong><button id="all">全景</button><button id="ride">電車</button><button id="mini" aria-label="地図の開閉">−</button></header><div id="plan" aria-label="キャンパスマップ" style="background-image:url({{PLAN}})"><i id="here"></i><span>↑ N</span></div><button id="present">▶　プレゼンを開始</button><button id="enter">アバターで散策</button><div id="gait" role="group" aria-label="アバター" hidden><button title="F キーで切り替え">歩く</button><button title="F キーで切り替え">飛ぶ</button><button>終了　×</button></div>
+<body><div id="status">大岡山キャンパスを読み込んでいます…</div><nav><div id="brand"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><span><em>OOKAYAMA</em>大岡山<br>キャンパス</span></div><header><strong>マップ</strong><button id="all">全景</button><button id="ride">電車</button><button id="mini" aria-label="地図の開閉">−</button></header><div id="plan" aria-label="キャンパスマップ" style="background-image:url({{PLAN}})"><i id="here"></i><span>↑ N</span></div><button id="present">▶　観光モード</button><button id="enter">アバターで散策</button><div id="gait" role="group" aria-label="アバター" hidden><button title="F キーで切り替え">歩く</button><button title="F キーで切り替え">飛ぶ</button><button>終了　×</button></div>
 </nav><section id="deck" hidden>
 <div class="decktop"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><strong>大岡山　/　キャンパスツアー</strong><button id="motion">カメラ ON</button><button id="edit">編集</button><button id="end">終了　×</button></div>
 <article><div id="copy"><small id="num"></small><h1 id="title"></h1><p id="story"></p></div><img id="photo" alt="紹介写真" hidden></article>
@@ -246,7 +246,8 @@ animateCampus(0);{
  else settle()
 }
 let lastLife=performance.now()
-
+{{VIDEO}}
+{{SIGHTS}}
 
 
 
@@ -338,6 +339,11 @@ tourTick=now=>{
  if(f===1)unlock()
 }
 function takeControl(){pause();unlock()}
+const film=videoPart({lock:b=>lock(b),notice:s=>notice(s),pause})
+Object.assign(tour,{
+ open:()=>!deck.hidden,editing:()=>!editor.hidden,hold(){if(!deck.hidden){takeControl();film.pause()}},
+ visit(key){const n=slides.findIndex(s=>placeOf(s)===key);if(n<0){takeControl();film.stop();setLens(lens)}else{pause();show(n)}return n>=0}
+})
 
 
 function show(n,transition=true){
@@ -348,6 +354,7 @@ function show(n,transition=true){
  el('title').textContent=s.title;el('story').textContent=s.text;el('copy').scrollTop=0
  photo.classList.remove('zoom');photo.hidden=!s.image
  if(s.image)photo.src=s.image;else photo.removeAttribute('src')
+ film.show(s);pagePhotos(s)
  jump.replaceChildren(...slides.map((s,j)=>new Option((j+1)+'　'+s.title,j)));jump.value=i
  el('back').disabled=i===0;el('forward').disabled=i===slides.length-1
  if(i===slides.length-1)pause()
@@ -358,6 +365,7 @@ async function start(){
  old={pos:cam.position.clone(),rot:cam.quaternion.clone(),weather,night};deck.hidden=false;document.body.classList.add('showing');show(0,false);const initial=slides;await ready;if(initial!==slides&&!deck.hidden&&editor.hidden)show(i,false)
 }
 function exit(){
+ film.stop();closeSight()
  unlock();setLens(lens);pause();keys.clear();stopDrag();editor.hidden=deck.hidden=true;document.body.classList.remove('showing');setScene([old.weather,old.night]);cam.position.copy(old.pos);cam.quaternion.copy(old.rot);dirty=true
 }
 function step(n){pause();show(i+n)}
@@ -380,9 +388,9 @@ let untouched=''
 const formState=()=>JSON.stringify([page(false),el('capture').checked])
 function edit(){
  takeControl();setLens(lens);editor.hidden=false;const s=slides[i];el('movement').value=s.motion||'auto';el('skyPick').value=s.weather||'';el('timePick').value=s.time||''
- el('subject').value=s.title;el('description').value=s.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image);untouched=formState()
+ el('subject').value=s.title;el('description').value=s.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image);film.edit(s);closeSight();untouched=formState()
 }
-function close(){version++;editor.hidden=true;show(i)}
+function close(){version++;film.close();editor.hidden=true;show(i)}
 function giveUp(){if(formState()===untouched||confirm('保存していない変更があります。破棄して戻りますか？'))close()}
 el('edit').onclick=edit;el('cancel').onclick=giveUp
 el('skyPick').onchange=el('timePick').onchange=()=>setScene(sceneOf(chosenScene()))
@@ -405,7 +413,7 @@ const xyz=({x,y,z})=>({x,y,z})
 const chosenScene=()=>({...(el('skyPick').value&&{weather:el('skyPick').value}),...(el('timePick').value&&{time:el('timePick').value})})
 function page(newView){
  const s=slides[i],pos=xyz(cam.position),aim=xyz(cam.getWorldDirection(new T.Vector3()).multiplyScalar(30).add(cam.position))
- return {motion:el("movement").value,...chosenScene(),title:el('subject').value.trim()||'新しいページ',text:el('description').value,image:draft,...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
+ return {motion:el("movement").value,...chosenScene(),title:el('subject').value.trim()||'新しいページ',text:el('description').value,image:draft,...film.field(),...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
 }
 async function commit(next,n){
  lock(true)
@@ -423,7 +431,7 @@ el('json').onchange=async e=>{
  try{
  const {slides:next}=JSON.parse(await f.text())
  const valid=o=>o&&[o.x,o.y,o.z].every(x=>Number.isFinite(x)&&Math.abs(x)<3000)
- if(!Array.isArray(next)||!next.length||!next.every(s=>typeof s.title==='string'&&typeof s.text==='string'&&valid(s.pos)&&valid(s.aim)&&(!s.weather||skies.includes(s.weather))&&(!s.time||hours.includes(s.time))&&(!s.image||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.image))))throw Error()
+ if(!Array.isArray(next)||!next.length||!next.every(s=>typeof s.title==='string'&&typeof s.text==='string'&&valid(s.pos)&&valid(s.aim)&&(!s.weather||skies.includes(s.weather))&&(!s.time||hours.includes(s.time))&&(!s.image||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.image))&&film.valid(s.video)))throw Error()
  if(confirm('現在のプレゼンを読み込んだ内容に置き換えますか？'))await commit(next,0)
  }catch{notice('Deck.json を確認してください。')}
 }
@@ -435,7 +443,7 @@ window.addEventListener('keydown',e=>{
  if(busy)return
  if(!editor.hidden){if(e.key==='Escape')giveUp();return}
  if(e.key==='Escape'){if(photo.classList.contains('zoom'))photo.classList.remove('zoom');else exit();return}
- if(e.target===jump)return
+ if(e.target===jump||film.owns(e))return
  if(['ArrowRight','PageDown',' ','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(['ArrowLeft','PageUp'].includes(e.key)?-1:1)}
 },true)
 if(location.hash==='#tour')start();else if(location.hash.slice(1).split('/').includes('avatar'))enterAvatar()

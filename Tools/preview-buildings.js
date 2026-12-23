@@ -36,6 +36,7 @@ function nameAt(e){
  beam.setFromCamera(new T.Vector2(1-e.clientX/innerWidth*2,1-e.clientY/innerHeight*2),cam)
  const hit=beam.intersectObjects(solids.filter(m=>m.visible),false)[0],name=hit?.object.userData.group.split('/')[1],b=layout.buildings.find(b=>b.name===name)
  if(b)showName(b,e.clientX,e.clientY);else tag.hidden=true
+ cardFor(b?.name)
 }
 canvas.addEventListener('wheel',()=>tag.hidden=true)
 canvas.addEventListener('pointermove',e=>{if(drag&&press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>=5)tag.hidden=true})
