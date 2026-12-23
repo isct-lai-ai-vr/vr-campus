@@ -4,6 +4,7 @@ const layout=JSON.parse(document.getElementById('layout').textContent),pictures=
 const bytesOf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const data=new Uint8Array(await new Response(new Blob([bytesOf(document.getElementById('geometry').textContent)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 for(const id of ['layout','pictures','geometry'])document.getElementById(id).remove()
+clearInterval(arriving);progress(.76)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(50,innerWidth/innerHeight,.12,1800),r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 // Phones, small machines and weak graphics chips get half-size pictures, no bump maps and a smaller shadow map.
 const chip=(()=>{const gl=r.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))})()
@@ -73,10 +74,11 @@ const roofAt=(x,z)=>roof[cell(x,z)],crownAt=(x,z)=>crown[cell(x,z)]
 // The light of the scene was baked in Unity into seven light maps. They are the layers of one
 // array texture, so parts do not have to be split by light map. Layer 7 is plain daylight.
 const common={lightMaps:{value:null},lightGain:{value:new T.Color(1,1,1)},roomLight:{value:new T.Color(1,1,1)},snowfall:{value:0},wetness:{value:0},roofMap:{value:null},landMap:{value:null},landArea:{value:new T.Vector3()},windowGlow:{value:0},reach:1}
+let drawn=0
 const picture=async(file,max)=>{
  const img=await createImageBitmap(new Blob([bytesOf(pictures[file])],{type:file.endsWith('png')?'image/png':'image/jpeg'}),{imageOrientation:'none'})
  const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas')
- c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();return c
+ c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();progress(Math.min(.97,.76+.21*++drawn/Object.keys(pictures).length));return c
 }
 async function lightMaps(){
  const gl=r.getContext(),size=modest?1024:2048,tex=new T.DataArrayTexture(null,size,size,8),id=gl.createTexture(),c=document.createElement('canvas');c.width=c.height=size

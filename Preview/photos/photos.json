@@ -1,0 +1,390 @@
+{
+ "credit": "提供：東京科学大学",
+ "note": "Science Tokyo stock の写真を長辺 1920 px に縮小したもの。source は元のファイル名",
+ "photos": [
+  {
+   "file": "overview-1.jpg",
+   "spot": "overview",
+   "source": "190_Ookayama_drone.jpg",
+   "width": 1920,
+   "height": 1278,
+   "taken": "2021:04:25 10:32:26",
+   "focalLength": 16,
+   "focalLength35mm": 24,
+   "camera": "FC6540",
+   "lat": 35.606737,
+   "lon": 139.685023
+  },
+  {
+   "file": "overview-2.jpg",
+   "spot": "overview",
+   "source": "123_Takiplaza202012.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2020:12:12 10:15:15",
+   "focalLength": 14,
+   "focalLength35mm": 14,
+   "camera": "NIKON D850"
+  },
+  {
+   "file": "gate-1.jpg",
+   "spot": "gate",
+   "source": "471_Ookayama_azalea_nameplate&library_202604.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2026:04:26 11:44:53",
+   "focalLength": 9,
+   "focalLength35mm": 24,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "gate-2.jpg",
+   "spot": "gate",
+   "source": "152_ookayamagate202205.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2022:05:18 07:28:31",
+   "focalLength": 16,
+   "focalLength35mm": 16,
+   "camera": "NIKON D850"
+  },
+  {
+   "file": "gate-3.jpg",
+   "spot": "gate",
+   "source": "294_Ookayama_nameplate_maingate_202507.jpg",
+   "width": 1920,
+   "height": 1280
+  },
+  {
+   "file": "taki-1.jpg",
+   "spot": "taki",
+   "source": "105_2020,TakiPlaza.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2020:12:12 10:34:37",
+   "focalLength": 14,
+   "focalLength35mm": 14,
+   "camera": "NIKON D850"
+  },
+  {
+   "file": "taki-2.jpg",
+   "spot": "taki",
+   "source": "121_Takiplaza202012.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2020:12:12 10:03:54",
+   "focalLength": 22,
+   "focalLength35mm": 22,
+   "camera": "NIKON D850"
+  },
+  {
+   "file": "plaza-1.jpg",
+   "spot": "plaza",
+   "source": "126_Takiplaza202106.jpg",
+   "width": 1920,
+   "height": 1281,
+   "taken": "2021:06:30 13:00:41",
+   "focalLength": 12,
+   "camera": "Canon EOS R5"
+  },
+  {
+   "file": "plaza-2.jpg",
+   "spot": "plaza",
+   "source": "128_Takiplaza202106.jpg",
+   "width": 1920,
+   "height": 1281,
+   "taken": "2021:06:30 14:11:18",
+   "focalLength": 24,
+   "camera": "Canon EOS R5"
+  },
+  {
+   "file": "hall-1.jpg",
+   "spot": "hall",
+   "source": "293_Ookayama_centennialhallbuilding_202504.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:04:27 10:22:40",
+   "focalLength": 9
+  },
+  {
+   "file": "hall-2.jpg",
+   "spot": "hall",
+   "source": "484_Ookayama_centennialhallbuilding_202610.jpg",
+   "width": 1920,
+   "height": 1301,
+   "taken": "2026:10:17 09:05:45",
+   "focalLength": 9,
+   "focalLength35mm": 24,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "library-1.jpg",
+   "spot": "library",
+   "source": "114_library201804.jpg",
+   "width": 1920,
+   "height": 1280
+  },
+  {
+   "file": "library-2.jpg",
+   "spot": "library",
+   "source": "356_Ookayama_autumnleaves_library_202511.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:11:16 10:30:35",
+   "focalLength": 9,
+   "focalLength35mm": 24,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "library-3.jpg",
+   "spot": "library",
+   "source": "233_Ookayama_cherryblossoms_library_202503.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:03:30 12:40:08",
+   "focalLength": 14.4
+  },
+  {
+   "file": "cherry-1.jpg",
+   "spot": "cherry",
+   "source": "145-2_Ookayama_cherryblossoms202203.jpg",
+   "width": 1920,
+   "height": 1277
+  },
+  {
+   "file": "cherry-2.jpg",
+   "spot": "cherry",
+   "source": "355_Ookayama_autumnleaves_mainbuilding_202511.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:11:24 09:47:01",
+   "focalLength": 19,
+   "focalLength35mm": 50,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "cherry-3.jpg",
+   "spot": "cherry",
+   "source": "150_woodendeck202205.jpg",
+   "width": 1920,
+   "height": 1277,
+   "taken": "2022:05:18 08:02:56",
+   "focalLength": 28,
+   "focalLength35mm": 28,
+   "camera": "NIKON Z 6_2"
+  },
+  {
+   "file": "run-1.jpg",
+   "spot": "run",
+   "source": "157_Ookayama202211.jpg",
+   "width": 1920,
+   "height": 1277,
+   "taken": "2022:12:02 08:32:39",
+   "focalLength": 24,
+   "focalLength35mm": 24,
+   "camera": "NIKON Z 6_2"
+  },
+  {
+   "file": "run-2.jpg",
+   "spot": "run",
+   "source": "154_Ookayama202205.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2022:05:18 07:54:42",
+   "focalLength": 16,
+   "focalLength35mm": 16,
+   "camera": "NIKON D850"
+  },
+  {
+   "file": "honkan-1.jpg",
+   "spot": "honkan",
+   "source": "034_07月,2012,建物,本館,空.jpg",
+   "width": 1920,
+   "height": 1276,
+   "taken": "2012:07:10 15:27:38",
+   "focalLength": 18,
+   "focalLength35mm": 27,
+   "camera": "SLT-A55V",
+   "lat": 35.60507,
+   "lon": 139.684083
+  },
+  {
+   "file": "honkan-2.jpg",
+   "spot": "honkan",
+   "source": "306_Ookayama_mainbuilding1_202508.JPG",
+   "width": 1920,
+   "height": 1280,
+   "focalLength": 9
+  },
+  {
+   "file": "honkan-3.jpg",
+   "spot": "honkan",
+   "source": "361_Ookayama_ginkotree_mainbuildig_202511.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:11:30 12:43:25",
+   "focalLength": 9,
+   "focalLength35mm": 24,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "honkan-4.jpg",
+   "spot": "honkan",
+   "source": "235_Ookayama_ginkotree_mainbuildig_202412.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2024:12:09 08:07:48",
+   "focalLength": 10
+  },
+  {
+   "file": "hall70-1.jpg",
+   "spot": "hall70",
+   "source": "111_auditorium201804.jpg",
+   "width": 1920,
+   "height": 1280
+  },
+  {
+   "file": "hall70-2.jpg",
+   "spot": "hall70",
+   "source": "467_Ookayama_azalea_auditorium_202604.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2026:04:20 12:38:18",
+   "focalLength": 9,
+   "focalLength35mm": 24,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "hall70-3.jpg",
+   "spot": "hall70",
+   "source": "168_Auditorium202303.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2023:03:15 10:56:02",
+   "focalLength": 33,
+   "focalLength35mm": 33,
+   "camera": "ILCE-7M3"
+  },
+  {
+   "file": "hall70-4.jpg",
+   "spot": "hall70",
+   "source": "166_Auditorium202303.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2023:03:15 10:39:11",
+   "focalLength": 28,
+   "focalLength35mm": 28,
+   "camera": "ILCE-7M3"
+  },
+  {
+   "file": "west9-1.jpg",
+   "spot": "west9",
+   "source": "080_西９,デジタル多目的ホール.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2015:01:13 16:11:08",
+   "focalLength": 19,
+   "camera": "Canon EOS 5D Mark III"
+  },
+  {
+   "file": "west8-1.jpg",
+   "spot": "west8",
+   "source": "458_Ookayama_cherryblossoms_westbldg8e_202603.JPG",
+   "width": 1920,
+   "height": 1282,
+   "taken": "2026:03:24 12:54:16",
+   "focalLength": 40,
+   "focalLength35mm": 40,
+   "camera": "ILCE-7SM3"
+  },
+  {
+   "file": "west8-2.jpg",
+   "spot": "west8",
+   "source": "457_Ookayama_snow_plumblossoms_westbldg8e_202602.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2026:02:08 14:18:53",
+   "focalLength": 34,
+   "focalLength35mm": 93,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "west1-1.jpg",
+   "spot": "west1",
+   "source": "078_西１.jpg",
+   "width": 1280,
+   "height": 1920,
+   "taken": "2015:01:13 11:56:30",
+   "focalLength": 47,
+   "camera": "Canon EOS 5D Mark III"
+  },
+  {
+   "file": "field-1.jpg",
+   "spot": "field",
+   "source": "013_05月,2012,EEI,建物,グラウンド.jpg",
+   "width": 1920,
+   "height": 1276,
+   "taken": "2012:05:07 14:48:57",
+   "focalLength": 18,
+   "focalLength35mm": 27,
+   "camera": "SLT-A55V",
+   "lat": 35.604655,
+   "lon": 139.682077
+  },
+  {
+   "file": "lawn-1.jpg",
+   "spot": "lawn",
+   "source": "148_Ookayama_cherryblossoms202203.jpg",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2022:03:31 13:26:09",
+   "focalLength": 17,
+   "focalLength35mm": 17,
+   "camera": "NIKON D850"
+  },
+  {
+   "file": "lawn-2.jpg",
+   "spot": "lawn",
+   "source": "039_08月,2007,本館,広場,緑.jpg",
+   "width": 1920,
+   "height": 1275,
+   "taken": "2007:08:13 15:48:55",
+   "focalLength": 29,
+   "focalLength35mm": 43,
+   "camera": "NIKON D70"
+  },
+  {
+   "file": "train-1.jpg",
+   "spot": "train",
+   "source": "357_Ookayama_autumnleaves_eeibuilding_202511.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:11:24 09:38:45",
+   "focalLength": 23.4,
+   "focalLength35mm": 64,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "north-1.jpg",
+   "spot": "north",
+   "source": "460_Ookayama_cherryblossoms_northbldg3_202603.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2026:03:29 12:53:28",
+   "focalLength": 12,
+   "focalLength35mm": 32,
+   "camera": "DSC-RX100M7"
+  },
+  {
+   "file": "south-1.jpg",
+   "spot": "south",
+   "source": "365_Ookayama_southarea_ginkotree_202511.JPG",
+   "width": 1920,
+   "height": 1280,
+   "taken": "2025:11:30 10:24:29",
+   "focalLength": 14.4,
+   "focalLength35mm": 39,
+   "camera": "DSC-RX100M7"
+  }
+ ]
+}

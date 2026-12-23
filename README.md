@@ -195,6 +195,7 @@ node --max-old-space-size=8000 Tools/campus-town.mjs
 vr-campus/
 ├─ index.html                     GitHub Pages の入口（Preview/ へ転送）
 ├─ Preview/index.html             ブラウザ版（Three.js の単体ページ）
+├─ Preview/photos/                キャンパスの写真 37 枚と一覧 photos.json（まだページでは使っていない）
 ├─ Assets/
 │  ├─ Scenes/Start.unity          Unity の入口シーン
 │  ├─ CampusLoader.cs             実行時にキャンパスを生成
@@ -257,6 +258,7 @@ vr-campus/
 - データは今使っているブラウザの IndexedDB（同一オリジン）にだけ保存されます。端末やポートを変える前に「書き出し」、開き直したら「読み込み」をしてください。
 - Unity は `Assets/Resources/Ookayama/Deck.json` を再生します。置き換える前にバックアップを取り、ブラウザ版で書き出した同名のファイルで更新してから再ビルドします。
 - ロゴはメンバーから提供されたもので、`ScienceTokyo.bytes` は透過 PNG です。テーマ色は `#2D3979` と `#758BBC`。
+- ブラウザ版の読み込み画面は、デザインシステムに合わせてロゴを白地に元の色のまま置き、まわりに余白を取っています。シンボルだけを切り出して使わないでください。進み具合の棒は、70 % までがページの受信、残りが `Tools/preview-map.js` の準備です。
 
 **ページごとの天気と時間帯（ブラウザ版）**
 
@@ -378,6 +380,7 @@ vr-campus/
 |---|---|
 | キャンパスの 3D モデル・テクスチャ・ライトマップ | VRChat チームの `LectureroomScene`（2026-12-09 版） |
 | 建物の名前 | [大岡山キャンパスの案内図](https://www.isct.ac.jp/ja/001/about/campuses-and-offices/ookayama) |
+| キャンパスの写真（`Preview/photos/`） | 提供：東京科学大学。学内の Science Tokyo stock から選び、長辺 1920 px に縮小。元のファイル名は `photos.json` |
 | 地図データ | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、ODbL 1.0 |
 | 標高データ | [国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工して作成（周辺の地面と山の稜線） |
 | 標高・周辺の建物の高さ（以前のマップ） | [国土地理院 標高タイル](https://maps.gsi.go.jp/development/ichiran.html#dem)、国土交通省 Project PLATEAU 2025 年度 [目黒区](https://www.geospatial.jp/ckan/dataset/plateau-13110-meguro-ku-2025)・[大田区](https://www.geospatial.jp/ckan/dataset/plateau-13111-ota-ku-2025) |

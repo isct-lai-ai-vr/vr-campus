@@ -96,6 +96,7 @@ const fill = {
   MAP: read('Tools/preview-map.js'), SOLIDS: read('Tools/preview-solids.js'), AVATAR: read('Tools/preview-avatar.js'), ZOOM: read('Tools/preview-zoom.js'), BUILDINGS: read('Tools/preview-buildings.js'), FLOORS: read('Tools/preview-floors.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'), CROWD: read('Tools/preview-crowd.js'),
   HORIZON: read('Tools/preview-horizon.js').replace('{{TOWN}}', () => JSON.stringify(town)),
 };
+fill.SIZE = String(Object.entries(fill).reduce((n, [k, v]) => k === 'LOGO' || k === 'PLAN' ? n : n + v.length, 0)); // what the bar of the opening counts
 const html = read('Tools/preview.html').replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw Error('unknown ' + m); return fill[k]; });
 save('Preview/index.html', html + '\n');
 console.log(people, 'people, map', (plan.length / 1e3).toFixed(0), 'KB, page', (html.length / 1e6).toFixed(1), 'MB');
