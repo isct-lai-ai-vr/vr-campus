@@ -94,6 +94,7 @@ const fill = {
   LAYOUT: JSON.stringify({...layout, about: ABOUT, floors: storeys}).replace(/</g, '\\u003c'), PICTURES: JSON.stringify(pictures), GEOMETRY: zlib.gzipSync(data, {level: 9}).toString('base64'),
   LIFE: JSON.stringify(life), DECK: JSON.stringify(JSON.parse(read(OUT + 'Deck.json'))),
   MAP: read('Tools/preview-map.js'), SOLIDS: read('Tools/preview-solids.js'), AVATAR: read('Tools/preview-avatar.js'), ZOOM: read('Tools/preview-zoom.js'), BUILDINGS: read('Tools/preview-buildings.js'), FLOORS: read('Tools/preview-floors.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'), CROWD: read('Tools/preview-crowd.js'),
+  LANG: read('Tools/preview-lang.js'),
   HORIZON: read('Tools/preview-horizon.js').replace('{{TOWN}}', () => JSON.stringify(town)),
 };
 fill.SIZE = String(Object.entries(fill).reduce((n, [k, v]) => k === 'LOGO' || k === 'PLAN' ? n : n + v.length, 0)); // what the bar of the opening counts

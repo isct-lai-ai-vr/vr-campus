@@ -182,5 +182,43 @@ assert(page.includes(`"offset":${parts.at(-1).offset}`), 'the page is older than
 // the script of the page is put together from several files: do they fit together?
 const script = page.slice(page.lastIndexOf('<script type=module>') + 20, page.lastIndexOf('</script>')).replace(/^\s*import [^\n]*\n/, '');
 new (async () => {}).constructor(script);
+// English: every Japanese text of the page has to be in the dictionary of Tools/preview-lang.js. All that lack one are listed.
+{
+  const source = f => fs.readFileSync('Tools/' + f, 'utf8').replace(/\r\n/g, '\n'), lang = new Function(source('preview-lang.js') + ';return lang')(), lacking = new Map();
+  lang.use('en');
+  const check = (text, where, attribute) => { lang.missing.clear(); if (lang.JAPANESE.test(lang.tr(text, attribute))) for (const s of lang.missing) lacking.set(s, where); };
+  const markup = (html, where) => {
+    for (const [, name, value] of html.matchAll(/\b(title|aria-label|alt|placeholder)="([^"]*)"/g)) check(value, where, name);
+    for (const text of html.replace(/<!--[^]*?-->/g, '').replace(/<(script|style)\b[^]*?<\/\1>/g, '<>').split(/<[^>]*>/)) check(text, where);
+  };
+  // the strings of a script, without its comments and regular expressions; returns the place after the closing brace
+  const strings = (js, where, i = 0) => {
+    for (let depth = 0, before = ''; i < js.length; i++) {
+      const c = js[i];
+      if (js.startsWith('//', i)) { i = js.indexOf('\n', i); if (i < 0) return js.length; continue; }
+      if (js.startsWith('/*', i)) { i = js.indexOf('*/', i) + 1; continue; }
+      if (c === '/' && /[=(,:;!&|?{}[\n]|^$/.test(before)) for (let set = false; js[++i] !== '/' || set;) { if (js[i] === '\\') i++; else if (js[i] === '[') set = true; else if (js[i] === ']') set = false; }
+      else if (c === "'" || c === '"' || c === '`') {
+        let text = '';
+        while (js[++i] !== c) {
+          if (js[i] === '\\') text += js[i] + js[++i];
+          else if (c === '`' && js.startsWith('${', i)) { i = strings(js, where, i + 2); text += '<>'; } else text += js[i];
+        }
+        markup(text, where);
+      } else if (c === '{') depth++; else if (c === '}' && !depth--) return i;
+      if (/\S/.test(c)) before = c;
+    }
+    return i;
+  };
+  const template = source('preview.html'), [head, module] = template.split('<script type=module>');
+  markup(head, 'preview.html'); for (const [, js] of head.matchAll(/<script>([^]*?)<\/script>/g)) strings(js, 'preview.html');
+  strings(module.slice(0, module.lastIndexOf('</script>')), 'preview.html');
+  for (const f of fs.readdirSync('Tools')) if (/^preview-.*\.js$/.test(f) && f !== 'preview-lang.js') strings(source(f), f);
+  for (const b of buildings) check(b.name, 'campus-names.mjs');
+  for (const p of places) check(p.name, 'campus-spots.mjs');
+  for (const [storey, room] of Object.values(FLOORS).flat()) check(storey + '　' + room, 'campus-spots.mjs');
+  for (const s of deck.slides) if (lang.SLIDES[s.title] === undefined || lang.SLIDES[s.text] === undefined) lacking.set(s.title + ' / ' + s.text, 'Deck.json (SLIDES)');
+  assert(!lacking.size, `${lacking.size} texts have no English in Tools/preview-lang.js:\n` + [...lacking].map(([s, where]) => `  ${where}: ${s}`).join('\n'));
+}
 console.log('PASS', parts.length, 'parts,', triangles, 'triangles drawn,', solid, 'solid,', materials.length, 'materials,',
   buildings.length, 'buildings,', spots.length, 'camera spots,', eyes.length, 'storeys,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');

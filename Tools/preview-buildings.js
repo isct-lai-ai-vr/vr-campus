@@ -3,10 +3,11 @@
 const tag=document.createElement('div')
 tag.id='tag';tag.hidden=true;document.body.append(tag)
 document.head.append(Object.assign(document.createElement('style'),{textContent:`#tag{position:fixed;z-index:3;transform:translate(-50%,-135%);padding:6px 12px;border-radius:9px;background:var(--blue);color:white;font:600 13px system-ui;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap}
-#tag:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--blue)}body.showing #tag{display:none}`}))
+#tag:after{content:'';position:absolute;left:clamp(12px,50% + var(--off,0px),100% - 12px);bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--blue)}body.showing #tag{display:none}`}))
 let fading
 function showName(b,x,y){
- clearTimeout(fading);tag.hidden=false;tag.textContent=b.name;tag.style.left=x+'px';tag.style.top=y+'px'
+ clearTimeout(fading);tag.hidden=false;tag.textContent=b.name;tag.style.top=y+'px'
+ lang.apply(tag);const half=tag.offsetWidth/2+6,left=Math.max(half,Math.min(innerWidth-half,x));tag.style.left=left+'px';tag.style.setProperty('--off',x-left+'px') // long names stay on the screen
  fading=setTimeout(()=>tag.hidden=true,3200)
 }
 // Looks at a building from the side with the freest view (roofs and trees count as obstacles).
