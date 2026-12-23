@@ -93,6 +93,8 @@ const EN={
  '正門':'Main Gate','桜並木':'Cherry Trees','講堂':'Auditorium','図書館':'Library','西9':'West 9','テラス':'Terrace','西8':'West 8','芝生':'Lawn','運動場':'Sports Field','北地区':'North Area','南地区':'South Area','西地区':'West Area',
  // storeys
  '第一食堂':'First Cafeteria','玄関ホール':'Entrance Hall','吹き抜けの回廊':'Gallery','廊下':'Corridor','塔の広間':'Tower Hall','ラウンジ':'Lounge','エントランス':'Entrance','ワークスペース':'Workspace','博物館':'Museum',
+ // the wind on the map (preview-wind.js)
+ '風速':'Wind speed','高さ':'Height','再生':'Play','停止':'Stop','建物':'Building','デモ表示（実測値ではありません）':'Demo, not measured',
  // Buildings, as on the English campus map of the university:
  // https://www.isct.ac.jp/en/001/about/campuses-and-offices/ookayama
  '本館':'Main Bldg.','70周年記念講堂':'70th Anniversary Auditorium','大岡山図書館':'Institute Library','百年記念館':'Centennial Hall','80年記念館':'80th Anniversary Hall','屋内運動場':'Sports Center','保健管理センター':'Health Service Center','東工大蔵前会館':'Science Tokyo Front',

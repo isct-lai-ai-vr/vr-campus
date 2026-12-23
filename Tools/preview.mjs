@@ -99,6 +99,8 @@ const fill = {
   LANG: read('Tools/preview-lang.js'),
   VIDEO: read('Tools/preview-video.js'),
   SIGHTS: read('Tools/preview-sights.js').replace('{{SIGHTS_DATA}}', () => JSON.stringify({credit: CREDIT, reasons: REASONS, photos: PHOTOS, sources: SOURCES, cards: CARDS}).replace(/</g, '\\u003c')),
+  WIND: read('Tools/preview-wind.js').replace('{{WINDINFO}}', () => read('Tools/data/wind.json')),
+  WINDDATA: base64('Tools/data/wind.bin'),
   HORIZON: read('Tools/preview-horizon.js').replace('{{TOWN}}', () => JSON.stringify(town)),
 };
 fill.SIZE = String(Object.entries(fill).reduce((n, [k, v]) => k === 'LOGO' || k === 'PLAN' ? n : n + v.length, 0)); // what the bar of the opening counts

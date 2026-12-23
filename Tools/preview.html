@@ -84,6 +84,7 @@ const arriving=setInterval(()=>{let n=0;for(const s of document.scripts)for(cons
 <script>{{LANG}}</script>
 <script type="application/json" id="pictures">{{PICTURES}}</script>
 <script type="text/plain" id="geometry">{{GEOMETRY}}</script>
+<script type="text/plain" id="winddata">{{WINDDATA}}</script>
 <script type=module>
 import * as T from '{{THREE}}'
 {{MAP}}
@@ -193,8 +194,9 @@ function selectPlace(p){
 }
 {{BUILDINGS}}
 {{FLOORS}}
+{{WIND}}
 function mark(){
- followPlan(performance.now());followFloor()
+ followPlan(performance.now());followFloor();placeWind()
  const [left,top]=onPlan(eyePoint().x,eyePoint().z)
  marker.style.left=Math.max(2,Math.min(98,left))+'%';marker.style.top=Math.max(2,Math.min(98,top))+'%'
  marker.style.transform='translate(-50%,-50%) rotate('+Math.atan2(-cam.matrixWorld.elements[8],-cam.matrixWorld.elements[10])+'rad)'
