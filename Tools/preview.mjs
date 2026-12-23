@@ -89,6 +89,7 @@ const town = {...JSON.parse(read(OUT + 'Town.json')), things: base64(OUT + 'Town
 const storeys = Object.entries(FLOORS).map(([building, list]) => ({building, floors: list.map(([name, room, y, pos, aim]) => ({name, room, y, pos: xyz(pos), aim: xyz(aim)}))}));
 const fill = {
   THREE: 'data:text/javascript;base64,' + Buffer.from(read('Tools/vendor/three.module.min.js')).toString('base64'),
+  CHARACTERS: read('Tools/preview-characters.js') + '\n' + read('Tools/preview-cast.js'),
   LOGO: 'data:image/webp;base64,' + base64('Tools/vendor/logo.webp'),
   PLAN: 'data:image/png;base64,' + plan.toString('base64'),
   LAYOUT: JSON.stringify({...layout, about: ABOUT, floors: storeys}).replace(/</g, '\\u003c'), PICTURES: JSON.stringify(pictures), GEOMETRY: zlib.gzipSync(data, {level: 9}).toString('base64'),

@@ -103,13 +103,70 @@ function walkBy(grid,p,dx,dz){
  }
  return floor
 }
-function underFoot(grid,{x,y,z}){
- let best=grid.ground(x,z,y+CLIMB)
- if(best===null||best<y-.05)for(const[a,b]of[[.14,0],[-.14,0],[0,.14],[0,-.14]]){const g=grid.ground(x+a,z+b,y+CLIMB);if(g!==null&&(best===null||g>best))best=g}
+function underFoot(grid,{x,y,z},climb=CLIMB){
+ let best=grid.ground(x,z,y+climb)
+ if(best===null||best<y-.05)for(const[a,b]of[[.14,0],[-.14,0],[0,.14],[0,-.14]]){const g=grid.ground(x+a,z+b,y+climb);if(g!==null&&(best===null||g>best))best=g}
  return best
 }
 // The collider of a part: the marked triangles, or all of a building that has none (as in CampusLoader.cs).
 function solidParts(parts){
  const some=new Set(parts.filter(p=>p.solid>0||p.group.startsWith('Landscape')).map(p=>p.group))
  return p=>!some.has(p.group)&&!p.far?p.indices:p.solid||0
+}
+// A jump. In the air the feet do not step up onto things (only REACH helps at an edge), the head stops at a
+// ceiling, and `panes` count: a second grid with the glass, railings and fences that a walker passes, because
+// doors are among them. Without that one could jump through a window into a building that is only a shell.
+const REACH=.2,TALL=1.72,JUMP=4.8,PULL=14 // m, m, m/s, m/s²: it rises 0.8 m, less than any railing
+// free height over the feet, at most `far`
+function headroom(grid,p,far=TALL,tris=grid.within(p.x-.3,p.y+.5,p.z-.3,p.x+.3,p.y+far+.1,p.z+.3)){
+ let free=far;for(const[a,b]of[[0,0],[.16,0],[-.16,0],[0,.16],[0,-.16]])free=Math.min(free,.8+grid.cast(tris,p.x+a,p.y+.8,p.z+b,0,1,0,far-.8))
+ return free
+}
+// One step through the air by dx, dy, dz. Returns 'floor' when the feet land, 'ceiling' when the head hits something, or ''.
+function leapBy(grid,panes,p,dx,dy,dz){
+ const l=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(l/STRIDE)),m=l+.8,box=[p.x-m,p.y-m,p.z-m,p.x+m,p.y+m+2,p.z+m],tris=grid.within(...box),glass=panes?panes.within(...box):[]
+ let hit='',room=headroom(grid,p,TALL,tris)
+ for(let i=0;i<n;i++){
+  const x=p.x,z=p.z,low=cut(grid,p);p.x+=dx/n;p.z+=dz/n
+  for(let k=0;k<2;k++){grid.push(p,RADIUS,[REACH+RADIUS,1,1.45],tris,true);if(glass.length)panes.push(p,RADIUS*.8,[.25,.6,1,1.45],glass,true)}
+  let now=headroom(grid,p,TALL,tris)
+  if(now<Math.min(TALL,room)-.01||!low&&cut(grid,p)||crosses(grid,tris,x,p.y,z,p)||glass.length&&crosses(panes,glass,x,p.y,z,p)){p.x=x;p.z=z;now=room} // below stairs or a low ceiling it goes no further, and a push out of one wall must not lead through the next
+  room=now
+  if(dy>0){const up=Math.min(dy/n,Math.max(0,headroom(grid,p,TALL+dy/n,tris)-TALL));p.y+=up;if(up<dy/n-1e-6){hit='ceiling';dy=0}}
+  else{
+   const floor=underFoot(grid,p,REACH),deep=REACH-dy/n,bank=grid.cast(tris,p.x,p.y+REACH,p.z,0,-1,0,deep);p.y+=dy/n
+   if(floor!==null&&p.y<=floor){p.y=floor;return'floor'}
+   if(bank<deep){p.y+=deep-bank;return'floor'} // wedged between a steep bank and a wall
+  }
+ }
+ return hit
+}
+// a floor between the feet and the chest: many steps and terraces have no side that would stop the feet
+const cut=(grid,p)=>grid.ground(p.x,p.z,p.y+.85,p.y+REACH)!==null
+const crosses=(panes,glass,x,y,z,p)=>{const dx=p.x-x,dz=p.z-z,l=Math.hypot(dx,dz);return l>1e-6&&[.25,1,1.45].some(h=>panes.cast(glass,x,y+h,z,dx/l,0,dz/l,l)<l)}
+// A walker passes glass only where the floor goes on behind it (a door). From a window sill or at a railing it is a wall.
+function barred(grid,panes,x,y,z,p){
+ const dx=p.x-x,dz=p.z-z,l=Math.hypot(dx,dz);if(l<1e-6)return false
+ const glass=panes.within(Math.min(x,p.x)-.1,y,Math.min(z,p.z)-.1,Math.max(x,p.x)+.1,y+1.6,Math.max(z,p.z)+.1);if(!glass.length||!crosses(panes,glass,x,y,z,p))return false
+ const beyond=underFoot(grid,{x:p.x+dx/l*.45,y:p.y,z:p.z+dz/l*.45});return beyond===null||p.y-beyond>CLIMB
+}
+// Is there a way from a landing back to where the feet left the ground? Some yards and light wells have none:
+// one jumps in over a wall and cannot get out. It looks at half a metre at a time, nearest to the goal first,
+// and yields after every place, so that the page can spread the work over many frames. More than `most` places
+// are not a trap any more. Returns false for a trap.
+function* wayBack(grid,panes,from,to,most=5000){
+ const seen=new Set(),next=[],key=p=>Math.round(p.x*2)+'|'+Math.round(p.z*2)+'|'+Math.round(p.y/.6)
+ if(grid.ground(to.x,to.z,to.y+1.2)>to.y+.3)return true // the start itself lay below the pavement (a gap at the edge of the model)
+ const add=p=>{const k=key(p);if(seen.has(k))return;seen.add(k);const d=Math.min(400,Math.hypot(p.x-to.x,p.z-to.z)*2|0);(next[d]??=[]).push(p)}
+ add({...from})
+ for(let a;a=next.find(l=>l?.length)?.pop();){
+  if(Math.hypot(a.x-to.x,a.z-to.z)<.8&&Math.abs(a.y-to.y)<.6||seen.size>most)return true
+  for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){
+   const p={...a};walkBy(grid,p,dx*.5,dz*.5);const floor=underFoot(grid,p)
+   if(floor!==null&&Math.hypot(p.x-a.x,p.z-a.z)>.2&&!barred(grid,panes,a.x,a.y,a.z,p)){const deep=p.y-floor>.6;p.y=floor;add(p);if(!deep)continue}
+   for(const v of[2.6,7]){const q={...a};let vy=JUMP;for(let t=0;t<120;t++){const from=vy;vy=Math.max(-22,vy-PULL/30);const end=leapBy(grid,panes,q,dx*v/30,(from+vy)/60,dz*v/30);if(end==='ceiling')vy=0;if(end==='floor'){add(q);break}}}
+  }
+  yield
+ }
+ return false
 }
