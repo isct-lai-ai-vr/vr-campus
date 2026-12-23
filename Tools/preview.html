@@ -72,6 +72,7 @@ footer{font-weight:500;line-height:1.6;max-width:calc(100vw - 65px)}aside{font-s
 <aside id="climate">天気　</aside><footer>左ドラッグで視点回転　右ドラッグで平行移動　ホイールで前後移動　WASD 移動　Q / E 昇降　Shift 加速　·　© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院</footer>
 <script>window.onerror=()=>document.getElementById('status').textContent='読み込めませんでした。WebGL 2 対応ブラウザをご利用ください。';window.onunhandledrejection=window.onerror</script>
 <script type="application/json" id="layout">{{LAYOUT}}</script>
+<script>{{LANG}}</script>
 <script type="application/json" id="pictures">{{PICTURES}}</script>
 <script type="text/plain" id="geometry">{{GEOMETRY}}</script>
 <script type=module>
@@ -169,6 +170,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 ;['晴れ','雨','雪'].forEach((s,i)=>bar.append(iconButton(s,()=>climate(i))))
 {{HORIZON}}
 {{DAYTIME}}
+bar.append(lang.button())
 climate(Math.max(0,['sun','rain','snow'].indexOf(location.hash.split('/')[1]||new URLSearchParams(location.search).get('weather'))))
 let center=0
 function railway(){
@@ -265,6 +267,7 @@ function storage(){
  })
 }
 const ready=storage().catch(()=>{})
+el('end').before(lang.button())
 async function persist(next){
  if(!db)throw Error('このブラウザには保存できません。')
  await new Promise((ok,no)=>{let tr=db.transaction('docs','readwrite');tr.oncomplete=ok;tr.onabort=no;tr.objectStore('docs').put(next,'deck')})
@@ -338,6 +341,12 @@ tourTick=now=>{
  if(f===1)unlock()
 }
 function takeControl(){pause();unlock()}
+// the words of the page and of the list, in the language of the visitor
+function write(){
+ const {title,text}=lang.slide(slides[i]);el('title').textContent=title;el('story').textContent=text
+ jump.replaceChildren(...slides.map((s,j)=>new Option((j+1)+'　'+lang.slide(s).title,j)));jump.value=i
+}
+lang.changed(()=>{if(!deck.hidden)write()})
 
 
 function show(n,transition=true){
@@ -345,10 +354,9 @@ function show(n,transition=true){
  const s=slides[i];keys.clear();stopDrag()
  beginShot(s,transition)
  el('num').textContent=String(i+1).padStart(2,'0')+'   /   '+String(slides.length).padStart(2,'0')
- el('title').textContent=s.title;el('story').textContent=s.text;el('copy').scrollTop=0
+ write();el('copy').scrollTop=0
  photo.classList.remove('zoom');photo.hidden=!s.image
  if(s.image)photo.src=s.image;else photo.removeAttribute('src')
- jump.replaceChildren(...slides.map((s,j)=>new Option((j+1)+'　'+s.title,j)));jump.value=i
  el('back').disabled=i===0;el('forward').disabled=i===slides.length-1
  if(i===slides.length-1)pause()
 }
@@ -376,11 +384,11 @@ function preview(src){
  draft=src;el('thumb').hidden=el('remove').hidden=!src
  if(src)el('thumb').src=src
 }
-let untouched=''
+let untouched='',words // words: what the text fields started with
 const formState=()=>JSON.stringify([page(false),el('capture').checked])
 function edit(){
  takeControl();setLens(lens);editor.hidden=false;const s=slides[i];el('movement').value=s.motion||'auto';el('skyPick').value=s.weather||'';el('timePick').value=s.time||''
- el('subject').value=s.title;el('description').value=s.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image);untouched=formState()
+ words=lang.slide(s);el('subject').value=words.title;el('description').value=words.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image);untouched=formState()
 }
 function close(){version++;editor.hidden=true;show(i)}
 function giveUp(){if(formState()===untouched||confirm('保存していない変更があります。破棄して戻りますか？'))close()}
@@ -404,8 +412,9 @@ el('picture').onchange=async e=>{
 const xyz=({x,y,z})=>({x,y,z})
 const chosenScene=()=>({...(el('skyPick').value&&{weather:el('skyPick').value}),...(el('timePick').value&&{time:el('timePick').value})})
 function page(newView){
- const s=slides[i],pos=xyz(cam.position),aim=xyz(cam.getWorldDirection(new T.Vector3()).multiplyScalar(30).add(cam.position))
- return {motion:el("movement").value,...chosenScene(),title:el('subject').value.trim()||'新しいページ',text:el('description').value,image:draft,...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
+ const s=slides[i],same=el('subject').value===words.title&&el('description').value===words.text // untouched words stay Japanese in the data
+ const pos=xyz(cam.position),aim=xyz(cam.getWorldDirection(new T.Vector3()).multiplyScalar(30).add(cam.position))
+ return {motion:el("movement").value,...chosenScene(),title:same?s.title:el('subject').value.trim()||lang.tr('新しいページ'),text:same?s.text:el('description').value,image:draft,...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
 }
 async function commit(next,n){
  lock(true)

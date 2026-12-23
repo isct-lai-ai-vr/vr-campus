@@ -14,7 +14,8 @@ for(const b of layout.buildings.slice().sort((a,b)=>b.w*b.d-a.w*a.d))label(b.nam
 const scope=document.createElement('button');scope.id='scope';map.append(scope)
 scope.onclick=e=>{e.stopPropagation();whole=!whole;settle()}
 document.head.append(Object.assign(document.createElement('style'),{textContent:`#plan{background-repeat:no-repeat}#plan button[hidden]{display:none}
-#plan.near button{font-size:10px;padding:2px 4px}#plan .picked{z-index:1}
+#plan.near button,html[lang=en] #plan button{font-size:10px;padding:2px 4px}
+html[lang=en] #plan.near button:not(#scope){white-space:normal;text-wrap:balance;width:max-content;max-width:82px;line-height:1.15}#plan .picked{z-index:1}
 #plan #scope{left:6px;top:auto;bottom:6px;transform:none;z-index:3;font-size:11px;padding:4px 8px;border:1px solid var(--line)}`}))
 let picked=[]
 function pick(...names){picked=names;for(const l of labels)l.el.classList.toggle('picked',names.includes(l.name))}
@@ -32,15 +33,33 @@ function settle(){
  const near=aimed.w<area.w*.8,W=map.clientWidth||290,H=W*area.h/area.w,taken=[]
  map.classList.toggle('near',near);scope.hidden=zone.w>=area.w*.8;scope.textContent=whole?'拡大':'全体';scope.setAttribute('aria-label',whole?'地図を今の場所に拡大':'地図をキャンパス全体に戻す')
  plain.font='600 10px system-ui'
+ const corner=(scope.offsetWidth||46)+8
+ // names in other languages may take two lines, so their real size counts
+ const sizes=new Map();if(near&&lang.now!=='ja'){for(const l of labels)l.el.hidden=false;for(const l of labels)sizes.set(l,[l.el.offsetWidth/2+1,l.el.offsetHeight/2+1])}
  for(const l of labels.slice().sort((a,b)=>picked.includes(b.name)-picked.includes(a.name)||a.rank-b.rank)){
   l.el.style.translate='';if(!near){l.el.hidden=!l.far;continue}
-  let x=(l.x-aimed.x)/aimed.w*W,y=(aimed.z-l.z)/aimed.h*H;const w=plain.measureText(l.name).width/2+6,h=10
+  let x=(l.x-aimed.x)/aimed.w*W,y=(aimed.z-l.z)/aimed.h*H;const [w,h]=sizes.get(l)||[plain.measureText(l.name).width/2+6,10]
   // the visited place keeps its name, moved inwards when it lies at the edge of the map
-  if(picked.includes(l.name)&&l.near){const u=Math.max(w+3,Math.min(W-w-3,x)),v=Math.max(h+3,Math.min(H-h-3-(u-w<54||u+w>W-34?26:0),y));l.el.style.translate=(u-x)+'px '+(v-y)+'px';x=u;y=v}
-  l.el.hidden=!l.near||x<w||y<h||x>W-w||y>H-h||x-w<54&&y+h>H-30||x+w>W-34&&y+h>H-24||taken.some(o=>Math.abs(o[0]-x)<o[2]+w&&Math.abs(o[1]-y)<2*h)
-  if(!l.el.hidden)taken.push([x,y,w])
+  if(picked.includes(l.name)&&l.near){const u=Math.max(w+3,Math.min(W-w-3,x)),v=Math.max(h+3,Math.min(H-h-3-(u-w<corner||u+w>W-34?26:0),y));l.el.style.translate=(u-x)+'px '+(v-y)+'px';x=u;y=v}
+  l.el.hidden=!l.near||x<w||y<h||x>W-w||y>H-h||x-w<corner&&y+h>H-30||x+w>W-34&&y+h>H-24||taken.some(o=>Math.abs(o[0]-x)<o[2]+w&&Math.abs(o[1]-y)<o[3]+h)
+  if(!l.el.hidden)taken.push([x,y,w,h])
  }
+ if(!near&&lang.now!=='ja')spread(W,H)
  drawPlan()
+}
+// The places of the whole map stand where their Japanese names fit. Longer names push each other apart.
+function spread(W,H){
+ const all=labels.filter(l=>l.far).map(l=>({l,x:(l.x-aimed.x)/aimed.w*W,y:(aimed.z-l.z)/aimed.h*H,w:plain.measureText(lang.tr(l.name)).width/2+5,h:9.5})),from=all.map(a=>[a.x,a.y])
+ for(let n=0,busy=true;n<200&&busy;n++){
+  busy=false
+  for(const a of all)for(const b of all){
+   if(a===b)continue
+   const dx=b.x-a.x,dy=b.y-a.y,u=a.w+b.w-Math.abs(dx),v=a.h+b.h-Math.abs(dy);if(u<=.1||v<=.1)continue
+   busy=true;if(u<v){a.x-=Math.sign(dx||1)*u/2;b.x+=Math.sign(dx||1)*u/2}else{a.y-=Math.sign(dy||1)*v/2;b.y+=Math.sign(dy||1)*v/2}
+  }
+  for(const a of all){a.x=Math.max(a.w+2,Math.min(W-a.w-2,a.x));a.y=Math.max(a.h+2,Math.min(H-a.h-2,a.y))}
+ }
+ all.forEach((a,i)=>a.l.el.style.translate=(a.x-from[i][0])+'px '+(a.y-from[i][1])+'px')
 }
 function drawPlan(){
  const k=area.w/shown.w,room=Math.max(1e-6,area.w-shown.w)
@@ -74,4 +93,4 @@ function followPlan(now){
   drawPlan()
  }
 }
-addEventListener('resize',()=>settle())
+addEventListener('resize',()=>settle());lang.changed(settle)

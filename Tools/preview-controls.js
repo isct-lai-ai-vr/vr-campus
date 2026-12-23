@@ -64,14 +64,14 @@ canvas.addEventListener('touchmove',e=>{
 },{passive:true})
 canvas.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=0},{passive:true})
 
-const footer=document.querySelector('footer'),plainTips=footer.innerHTML
+const footer=document.querySelector('footer'),plainTips=lang.source(footer)
 // The operating hints fit the device and the mode.
 tips=()=>{
  const touch=document.body.classList.contains('touch'),credits='© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院'
  footer.innerHTML=touch?`<span class="tip">${touchTip()}　·　</span>${credits}`:avatar?'WASD 移動　Shift 加速　E 上昇（飛ぶ）　Q 下降　F 歩く / 飛ぶ　ドラッグで視点回転　ホイールで距離　Esc 終了　·　'+credits:plainTips
  const hint=document.getElementById('hint');if(hint)hint.textContent=shortTip()
 }
-const touchTip=()=>'左下のスティックで移動　画面をドラッグで視点回転　2 本指で'+(avatar?'距離の調整':'前後移動'),shortTip=()=>touchTip().replace(/　/g,' · ')
+const touchTip=()=>'左下のスティックで移動　画面をドラッグで視点回転　'+(avatar?'2 本指で距離の調整':'2 本指で前後移動'),shortTip=()=>touchTip().replace(/　/g,' · ')
 tips()
 function touchMode(fold){
  if(document.body.classList.contains('touch'))return
