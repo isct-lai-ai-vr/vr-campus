@@ -173,23 +173,22 @@ function railway(){
  const pos=railAt(center);look({pos:pos.clone().add(new T.Vector3(14,21,-20)),aim:pos.clone().setY(pos.y+1.5)})
 }
 const map=document.getElementById('plan'),marker=document.getElementById('here'),area=layout.map
-const onPlan=(x,z)=>[(x-area.x)/area.w*100,(area.z-z)/area.h*100]
-function pick(name){for(const q of map.querySelectorAll('button'))q.classList.toggle('picked',q.textContent===name)}
-function selectPlace(p){look(spots[p.spot]);pick(p.name)}
-for(const p of layout.places){
- const btn=document.createElement('button'),[left,top]=onPlan(p.x,p.z);btn.textContent=p.name
- btn.style.left=left+'%';btn.style.top=top+'%'
- btn.onclick=e=>{e.stopPropagation();selectPlace(p)};map.append(btn)
+{{ZOOM}}
+const shortNames=b=>layout.places.filter(p=>layout.about[p.spot]===b.name).map(p=>p.name)
+function selectPlace(p){
+ const b=named(layout.about[p.spot]);look(spots[p.spot]);arrive({building:b,x:b?.x??p.x,z:b?.z??p.z,names:[p.name,b?.name],back:()=>selectPlace(p)})
 }
 {{BUILDINGS}}
+{{FLOORS}}
 function mark(){
+ followPlan(performance.now());followFloor()
  const [left,top]=onPlan(cam.position.x,cam.position.z)
  marker.style.left=Math.max(2,Math.min(98,left))+'%';marker.style.top=Math.max(2,Math.min(98,top))+'%'
  marker.style.transform='translate(-50%,-50%) rotate('+Math.atan2(-cam.matrixWorld.elements[8],-cam.matrixWorld.elements[10])+'rad)'
 }
-document.getElementById('all').onclick=()=>{look(spots.overview);pick()}
-document.getElementById('mini').onclick=e=>{map.hidden=!map.hidden;e.target.textContent=map.hidden?'＋':'−'}
-document.getElementById('ride').onclick=()=>{railway();pick()}
+document.getElementById('all').onclick=()=>{look(spots.overview);seeAll()}
+document.getElementById('mini').onclick=e=>{map.hidden=!map.hidden;e.target.textContent=map.hidden?'＋':'−';settle()}
+document.getElementById('ride').onclick=()=>{railway();arrive()}
 
 
 
@@ -236,7 +235,13 @@ function animateCampus(dt){
  });attr.needsUpdate=true
  }
 }
-animateCampus(0);if(location.hash.split('/')[0]==='#train')railway()
+animateCampus(0);{
+ const key=location.hash.slice(1).split('/')[0],p=layout.places.find(p=>p.spot===key),b=named(layout.about[key])
+ if(key==='train'){railway();arrive()}
+ else if(p)selectPlace(p)
+ else if(spots[key]&&key!=='overview')arrive({building:b,names:b&&[b.name,...shortNames(b)]})
+ else settle()
+}
 let lastLife=performance.now()
 
 

@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {OUT, FLOOR, save, load, readPart, floors, floorAt} from './campus-data.mjs';
-import {MAP, SPOTS, PLACES, LANES} from './campus-spots.mjs';
+import {MAP, SPOTS, PLACES, LANES, ABOUT, FLOORS} from './campus-spots.mjs';
 import {populate} from './campus-people.mjs';
 import {png} from './png.mjs';
 
@@ -85,13 +85,15 @@ const pictures = {};
 for (const m of layout.materials) { if (m.texture) pictures[m.texture] ??= base64(OUT + m.texture); if (m.normal) pictures[m.normal] ??= base64(OUT + m.normal); }
 for (const f of layout.lights) pictures[f] = base64(OUT + f);
 const town = {...JSON.parse(read(OUT + 'Town.json')), things: base64(OUT + 'TownThings.bytes'), map: 'data:image/png;base64,' + base64(OUT + 'TownMap.bytes')};
+// the storeys are only offered on the web page, so they are not part of Layout.json
+const storeys = Object.entries(FLOORS).map(([building, list]) => ({building, floors: list.map(([name, room, y, pos, aim]) => ({name, room, y, pos: xyz(pos), aim: xyz(aim)}))}));
 const fill = {
   THREE: 'data:text/javascript;base64,' + Buffer.from(read('Tools/vendor/three.module.min.js')).toString('base64'),
   LOGO: 'data:image/webp;base64,' + base64('Tools/vendor/logo.webp'),
   PLAN: 'data:image/png;base64,' + plan.toString('base64'),
-  LAYOUT: JSON.stringify(layout).replace(/</g, '\\u003c'), PICTURES: JSON.stringify(pictures), GEOMETRY: zlib.gzipSync(data, {level: 9}).toString('base64'),
+  LAYOUT: JSON.stringify({...layout, about: ABOUT, floors: storeys}).replace(/</g, '\\u003c'), PICTURES: JSON.stringify(pictures), GEOMETRY: zlib.gzipSync(data, {level: 9}).toString('base64'),
   LIFE: JSON.stringify(life), DECK: JSON.stringify(JSON.parse(read(OUT + 'Deck.json'))),
-  MAP: read('Tools/preview-map.js'), BUILDINGS: read('Tools/preview-buildings.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'), CROWD: read('Tools/preview-crowd.js'),
+  MAP: read('Tools/preview-map.js'), ZOOM: read('Tools/preview-zoom.js'), BUILDINGS: read('Tools/preview-buildings.js'), FLOORS: read('Tools/preview-floors.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'), CROWD: read('Tools/preview-crowd.js'),
   HORIZON: read('Tools/preview-horizon.js').replace('{{TOWN}}', () => JSON.stringify(town)),
 };
 const html = read('Tools/preview.html').replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw Error('unknown ' + m); return fill[k]; });

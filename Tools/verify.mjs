@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import {OUT, FLOOR, load, readPart, floors, floorAt} from './campus-data.mjs';
+import {ABOUT, FLOORS} from './campus-spots.mjs';
 
 const {layout, data} = load(), {parts, materials, marks, buildings, spots, places, map, rails, lights, daylight} = layout;
 const magic = f => fs.readFileSync(OUT + f).readUInt32BE(0), PNG = 0x89504e47, isJpeg = f => magic(f) >>> 8 === 0xffd8ff;
@@ -55,6 +56,32 @@ for (const s of spots) {
   const f = floorAt(cells, s.pos.x, s.pos.z, s.pos.y);
   assert(Number.isFinite(f) && s.pos.y - f > .8, `camera spot ${s.key} is ${(s.pos.y - f).toFixed(2)} m above the floor`);
 }
+// the storeys offered on the web page: the camera stands on that floor, below a roof, and clear of walls and furniture
+for (const [key, name] of Object.entries(ABOUT)) assert(keys.has(key) && buildings.some(b => b.name === name), 'about ' + key);
+const eyes = Object.entries(FLOORS).flatMap(([name, list]) => {
+  const b = buildings.find(b => b.name === name); assert(b, name);
+  assert(list.every((f, i) => !i || f[2] > list[i - 1][2] + 2.5), name + ': storeys from bottom to top');
+  return list.map(([storey, , y, pos, aim]) => ({at: name + ' ' + storey, b, y, pos, aim, room: 9}));
+});
+for (const {at, b, y, pos: [px, py, pz]} of eyes) {
+  // the web page mixes the four cells around the camera, so all of them have to be floor
+  for (const [x, z] of [[Math.floor(px), Math.floor(pz)], [Math.ceil(px), Math.floor(pz)], [Math.floor(px), Math.ceil(pz)], [Math.ceil(px), Math.ceil(pz)]]) {
+    const f = floorAt(cells, x, z, py); assert(Math.abs(f - y) < .3, `${at}: the floor at ${x}, ${z} is at ${f}, not ${y}`);
+    assert(cells[(z - FLOOR.z0) * FLOOR.nx + x - FLOOR.x0].at(-1) > py + .5, at + ' has no roof');
+  }
+  assert(py - y > 1.55 && py - y < 2, at + ': height of the eyes'); assert(Math.abs(px - b.x) < b.w / 2 && Math.abs(pz - b.z) < b.d / 2, at + ' is outside');
+}
+for (const p of parts) if (p.mat >= 0) {
+  const {pos: v, idx} = readPart(p, data);
+  for (let t = 0; t < idx.length; t += 3) for (const e of eyes) {
+    const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3]; let far = false;
+    for (let k = 0; k < 3 && !far; k++) far = Math.min(v[a + k], v[b + k], v[c + k]) > e.pos[k] + .5 || Math.max(v[a + k], v[b + k], v[c + k]) < e.pos[k] - .5;
+    if (far) continue;
+    const u = [0, 1, 2].map(k => v[b + k] - v[a + k]), w = [0, 1, 2].map(k => v[c + k] - v[a + k]), n = Math.min(400, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...w)) / .1)) || 1;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) e.room = Math.min(e.room, Math.hypot(...[0, 1, 2].map(k => v[a + k] + (u[k] * i + w[k] * j) / n - e.pos[k])));
+  }
+}
+for (const e of eyes) assert(e.room > .45, `${e.at}: something is ${e.room.toFixed(2)} m from the camera`);
 const deck = JSON.parse(fs.readFileSync(OUT + 'Deck.json', 'utf8')), life = JSON.parse(fs.readFileSync(OUT + 'Life.json', 'utf8'));
 assert(deck.slides.length > 0 && life.walks.length > 0 && rails.length > 50);
 for (const w of life.walks) for (const e of [w.a, w.b]) {
@@ -123,4 +150,4 @@ assert(page.includes(`"offset":${parts.at(-1).offset}`), 'the page is older than
 const script = page.slice(page.lastIndexOf('<script type=module>') + 20, page.lastIndexOf('</script>')).replace(/^\s*import [^\n]*\n/, '');
 new (async () => {}).constructor(script);
 console.log('PASS', parts.length, 'parts,', triangles, 'triangles drawn,', solid, 'solid,', materials.length, 'materials,',
-  buildings.length, 'buildings,', spots.length, 'camera spots,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');
+  buildings.length, 'buildings,', spots.length, 'camera spots,', eyes.length, 'storeys,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');

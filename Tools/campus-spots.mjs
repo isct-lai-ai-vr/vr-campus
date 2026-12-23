@@ -36,6 +36,31 @@ export const SPOTS = {
   south: [[60, 75, -165], [75, 0, -270]],
   south78: [[80, 48, -205], [30, 10, -236]],
 };
+// The building a spot shows (web page: its name on the enlarged map and its storeys).
+export const ABOUT = {
+  honkan: '本館', entrance: '本館', hall70: '70周年記念講堂', library: '大岡山図書館', taki: 'Taki Plaza', plaza: 'Taki Plaza',
+  hall: '百年記念館', museum: '百年記念館', west9: '西9号館', terrace: 'つばめテラス', west8: '西8号館(E)', lobby: '西8号館(E)', side8: '西8号館(E)', west1: '西1号館',
+};
+// The buildings that have rooms inside: storey, what one sees, height of the floor, camera, looking at.
+// All others are shells: seen from inside, their walls are missing or there are only bare slabs.
+export const FLOORS = {
+  本館: [
+    ['B1F', '第一食堂', -3.8, [25, -2.1, -66], [16, -3.2, -100]],
+    ['1F', '玄関ホール', .2, [83.2, 1.9, -69.4], [94, 1.7, -57]],
+    ['2F', '吹き抜けの回廊', 4.4, [79.5, 6.1, -59], [97, 5.6, -62]],
+    ['3F', '廊下', 8.6, [76, 10.3, -65.3], [98, 9.8, -69.5]],
+    ['4F', '塔の広間', 12.8, [96.5, 14.4, -69.5], [80, 13.6, -55]],
+  ],
+  'Taki Plaza': [
+    ['B1F', 'ラウンジ', -3.3, [143.5, -1.7, 96.5], [128, -2.8, 84]],
+    ['1F', 'エントランス', 0, [155.5, 1.8, 94], [136, 1.6, 86]],
+    ['2F', 'ワークスペース', 4.2, [151.5, 5.9, 77.5], [130, 5, 74]],
+  ],
+  百年記念館: [
+    ['B1F', '博物館', -3.94, [175.2, -2.3, 164], [183, -2.9, 163]],
+    ['1F', '玄関ホール', 0, [170.6, 1.7, 155], [164, .9, 147.5]],
+  ],
+};
 // label, spot, label position (x, z)
 export const PLACES = [
   ['正門', 'gate', 205, 142], ['桜並木', 'cherry', 122, 34], ['本館', 'honkan', 80, -104], ['講堂', 'hall70', 48, 84], ['図書館', 'library', 85, 140],

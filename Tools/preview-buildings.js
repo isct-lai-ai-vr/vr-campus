@@ -22,13 +22,13 @@ function visit(b){
   const score=free/n*3+(free===n?1:0)+Math.cos(a)*.25-up*.6 // the sun stands in the +z half
   if(score>best){best=score;at=p}
  }
- look({pos:at,aim});pick();showName(b,innerWidth/2,innerHeight/2)
+ look({pos:at,aim});arrive({building:b,names:[b.name,...shortNames(b)],back:()=>visit(b)});showName(b,innerWidth/2,innerHeight/2)
 }
 const gap=(b,x,z)=>Math.hypot(Math.max(0,Math.abs(x-b.x)-b.w/2),Math.max(0,Math.abs(z-b.z)-b.d/2))+Math.hypot(x-b.x,z-b.z)*.01
 map.onclick=e=>{
- const box=map.getBoundingClientRect(),x=area.x+(e.clientX-box.left)/box.width*area.w,z=area.z-(e.clientY-box.top)/box.height*area.h
- const b=layout.buildings.slice().sort((a,b)=>gap(a,x,z)-gap(b,x,z))[0],p=layout.places.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]
- if(gap(b,x,z)<8)visit(b);else selectPlace(p)
+ const box=map.getBoundingClientRect(),x=shown.x+(e.clientX-box.left)/box.width*shown.w,z=shown.z-(e.clientY-box.top)/box.height*shown.h
+ const b=layout.buildings.slice().sort((a,b)=>gap(a,x,z)-gap(b,x,z))[0],p=layout.places.filter(p=>p.x>shown.x&&p.x<shown.x+shown.w&&p.z<shown.z&&p.z>shown.z-shown.h).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]
+ if(gap(b,x,z)<8||!p)visit(b);else selectPlace(p)
 }
 const beam=new T.Raycaster()
 function nameAt(e){
