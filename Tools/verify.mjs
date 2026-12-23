@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import {OUT, FLOOR, load, readPart, floors, floorAt} from './campus-data.mjs';
 import {ABOUT, FLOORS} from './campus-spots.mjs';
+import {CREDIT, REASONS, PHOTOS, SOURCES, CARDS} from './campus-photos.mjs';
 
 const {layout, data} = load(), {parts, materials, marks, buildings, spots, places, map, rails, lights, daylight} = layout;
 const magic = f => fs.readFileSync(OUT + f).readUInt32BE(0), PNG = 0x89504e47, isJpeg = f => magic(f) >>> 8 === 0xffd8ff;
@@ -162,6 +163,37 @@ for (const [i, s] of deck.slides.entries()) {
   // both are optional: without them the page keeps the weather and time of day of the visitor
   assert([undefined, 'sun', 'rain', 'snow'].includes(s.weather) && [undefined, 'day', 'night'].includes(s.time), at + ' weather or time');
 }
+
+// the photographs, introductions and stamps of the sightseeing mode (Tools/campus-photos.mjs)
+const listed = fs.existsSync('Preview/photos/photos.json') ? JSON.parse(fs.readFileSync('Preview/photos/photos.json', 'utf8')) : null, laid = [];
+if (listed) assert(listed.credit === CREDIT && listed.photos.length === Object.keys(PHOTOS).length, 'photos.json and campus-photos.mjs list different photos');
+else console.warn('Preview/photos/photos.json is missing: the pictures themselves are not checked');
+for (const [name, p] of Object.entries(PHOTOS)) {
+  const at = 'photo ' + name, card = Object.entries(CARDS).find(([, c]) => c.photos.includes(name));
+  assert(card && p.title && /^\d{4}\.(0[1-9]|1[0-2])$/.test(p.when) && p.size.length === 2, at);
+  if (listed) {
+    const l = listed.photos.find(l => l.file === name + '.jpg'); assert(l && l.width === p.size[0] && l.height === p.size[1], at + ' has another size in photos.json');
+    assert(fs.readFileSync('Preview/photos/' + l.file).readUInt32BE(0) >>> 8 === 0xffd8ff, at + ' is not a JPEG');
+  }
+  assert(!p.pose !== !p.why && (!p.why || REASONS[p.why]), at + ' needs either a camera or a reason'); if (!p.pose) continue;
+  const {pos, turn: [yaw, pitch, roll], fov, off} = p.pose; laid.push(name);
+  assert([...pos, yaw, pitch, roll, fov].every(Number.isFinite) && pos.length === 3 && fov > 10 && fov < 90 && Math.abs(pitch) < .8 && Math.abs(roll) < .06 && off < 40 && (p.cut === undefined || p.cut > 0 && p.cut < 1), at + ' camera');
+  // the page keeps the camera 1.55 m above the ground: lower ones would be moved away from their photo
+  const [x, y, z] = pos, f = floorAt(cells, x, z, y); assert(Number.isFinite(f) && y - f > 1.45, `${at}: the camera is ${(y - f).toFixed(2)} m above the ground`);
+  assert(cells[Math.round(z - FLOOR.z0) * FLOOR.nx + Math.round(x - FLOOR.x0)].at(-1) < y, at + ': the camera is below a roof');
+  // the building it is about (else 本館, which all the others show) lies in the picture
+  const b = buildings.find(b => b.name === (ABOUT[card[0]] || '本館')), [dx, dy, dz] = [b.x - x, b.y + b.height / 2 - y, b.z - z];
+  const sx = dx * Math.cos(yaw) - dz * Math.sin(yaw), d = -(dx * Math.sin(yaw) + dz * Math.cos(yaw)), deep = d * Math.cos(pitch) + dy * Math.sin(pitch), up = dy * Math.cos(pitch) - d * Math.sin(pitch), t = Math.tan(fov * Math.PI / 360);
+  assert(deep > 5 && Math.abs(sx / deep / t / (p.size[0] / p.size[1])) < 1 && Math.abs(up / deep / t) < 1, `${at}: ${b.name} is not in the picture`);
+}
+assert(laid.length > 5, 'photos to compare');
+for (const k of ['gate', 'honkan', 'library', 'taki', 'hall', 'cherry']) assert(CARDS[k]?.stamp && CARDS[k].photos.length, 'sightseeing: ' + k);
+for (const [key, c] of Object.entries(CARDS)) {
+  const at = 'introduction ' + key; assert((key === 'train' || keys.has(key)) && c.name && c.photos.every(n => PHOTOS[n]) && (!c.also || c.photos.includes(c.also) && PHOTOS[c.also].pose), at);
+  assert(!c.text === !c.from.length && c.from.every(k => SOURCES[k]), at + ' names no source'); assert((c.text.match(/。/g) || []).length <= 3, at + ' is too long');
+  if (c.stamp === true) assert(ABOUT[key], at + ' stamp'); else if (c.stamp) assert(c.stamp.length === 4 && c.stamp[0] < c.stamp[1] && c.stamp[2] < c.stamp[3] && inMap(c.stamp[0], c.stamp[2]) && inMap(c.stamp[1], c.stamp[3]), at + ' stamp');
+}
+for (const [name, url] of Object.values(SOURCES)) assert(name && (!url || url.startsWith('https://')), 'source ' + name);
 for (const w of life.walks) for (const e of [w.a, w.b]) {
   const f = floorAt(cells, e.x, e.z, e.y + 1.5);
   assert(Math.abs(f - e.y) < .6, `walker at ${e.x}, ${e.z} is ${(e.y - f).toFixed(2)} m above the floor`);
@@ -223,6 +255,7 @@ assert(scene.includes(guid('Assets/CampusLoader.cs')));
 assert(fs.readFileSync('ProjectSettings/EditorBuildSettings.asset', 'utf8').includes(guid('Assets/Scenes/Start.unity')));
 const page = fs.readFileSync('Preview/index.html', 'utf8');
 assert(!/\{\{[A-Z]+\}\}/.test(page), 'the page still has an empty placeholder');
+assert(page.includes(JSON.stringify(PHOTOS)) && page.includes(CREDIT) && !page.includes('{{SIGHTS_DATA}}'), 'the photos of the page are older than campus-photos.mjs: run Tools/preview.mjs');
 assert(page.includes(`"offset":${parts.at(-1).offset}`), 'the page is older than the data: run Tools/preview.mjs');
 // the script of the page is put together from several files: do they fit together?
 const script = page.slice(page.lastIndexOf('<script type=module>') + 20, page.lastIndexOf('</script>')).replace(/^\s*import [^\n]*\n/, '');
@@ -263,7 +296,8 @@ new (async () => {}).constructor(script);
   for (const p of places) check(p.name, 'campus-spots.mjs');
   for (const [storey, room] of Object.values(FLOORS).flat()) check(storey + '　' + room, 'campus-spots.mjs');
   for (const s of deck.slides) if (lang.SLIDES[s.title] === undefined || lang.SLIDES[s.text] === undefined) lacking.set(s.title + ' / ' + s.text, 'Deck.json (SLIDES)');
+  for (const s of [CREDIT, ...Object.values(REASONS), ...Object.values(PHOTOS).flatMap(p => [p.title, p.note || '']), ...Object.values(SOURCES).map(s => s[0]), ...Object.values(CARDS).flatMap(c => [c.name, c.text])]) check(s, 'campus-photos.mjs');
   assert(!lacking.size, `${lacking.size} texts have no English in Tools/preview-lang.js:\n` + [...lacking].map(([s, where]) => `  ${where}: ${s}`).join('\n'));
 }
 console.log('PASS', parts.length, 'parts,', triangles, 'triangles drawn,', solid, 'solid,', materials.length, 'materials,',
-  buildings.length, 'buildings,', spots.length, 'camera spots,', eyes.length, 'storeys,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, dressed, 'looks of the avatar,', things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');
+  buildings.length, 'buildings,', spots.length, 'camera spots,', eyes.length, 'storeys,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, dressed, 'looks of the avatar,', things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', laid.length, 'of', Object.keys(PHOTOS).length, 'photos to compare,', (page.length / 1e6).toFixed(1), 'MB page');

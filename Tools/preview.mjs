@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {OUT, FLOOR, save, load, readPart, floors, floorAt} from './campus-data.mjs';
 import {MAP, SPOTS, PLACES, LANES, ABOUT, FLOORS} from './campus-spots.mjs';
+import {CREDIT, REASONS, PHOTOS, SOURCES, CARDS} from './campus-photos.mjs';
 import {populate} from './campus-people.mjs';
 import {png} from './png.mjs';
 
@@ -96,6 +97,8 @@ const fill = {
   LIFE: JSON.stringify(life), DECK: JSON.stringify(JSON.parse(read(OUT + 'Deck.json'))),
   MAP: read('Tools/preview-map.js'), SOLIDS: read('Tools/preview-solids.js'), AVATAR: read('Tools/preview-avatar.js'), ZOOM: read('Tools/preview-zoom.js'), BUILDINGS: read('Tools/preview-buildings.js'), FLOORS: read('Tools/preview-floors.js'), CONTROLS: read('Tools/preview-controls.js'), QUALITY: read('Tools/preview-quality.js'), DAYTIME: read('Tools/preview-daytime.js'), CROWD: read('Tools/preview-crowd.js'),
   LANG: read('Tools/preview-lang.js'),
+  VIDEO: read('Tools/preview-video.js'),
+  SIGHTS: read('Tools/preview-sights.js').replace('{{SIGHTS_DATA}}', () => JSON.stringify({credit: CREDIT, reasons: REASONS, photos: PHOTOS, sources: SOURCES, cards: CARDS}).replace(/</g, '\\u003c')),
   HORIZON: read('Tools/preview-horizon.js').replace('{{TOWN}}', () => JSON.stringify(town)),
 };
 fill.SIZE = String(Object.entries(fill).reduce((n, [k, v]) => k === 'LOGO' || k === 'PLAN' ? n : n + v.length, 0)); // what the bar of the opening counts

@@ -77,14 +77,14 @@ function findWay(){
  for(const end=performance.now()+2;performance.now()<end;){
   const{done,value}=a.search.next();if(!done)continue
   a.search=null
-  if(!value){Object.assign(a.p,a.safe);a.vx=a.vy=a.vz=0;a.air=false;a.safe=a.landed=null;say('出られない場所だったので、ジャンプする前の場所に戻りました')}
+  if(!value){Object.assign(a.p,a.safe);a.vx=a.vy=a.vz=0;a.air=false;a.safe=a.landed=null;remark('出られない場所だったので、ジャンプする前の場所に戻りました')}
   else if(!a.landed&&!a.air)a.safe=null
   return
  }
 }
 const note=document.createElement('div');let noting;note.id='note';note.setAttribute('role','status');document.body.append(note)
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#note{position:fixed;z-index:3;left:50%;top:38%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 40px);padding:10px 16px;border-radius:12px;background:#fffffff7;color:var(--blue);box-shadow:var(--shadow);font:600 13px/1.6 system-ui;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}#note.on{opacity:1}'}))
-function say(text){note.textContent=text;note.classList.add('on');clearTimeout(noting);noting=setTimeout(()=>note.classList.remove('on'),4500)}
+function remark(text){note.textContent=text;note.classList.add('on');clearTimeout(noting);noting=setTimeout(()=>note.classList.remove('on'),4500)}
 
 // One frame: the keys, the stick and the gamepad move the figure relative to the view.
 function driveAvatar(dt){
