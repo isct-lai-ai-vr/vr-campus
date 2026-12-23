@@ -84,29 +84,74 @@ for (const p of parts) if (p.mat >= 0) {
 for (const e of eyes) assert(e.room > .45, `${e.at}: something is ${e.room.toFixed(2)} m from the camera`);
 // the avatar of the web page can walk from the open air to every one of these storeys and is stopped by the walls
 {
-  const {solidGrid, walkBy, solidParts} = new Function(fs.readFileSync('Tools/preview-solids.js', 'utf8') + ';return{solidGrid,walkBy,solidParts}')(), body = solidParts(parts);
+  const {solidGrid, walkBy, solidParts, leapBy, headroom, wayBack, barred, JUMP, PULL} = new Function(fs.readFileSync('Tools/preview-solids.js', 'utf8') + ';return{solidGrid,walkBy,solidParts,leapBy,headroom,wayBack,barred,JUMP,PULL}')(), body = solidParts(parts);
   const grid = solidGrid(parts.flatMap(p => {
     const m = materials[p.mat], clear = m && (m.color[3] < 1 || m.cutoff) || p.group === 'Landscape/Trees', b = body(p); if (clear && !b) return [];
     const {pos, idx} = readPart(p, data); return [{pos, idx: clear ? idx.subarray(0, b) : idx, body: b}];
   }), FLOOR);
+  const panes = solidGrid(parts.flatMap(p => { const m = materials[p.mat]; return m && p.group !== 'Landscape/Trees' && (m.color[3] < 1 || m.cutoff) ? [{...readPart(p, data), body: 0}] : []; }), FLOOR);
+  // A jump from p towards dx, dz at v m/s, in steps of 1/30 s. Returns the landing.
+  const leap = (p, dx, dz, v, at) => {
+    const q = {...p}, room = Math.min(1.6, headroom(grid, p)); let vy = JUMP, top = p.y;
+    for (let t = 0; t < 200; t++) {
+      const old = {...q}, from = vy; vy = Math.max(-22, vy - PULL / 30); const end = leapBy(grid, panes, q, dx * v / 30, (from + vy) / 60, dz * v / 30); if (end === 'ceiling') vy = 0; top = Math.max(top, q.y);
+      const l = Math.hypot(q.x - old.x, q.z - old.z), y = Math.max(q.y, old.y) + 1; if (l > 1e-3) assert(grid.cast(grid.within(Math.min(q.x, old.x) - .1, y - .1, Math.min(q.z, old.z) - .1, Math.max(q.x, old.x) + .1, y + .1, Math.max(q.z, old.z) + .1), old.x, y, old.z, (q.x - old.x) / l, 0, (q.z - old.z) / l, l) >= l, at + ': a jump leads through a wall');
+      if (end !== 'floor') assert(headroom(grid, q) > room - .15, `${at}: the head is ${(1.6 - headroom(grid, q)).toFixed(2)} m in the ceiling`);
+      if (end === 'floor') return {...q, top};
+    }
+    assert.fail(at + ': a jump does not end');
+  };
+  {
+    const y = grid.ground(60, 20, 5), up = leap({x: 60, y, z: 20}, 0, 0, 0, 'lawn'); assert(Math.abs(up.y - y) < .06 && up.top - y > .7 && up.top - y < .9, 'height of a jump: ' + (up.top - y));
+    // a pit 2 m deep behind a low wall: one can jump in but not out, and the page has to notice it
+    const search = (g, from, to) => { let r; const way = wayBack(g, panes, from, to); do r = way.next(); while (!r.done); return r.value; };
+    const pos = [], idx = [], quad = (...c) => { const n = pos.length / 3; pos.push(...c.flat()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }, box = (x0, x1, y0, y1, z0, z1) => { for (const [x, u] of [[x0, x0], [x1, x1]]) quad([x, y0, z0], [u, y0, z1], [u, y1, z1], [x, y1, z0]); for (const z of [z0, z1]) quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]); };
+    for (const deep of [2, 0]) {
+      pos.length = idx.length = 0; box(600, 610, -3, 0, 600, 620); box(610, 610.2, -3, .7, 600, 620); box(610.2, 614, -3, -deep, 600, 620); box(614, 616, -3, 3, 600, 620);
+      const pit = solidGrid([{pos, idx, body: 0}], {x0: 590, z0: 590, nx: 40, nz: 40}); assert(search(pit, {x: 612, y: -deep, z: 610}, {x: 609, y: 0, z: 610}) === (deep < 1), 'the way out of a pit of ' + deep + ' m');
+    }
+    assert(search(grid, {x: 60, y, z: 20}, {x: 64, y: grid.ground(64, 22, 5), z: 22}), 'the lawn is no trap');
+  }
   for (const [name, [sx, sz]] of Object.entries({本館: [62, -46], 'Taki Plaza': [155, 110], 百年記念館: [160, 140]})) {
     const b = buildings.find(b => b.name === name), missing = new Set(FLOORS[name]), seen = new Set(), next = [];
     // what is nearer to a storey that is still missing comes first
     const add = (x, y, z) => { let d = 1e9; for (const f of missing) d = Math.min(d, Math.hypot(x / 2 - f[3][0], (y - f[2]) * 5, z / 2 - f[3][2]) | 0); (next[d] ??= []).push([x, y, z]); };
     add(sx * 2, grid.ground(sx, sz, 2), sz * 2);
-    let steps = 0, through = 0;
+    let steps = 0, through = 0; const walked = [];
     for (let from; missing.size && (from = next.find(l => l?.length)?.pop());) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const [x, y, z] = from, tx = (x + dx) / 2, tz = (z + dz) / 2, p = {x: x / 2, y, z: z / 2};
       if (Math.abs(tx - b.x) > b.w / 2 + 12 || Math.abs(tz - b.z) > b.d / 2 + 12) continue;
       const floor = walkBy(grid, p, dx / 2, dz / 2); if (floor === null || p.y - floor > .6 || Math.hypot(p.x - tx, p.z - tz) > .12) continue;
       const key = tx + '|' + tz + '|' + Math.round(p.y / 1.5); if (seen.has(key)) continue;
-      seen.add(key); add(x + dx, p.y, z + dz); steps++;
+      seen.add(key); add(x + dx, p.y, z + dz); steps++; if (grid.ground(p.x, p.z, p.y + 1.2) <= p.y + .1) walked.push(p); // not where a table or a second floor lies over the feet
       if (grid.cast(grid.within(Math.min(x / 2, tx), y + .9, Math.min(z / 2, tz), Math.max(x / 2, tx), y + 1.1, Math.max(z / 2, tz)), x / 2, y + 1, z / 2, dx, 0, dz, .5) < .5) through++;
       for (const f of missing) if (Math.abs(p.y - f[2]) < .1 && Math.hypot(tx - f[3][0], tz - f[3][2]) < 1.5) missing.delete(f);
     }
     assert(!missing.size, name + ': one cannot walk to ' + [...missing].map(f => f[0]).join(', '));
     assert(through < steps / 1000, `${name}: ${through} of ${steps} steps lead through a wall`);
+    // jumps from all over the building, stairs included, stay below the ceilings and between the walls
+    for (let i = 0, step = Math.max(1, Math.floor(walked.length / 300)); i < walked.length; i += step) for (let k = 0; k < 4; k++) leap(walked[i], Math.sin(i + k * Math.PI / 2), Math.cos(i + k * Math.PI / 2), k % 2 ? 7 : 2.6, `${name} at ${walked[i].x}, ${walked[i].y.toFixed(1)}, ${walked[i].z}`);
   }
+}
+// the characters: every choice of the wardrobe gives a complete figure whose feet touch the ground
+let dressed = 0;
+{
+  const T = await import('./vendor/three.module.min.js'), {CAST, COLOURS, MOST, lookOf, makeFigure} = new Function('T', fs.readFileSync('Tools/preview-characters.js', 'utf8') + ';return{CAST,COLOURS,MOST,lookOf,makeFigure}')(T);
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), MOST), figure = makeFigure(mesh), m = new T.Matrix4(), corner = new T.Vector3();
+  assert(CAST.length >= 4 && new Set(CAST.map(c => c.id)).size === CAST.length);
+  for (const c of CAST) for (const [key, title, list] of c.parts) {
+    assert(title && list.includes(c.look[key]) && new Set(list).size === list.length, c.id + ' ' + key);
+    for (const v of list) {
+      if (key !== 'style') assert(COLOURS[v], `${c.id}: no colour ${v}`);
+      const look = {...c.look, [key]: v}, at = `${c.id} ${v}`; assert.deepEqual(lookOf(c, look), look, at); figure.dress(c, look); figure.rest(); dressed++; assert(mesh.count > 10 && mesh.count <= MOST, at);
+      for (const pace of [0, 2.6, 7]) for (let k = 0; k < 40; k++) {
+        figure.move(.025, {pace, vy: 0, mode: 'ground', tilt: 0, hit: 0}); if (k < 30) continue; figure.draw(new T.Matrix4()); let low = 9;
+        for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); assert(m.elements.every(Number.isFinite), at); if (Math.abs(m.determinant()) > 1e-9) for (let n = 0; n < 8; n++) low = Math.min(low, corner.set((n & 1) - .5, (n >> 1 & 1) - .5, (n >> 2) - .5).applyMatrix4(m).y); }
+        assert(low > -.06 && low < (pace > 3 ? .2 : .05), `${at} at ${pace} m/s: the feet are at ${low.toFixed(3)}`);
+      }
+    }
+  }
+  assert.deepEqual(lookOf(CAST[0], {style: '?', hair: 3}), CAST[0].look, 'an old choice that no longer exists');
 }
 const deck = JSON.parse(fs.readFileSync(OUT + 'Deck.json', 'utf8')), life = JSON.parse(fs.readFileSync(OUT + 'Life.json', 'utf8'));
 assert(deck.slides.length > 0 && life.walks.length > 0 && rails.length > 50);
@@ -221,4 +266,4 @@ new (async () => {}).constructor(script);
   assert(!lacking.size, `${lacking.size} texts have no English in Tools/preview-lang.js:\n` + [...lacking].map(([s, where]) => `  ${where}: ${s}`).join('\n'));
 }
 console.log('PASS', parts.length, 'parts,', triangles, 'triangles drawn,', solid, 'solid,', materials.length, 'materials,',
-  buildings.length, 'buildings,', spots.length, 'camera spots,', eyes.length, 'storeys,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');
+  buildings.length, 'buildings,', spots.length, 'camera spots,', eyes.length, 'storeys,', crowd.length + life.walks.length, `people (${inside.reduce((a, b) => a + b)} indoors),`, dressed, 'looks of the avatar,', things.length / 12, 'houses and trees around,', deck.slides.length, 'slides,', (page.length / 1e6).toFixed(1), 'MB page');
