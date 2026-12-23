@@ -38,7 +38,7 @@ function floorOf(h,{x,y,z}){
  const f=h.floors.filter(f=>f.y<y-.9).at(-1);return f&&y<f.y+5?f:null
 }
 function markFloor(){
- let now=null;const inside=houses.find(h=>now=floorOf(h,cam.position))
+ let now=null;const inside=houses.find(h=>now=floorOf(h,eyePoint()))
  if(inside&&inside!==house)return offerFloors(inside.b)
  if(!house||now===storey)return
  storey=now;lift.querySelector('span').textContent=now?now.name+'　'+now.room:'階を選択'
@@ -46,5 +46,5 @@ function markFloor(){
 }
 // Someone who walks or flies far away is done with the building.
 function followFloor(){
- markFloor();if(house&&!storey&&came.distanceTo(cam.position)>3&&gap(house.b,cam.position.x,cam.position.z)>130)offerFloors()
+ markFloor();if(house&&!storey&&came.distanceTo(eyePoint())>3&&gap(house.b,eyePoint().x,eyePoint().z)>130)offerFloors()
 }

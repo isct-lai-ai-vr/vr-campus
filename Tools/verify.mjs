@@ -82,8 +82,41 @@ for (const p of parts) if (p.mat >= 0) {
   }
 }
 for (const e of eyes) assert(e.room > .45, `${e.at}: something is ${e.room.toFixed(2)} m from the camera`);
+// the avatar of the web page can walk from the open air to every one of these storeys and is stopped by the walls
+{
+  const {solidGrid, walkBy, solidParts} = new Function(fs.readFileSync('Tools/preview-solids.js', 'utf8') + ';return{solidGrid,walkBy,solidParts}')(), body = solidParts(parts);
+  const grid = solidGrid(parts.flatMap(p => {
+    const m = materials[p.mat], clear = m && (m.color[3] < 1 || m.cutoff) || p.group === 'Landscape/Trees', b = body(p); if (clear && !b) return [];
+    const {pos, idx} = readPart(p, data); return [{pos, idx: clear ? idx.subarray(0, b) : idx, body: b}];
+  }), FLOOR);
+  for (const [name, [sx, sz]] of Object.entries({本館: [62, -46], 'Taki Plaza': [155, 110], 百年記念館: [160, 140]})) {
+    const b = buildings.find(b => b.name === name), missing = new Set(FLOORS[name]), seen = new Set(), next = [];
+    // what is nearer to a storey that is still missing comes first
+    const add = (x, y, z) => { let d = 1e9; for (const f of missing) d = Math.min(d, Math.hypot(x / 2 - f[3][0], (y - f[2]) * 5, z / 2 - f[3][2]) | 0); (next[d] ??= []).push([x, y, z]); };
+    add(sx * 2, grid.ground(sx, sz, 2), sz * 2);
+    let steps = 0, through = 0;
+    for (let from; missing.size && (from = next.find(l => l?.length)?.pop());) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const [x, y, z] = from, tx = (x + dx) / 2, tz = (z + dz) / 2, p = {x: x / 2, y, z: z / 2};
+      if (Math.abs(tx - b.x) > b.w / 2 + 12 || Math.abs(tz - b.z) > b.d / 2 + 12) continue;
+      const floor = walkBy(grid, p, dx / 2, dz / 2); if (floor === null || p.y - floor > .6 || Math.hypot(p.x - tx, p.z - tz) > .12) continue;
+      const key = tx + '|' + tz + '|' + Math.round(p.y / 1.5); if (seen.has(key)) continue;
+      seen.add(key); add(x + dx, p.y, z + dz); steps++;
+      if (grid.cast(grid.within(Math.min(x / 2, tx), y + .9, Math.min(z / 2, tz), Math.max(x / 2, tx), y + 1.1, Math.max(z / 2, tz)), x / 2, y + 1, z / 2, dx, 0, dz, .5) < .5) through++;
+      for (const f of missing) if (Math.abs(p.y - f[2]) < .1 && Math.hypot(tx - f[3][0], tz - f[3][2]) < 1.5) missing.delete(f);
+    }
+    assert(!missing.size, name + ': one cannot walk to ' + [...missing].map(f => f[0]).join(', '));
+    assert(through < steps / 1000, `${name}: ${through} of ${steps} steps lead through a wall`);
+  }
+}
 const deck = JSON.parse(fs.readFileSync(OUT + 'Deck.json', 'utf8')), life = JSON.parse(fs.readFileSync(OUT + 'Life.json', 'utf8'));
 assert(deck.slides.length > 0 && life.walks.length > 0 && rails.length > 50);
+for (const [i, s] of deck.slides.entries()) {
+  const at = 'slide ' + (i + 1);
+  assert(typeof s.title === 'string' && typeof s.text === 'string' && [s.pos, s.aim].every(p => [p.x, p.y, p.z].every(Number.isFinite)), at);
+  assert([undefined, 'auto', 'orbit', 'pan', 'push', 'still'].includes(s.motion), at + ' motion');
+  // both are optional: without them the page keeps the weather and time of day of the visitor
+  assert([undefined, 'sun', 'rain', 'snow'].includes(s.weather) && [undefined, 'day', 'night'].includes(s.time), at + ' weather or time');
+}
 for (const w of life.walks) for (const e of [w.a, w.b]) {
   const f = floorAt(cells, e.x, e.z, e.y + 1.5);
   assert(Math.abs(f - e.y) < .6, `walker at ${e.x}, ${e.z} is ${(e.y - f).toFixed(2)} m above the floor`);

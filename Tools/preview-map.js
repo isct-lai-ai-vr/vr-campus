@@ -170,11 +170,14 @@ const mats=await Promise.all(layout.materials.map(async(m,i)=>{
 common.lightMaps.value=await lightMaps()
 
 // ---------------------------------------------------------------- meshes
-const details=[],solids=[],haze=[270,900];let clouds=0
+const details=[],solids=[],blocks=[],stops=solidParts(layout.parts),haze=[270,900];let clouds=0
 for(const p of layout.parts){
  const{pos,normal,uv,light,color,idx}=readPart(p)
  if(p.walk!==false)stand(pos,idx)
  else if(p.group==='Landscape/Trees')for(let i=0;i<pos.length;i+=3){const k=cell(pos[i],pos[i+2]);if(crown[k]<pos[i+1])crown[k]=pos[i+1]}
+ // what the avatar and its camera cannot pass; glass and leaves do not block the view
+ const body=stops(p),clear=p.mat>=0&&(clearGlass.has(p.mat)||!!layout.materials[p.mat].cutoff)||p.group==='Landscape/Trees'
+ if(body||!clear)blocks.push({pos,idx:clear?idx.subarray(0,body):idx,body})
  if(p.mat<0)continue
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(normal,4,true));g.setAttribute('light',new T.BufferAttribute(light,4))

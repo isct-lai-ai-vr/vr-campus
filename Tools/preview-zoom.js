@@ -51,16 +51,16 @@ function drawPlan(){
 // A new place: a building, a point {x, z} or neither (only the camera counts). `names` are marked on the
 // map, `back` leads to the view of the building from outside.
 function arrive({building,x,z,names=[],back}={}){
- pick(...names);came.copy(cam.position);whole=false;goal='place'
- const points=[[cam.position.x,cam.position.z]];if(x!==undefined)points.push([x,z])
+ pick(...names);came.copy(eyePoint());whole=false;goal='place'
+ const points=[[eyePoint().x,eyePoint().z]];if(x!==undefined)points.push([x,z])
  if(building)points.push([building.x-building.w/2,building.z-building.d/2],[building.x+building.w/2,building.z+building.d/2])
  zone=around(points,building||x!==undefined?190:230);settle();offerFloors(building,back)
 }
-function seeAll(){pick();came.copy(cam.position);whole=false;goal='all';zone={...entire};settle();offerFloors()}
+function seeAll(){pick();came.copy(eyePoint());whole=false;goal='all';zone={...entire};settle();offerFloors()}
 function followPlan(now){
- const{x,y,z}=cam.position,moved=came.distanceTo(cam.position)>3
+ const{x,y,z}=eyePoint(),moved=came.distanceTo(eyePoint())>3
  if(moved&&!document.body.classList.contains('showing')){
-  const high=y-floorAt(cam.position),margin=zone.w*.06,out=x<zone.x+margin||x>zone.x+zone.w-margin||z>zone.z-margin||z<zone.z-zone.h+margin
+  const high=y-floorAt(eyePoint()),margin=zone.w*.06,out=x<zone.x+margin||x>zone.x+zone.w-margin||z>zone.z-margin||z<zone.z-zone.h+margin
   const zoomed=zone.w<area.w*.8,inMap=x>area.x&&x<area.x+area.w&&z<area.z&&z>area.z-area.h
   if(goal!=='place'||out){
    if(high>70||!inMap){if(zoomed&&(goal!=='place'||high>70)){goal=null;zone={...entire};pick();settle()}}

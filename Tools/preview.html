@@ -41,8 +41,8 @@ nav{padding:11px}#brand{display:flex;align-items:center;justify-content:space-be
 #brand em{display:block;font:600 10px system-ui;letter-spacing:1px;color:#51689e;margin-bottom:4px}
 header{padding:0;border-top:1px solid var(--line);padding-top:8px}header strong{font-size:12px}
 button,aside button,#deck button,#deck select{background:var(--tint);color:var(--blue);border:1px solid transparent}
-button:hover,button.active,#present,#deck button:hover,#deck #save,#deck .playing,#plan button:hover,#plan .picked{background:var(--blue);color:white}
-#present:hover,#deck #save:hover{background:#435698}button:focus-visible,select:focus-visible{outline:3px solid #8da5d9}
+button:hover,button.active,#present,#enter,#deck button:hover,#deck #save,#deck .playing,#plan button:hover,#plan .picked{background:var(--blue);color:white}
+#present:hover,#enter:hover,#deck #save:hover{background:#435698}button:focus-visible,select:focus-visible{outline:3px solid #8da5d9}
 #plan{outline:1px solid var(--line)}#plan button{background:white;color:var(--blue);box-shadow:0 1px 4px #23377140}
 #plan span{color:var(--blue)}#here{background:#1958dc;box-shadow:0 0 0 2px white,0 0 0 6px #1958dc33}#here:before{border-bottom-color:#1958dc}
 footer{font-weight:500;line-height:1.6;max-width:calc(100vw - 65px)}aside{font-size:13px}
@@ -56,16 +56,16 @@ footer{font-weight:500;line-height:1.6;max-width:calc(100vw - 65px)}aside{font-s
 #editor hr{border-color:var(--line)}#editor input{accent-color:var(--blue)}
 @media(max-width:550px){nav{padding:7px}aside{font-size:0}.decktop strong{display:none}.decktop img{margin-right:auto}#brand span{font-size:11px}}
 @media(max-height:490px){nav{max-height:78vh;overflow-y:auto}footer{display:none}.decktop{top:4px}.deckbar{bottom:4px}#deck article{bottom:64px}#copy{max-height:25vh}}
-#deck #movement{display:block;margin-top:5px;max-width:100%}#deck #motion[aria-pressed=true]{background:var(--blue);color:white}@media(max-width:620px){.decktop strong{display:none}.decktop img{width:58px;margin-right:auto}#deck .decktop button{font-size:11px;padding:8px 6px}}</style>
-<body><div id="status">大岡山キャンパスを読み込んでいます…</div><nav><div id="brand"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><span><em>OOKAYAMA</em>大岡山<br>キャンパス</span></div><header><strong>マップ</strong><button id="all">全景</button><button id="ride">電車</button><button id="mini" aria-label="地図の開閉">−</button></header><div id="plan" aria-label="キャンパスマップ" style="background-image:url({{PLAN}})"><i id="here"></i><span>↑ N</span></div><button id="present">▶　プレゼンを開始</button>
+#editor select{display:block;margin-top:5px;max-width:100%}#editor input[hidden]{display:none}#editor button{margin:0 6px 6px 0}#thumb{margin-right:6px}#editor .pair{display:flex;gap:10px;margin-bottom:7px}#editor .pair label{flex:1;margin:0}#editor .pair select{width:100%;padding:9px 8px}#deck #motion[aria-pressed=true]{background:var(--blue);color:white}#enter{width:100%;margin-top:6px}#gait{display:flex;gap:6px;margin-top:6px}#gait button{flex:1}#enter[hidden],#gait[hidden]{display:none}@media(max-width:620px){.decktop strong{display:none}.decktop img{width:58px;margin-right:auto}#deck .decktop button{font-size:11px;padding:8px 6px}}</style>
+<body><div id="status">大岡山キャンパスを読み込んでいます…</div><nav><div id="brand"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><span><em>OOKAYAMA</em>大岡山<br>キャンパス</span></div><header><strong>マップ</strong><button id="all">全景</button><button id="ride">電車</button><button id="mini" aria-label="地図の開閉">−</button></header><div id="plan" aria-label="キャンパスマップ" style="background-image:url({{PLAN}})"><i id="here"></i><span>↑ N</span></div><button id="present">▶　プレゼンを開始</button><button id="enter">アバターで散策</button><div id="gait" role="group" aria-label="アバター" hidden><button title="F キーで切り替え">歩く</button><button title="F キーで切り替え">飛ぶ</button><button>終了　×</button></div>
 </nav><section id="deck" hidden>
 <div class="decktop"><img src="{{LOGO}}" alt="Institute of Science Tokyo"><strong>大岡山　/　キャンパスツアー</strong><button id="motion">カメラ ON</button><button id="edit">編集</button><button id="end">終了　×</button></div>
 <article><div id="copy"><small id="num"></small><h1 id="title"></h1><p id="story"></p></div><img id="photo" alt="紹介写真" hidden></article>
 <div class="deckbar"><button id="back" aria-label="前へ">←</button><select id="jump" aria-label="ページ選択"></select><button id="forward" aria-label="次へ">→</button><button id="auto">▶ 自動</button></div>
 <div id="editor" hidden><b>スライドを編集</b><label>タイトル<input id="subject" maxlength="80"></label><label>説明<textarea rows="4" maxlength="1500" id="description"></textarea></label>
-<label>カメラの動き　<select id="movement"><option value="auto">おまかせ</option><option value="orbit">回り込み（低い視点ではパン）</option><option value="pan">左右にパン</option><option value="push">ズームイン</option><option value="still">固定</option></select></label><label>写真を追加・変更<input type="file" id="picture" accept="image/jpeg,image/png,image/webp"></label><img id="thumb" hidden alt="画像プレビュー"><button id="remove">写真を外す</button>
+<label>カメラの動き　<select id="movement"><option value="auto">おまかせ</option><option value="orbit">回り込み（低い視点ではパン）</option><option value="pan">左右にパン</option><option value="push">ズームイン</option><option value="still">固定</option></select></label><div class="pair"><label>天気<select id="skyPick"><option value="">指定なし</option><option value="sun">晴れ</option><option value="rain">雨</option><option value="snow">雪</option></select></label><label>時間帯<select id="timePick"><option value="">指定なし</option><option value="day">昼</option><option value="night">夜</option></select></label></div><small>「指定なし」のページは、プレゼンを始めたときの天気と時間帯で表示します。</small><label>写真を追加・変更<input type="file" id="picture" accept="image/jpeg,image/png,image/webp"></label><img id="thumb" hidden alt="画像プレビュー"><button id="remove">写真を外す</button>
 <label><input type="checkbox" id="capture"> 今の視点を保存</label>
-<small>マウスで構図を調整できます。新規ページは今の視点から始まります。</small>
+<small>構図はマウスと WASD・Q / E で調整できます。新規ページは今の視点から始まります。</small>
 <div><button id="save">保存</button><button id="insert">新規ページ</button><button id="cancel">戻る</button></div>
 <hr><button id="export">書き出し</button><button id="import">読み込み</button><button id="delete">削除</button><input hidden type="file" id="json" accept=".json">
 <p id="notice" role="status"></p></div></section>
@@ -77,12 +77,14 @@ footer{font-weight:500;line-height:1.6;max-width:calc(100vw - 65px)}aside{font-s
 <script type=module>
 import * as T from '{{THREE}}'
 {{MAP}}
+{{SOLIDS}}
 const canvas=r.domElement,keys=new Set()
 canvas.style.transform='scaleX(-1)'
-let dirty=true,drag=null
+let dirty=true,drag=null,avatar=null // avatar: the figure of preview-avatar.js while that mode is on
+const eyePoint=()=>avatar?avatar.eye:cam.position
 cam.rotation.order='YXZ'
 const spots=Object.fromEntries(layout.spots.map(s=>[s.key,s]))
-function look({pos,aim}){document.getElementById('tag')?.setAttribute('hidden','');cam.position.copy(pos);cam.lookAt(aim.x,aim.y,aim.z);dirty=true}
+function look({pos,aim},high=false){document.getElementById('tag')?.setAttribute('hidden','');cam.position.copy(pos);cam.lookAt(aim.x,aim.y,aim.z);dirty=true;if(avatar)settleAvatar(pos,aim,high)}
 look(spots[location.hash.slice(1).split('/')[0]]||spots.overview)
 canvas.oncontextmenu=e=>e.preventDefault()
 function stopDrag(){drag=null;canvas.style.cursor='grab'}
@@ -90,7 +92,7 @@ canvas.onpointerdown=e=>{
  if(drag||!(e.button===0||e.button===2))return
  e.preventDefault()
  canvas.setPointerCapture(e.pointerId)
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,pan:e.button===2}
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,pan:e.button===2&&!avatar}
  canvas.style.cursor=drag.pan?'move':'grabbing'
 }
 let press=null
@@ -101,7 +103,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 }
 canvas.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
- if(!(e.buttons&(drag.pan?2:1)))return stopDrag()
+ if(!(e.buttons&(drag.pan?2:avatar?3:1)))return stopDrag()
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(drag.pan){
   const scale=Math.max(4,cam.position.y)*2*Math.tan(cam.fov*Math.PI/360)/canvas.clientHeight
@@ -114,7 +116,7 @@ canvas.onpointermove=e=>{
  }
  drag.x=e.clientX;drag.y=e.clientY;dirty=true
 }
-canvas.onwheel=e=>{cam.translateZ(Math.sign(e.deltaY)*Math.max(1,cam.position.y*.11));dirty=true}
+canvas.onwheel=e=>{if(avatar)return zoomAvatar(e.deltaY>0?1.12:1/1.12);cam.translateZ(Math.sign(e.deltaY)*Math.max(1,cam.position.y*.11));dirty=true}
 window.onkeydown=e=>keys.add(e.key.toLowerCase())
 window.onkeyup=e=>keys.delete(e.key.toLowerCase())
 window.onblur=()=>{keys.clear();stopDrag()}
@@ -170,7 +172,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 climate(Math.max(0,['sun','rain','snow'].indexOf(location.hash.split('/')[1]||new URLSearchParams(location.search).get('weather'))))
 let center=0
 function railway(){
- const pos=railAt(center);look({pos:pos.clone().add(new T.Vector3(14,21,-20)),aim:pos.clone().setY(pos.y+1.5)})
+ const pos=railAt(center);look({pos:pos.clone().add(new T.Vector3(14,21,-20)),aim:pos.clone().setY(pos.y+1.5)},true)
 }
 const map=document.getElementById('plan'),marker=document.getElementById('here'),area=layout.map
 {{ZOOM}}
@@ -182,11 +184,11 @@ function selectPlace(p){
 {{FLOORS}}
 function mark(){
  followPlan(performance.now());followFloor()
- const [left,top]=onPlan(cam.position.x,cam.position.z)
+ const [left,top]=onPlan(eyePoint().x,eyePoint().z)
  marker.style.left=Math.max(2,Math.min(98,left))+'%';marker.style.top=Math.max(2,Math.min(98,top))+'%'
  marker.style.transform='translate(-50%,-50%) rotate('+Math.atan2(-cam.matrixWorld.elements[8],-cam.matrixWorld.elements[10])+'rad)'
 }
-document.getElementById('all').onclick=()=>{look(spots.overview);seeAll()}
+document.getElementById('all').onclick=()=>{look(spots.overview,true);seeAll()}
 document.getElementById('mini').onclick=e=>{map.hidden=!map.hidden;e.target.textContent=map.hidden?'＋':'−';settle()}
 document.getElementById('ride').onclick=()=>{railway();arrive()}
 
@@ -194,6 +196,7 @@ document.getElementById('ride').onclick=()=>{railway();arrive()}
 
 const obj=new T.Object3D(),joint=new T.Object3D(),tmp=new T.Matrix4()
 {{CROWD}}
+{{AVATAR}}
 function animateCampus(dt){
  clock+=dt
  const span=dist.at(-1)-56
@@ -284,10 +287,15 @@ function unlock(){
 function setLens(fov){
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();dirty=true}
 }
+// A page may bring its own weather and time of day; without them it shows those of the start of the tour.
+const skies=['sun','rain','snow'],hours=['day','night']
+const sceneOf=s=>[s.weather?skies.indexOf(s.weather):old.weather,s.time?s.time==='night':old.night]
+const sceneDiffers=([w,n])=>w!==weather||n!==night
+function setScene(next){if(sceneDiffers(next)){night=next[1];climate(next[0])}}
 function beginShot(s,transition){
  const from=cam.position.clone(),rot=cam.quaternion.clone(),startLens=cam.fov
  const pos=new T.Vector3().copy(s.pos),aim=new T.Vector3().copy(s.aim)
- const near=from.distanceTo(pos)<(Math.min(from.y,pos.y)>42?75:3)
+ const scenery=sceneOf(s),near=from.distanceTo(pos)<(Math.min(from.y,pos.y)>42?75:3)&&!sceneDiffers(scenery)
  const blend=moving&&transition&&near,fade=moving&&transition&&!near
  unlock()
  if(fade){
@@ -296,7 +304,7 @@ function beginShot(s,transition){
   ghostCtx.setTransform(-1,0,0,1,ghost.width,0);ghostCtx.drawImage(canvas,0,0)
   ghost.style.opacity='1'
  }
- setLens(lens);cam.position.copy(pos);cam.lookAt(aim)
+ setScene(scenery);setLens(lens);cam.position.copy(pos);cam.lookAt(aim)
  const base=cam.quaternion.clone()
  if(blend){cam.position.copy(from);cam.quaternion.copy(rot);setLens(startLens)}
  if(moving)shot={pos,aim,base,from,rot,startLens,blend,fade,mode:s.motion||'auto',direction:i%2?-1:1,time:performance.now()}
@@ -346,10 +354,11 @@ function show(n,transition=true){
 }
 async function start(){
  if(!deck.hidden)return
- old=[cam.position.clone(),cam.quaternion.clone()];deck.hidden=false;document.body.classList.add('showing');show(0,false);const initial=slides;await ready;if(initial!==slides&&!deck.hidden&&editor.hidden)show(i,false)
+ leaveAvatar()
+ old={pos:cam.position.clone(),rot:cam.quaternion.clone(),weather,night};deck.hidden=false;document.body.classList.add('showing');show(0,false);const initial=slides;await ready;if(initial!==slides&&!deck.hidden&&editor.hidden)show(i,false)
 }
 function exit(){
- unlock();setLens(lens);pause();keys.clear();stopDrag();editor.hidden=deck.hidden=true;document.body.classList.remove('showing');cam.position.copy(old[0]);cam.quaternion.copy(old[1]);dirty=true
+ unlock();setLens(lens);pause();keys.clear();stopDrag();editor.hidden=deck.hidden=true;document.body.classList.remove('showing');setScene([old.weather,old.night]);cam.position.copy(old.pos);cam.quaternion.copy(old.rot);dirty=true
 }
 function step(n){pause();show(i+n)}
 el('present').onclick=start;el('end').onclick=exit
@@ -367,15 +376,21 @@ function preview(src){
  draft=src;el('thumb').hidden=el('remove').hidden=!src
  if(src)el('thumb').src=src
 }
+let untouched=''
+const formState=()=>JSON.stringify([page(false),el('capture').checked])
 function edit(){
- takeControl();setLens(lens);editor.hidden=false;const s=slides[i];el('movement').value=s.motion||'auto'
- el('subject').value=s.title;el('description').value=s.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image)
+ takeControl();setLens(lens);editor.hidden=false;const s=slides[i];el('movement').value=s.motion||'auto';el('skyPick').value=s.weather||'';el('timePick').value=s.time||''
+ el('subject').value=s.title;el('description').value=s.text;el('capture').checked=false;el('picture').value='';el('notice').textContent='';el('delete').disabled=slides.length===1;preview(s.image);untouched=formState()
 }
 function close(){version++;editor.hidden=true;show(i)}
-el('edit').onclick=edit;el('cancel').onclick=close
+function giveUp(){if(formState()===untouched||confirm('保存していない変更があります。破棄して戻りますか？'))close()}
+el('edit').onclick=edit;el('cancel').onclick=giveUp
+el('skyPick').onchange=el('timePick').onchange=()=>setScene(sceneOf(chosenScene()))
+// a click on the view leaves the text field, so that the keys move the camera again
+canvas.addEventListener('pointerdown',()=>{if(!editor.hidden)document.activeElement?.blur()})
 el('remove').onclick=()=>{version++;preview('');el('picture').value=''}
 const notice=s=>el('notice').textContent=s
-function lock(b){busy=b;editor.querySelectorAll('button,input,textarea').forEach(x=>x.disabled=b);el('delete').disabled=b||slides.length===1}
+function lock(b){busy=b;editor.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=b);el('delete').disabled=b||slides.length===1}
 el('picture').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
  const token=++version;lock(true)
@@ -387,9 +402,10 @@ el('picture').onchange=async e=>{
  }catch{notice('画像を開けません。JPEG、PNG または WebP を選択してください。')}finally{lock(false)}
 }
 const xyz=({x,y,z})=>({x,y,z})
+const chosenScene=()=>({...(el('skyPick').value&&{weather:el('skyPick').value}),...(el('timePick').value&&{time:el('timePick').value})})
 function page(newView){
  const s=slides[i],pos=xyz(cam.position),aim=xyz(cam.getWorldDirection(new T.Vector3()).multiplyScalar(30).add(cam.position))
- return {motion:el("movement").value,title:el('subject').value.trim()||'新しいページ',text:el('description').value,image:draft,...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
+ return {motion:el("movement").value,...chosenScene(),title:el('subject').value.trim()||'新しいページ',text:el('description').value,image:draft,...(newView?{pos,aim}:{pos:s.pos,aim:s.aim})}
 }
 async function commit(next,n){
  lock(true)
@@ -407,33 +423,36 @@ el('json').onchange=async e=>{
  try{
  const {slides:next}=JSON.parse(await f.text())
  const valid=o=>o&&[o.x,o.y,o.z].every(x=>Number.isFinite(x)&&Math.abs(x)<3000)
- if(!Array.isArray(next)||!next.length||!next.every(s=>typeof s.title==='string'&&typeof s.text==='string'&&valid(s.pos)&&valid(s.aim)&&(!s.image||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.image))))throw Error()
+ if(!Array.isArray(next)||!next.length||!next.every(s=>typeof s.title==='string'&&typeof s.text==='string'&&valid(s.pos)&&valid(s.aim)&&(!s.weather||skies.includes(s.weather))&&(!s.time||hours.includes(s.time))&&(!s.image||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.image))))throw Error()
  if(confirm('現在のプレゼンを読み込んだ内容に置き換えますか？'))await commit(next,0)
  }catch{notice('Deck.json を確認してください。')}
 }
 window.addEventListener('keydown',e=>{
  if(deck.hidden)return
+ // while a page is edited the keys move the camera, except in a text field or a list
+ if(!editor.hidden&&!busy&&e.key!=='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input:not([type=checkbox]),textarea,select'))return
  e.stopImmediatePropagation()
  if(busy)return
- if(!editor.hidden){if(e.key==='Escape')close();return}
+ if(!editor.hidden){if(e.key==='Escape')giveUp();return}
  if(e.key==='Escape'){if(photo.classList.contains('zoom'))photo.classList.remove('zoom');else exit();return}
  if(e.target===jump)return
  if(['ArrowRight','PageDown',' ','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(['ArrowLeft','PageUp'].includes(e.key)?-1:1)}
 },true)
-if(location.hash==='#tour')start()
+if(location.hash==='#tour')start();else if(location.hash.slice(1).split('/').includes('avatar'))enterAvatar()
 })()
 
 
 {{CONTROLS}}
 {{QUALITY}}
-let last=performance.now()
+let last=performance.now(),lastStep=last
 function frame(t){
  adapt(t-last)
  if(t-lastLife>=33||dirty){animateCampus(Math.min(.12,(t-lastLife)/1000));lastLife=t;dirty=true}
  const moving=controls(Math.min(.1,(t-last)/1000));let speed=Math.min(.1,(t-last)/1000)*(keys.has('shift')||pad.run||pad.dash?36:cam.position.y>10?16:4);last=t
- const floor=floorAt(cam.position),eye=cam.position.y-floor
- if(keys.size||moving){cam.translateX((keys.has('a')-keys.has('d')-pad.x)*speed);cam.translateZ((keys.has('s')-keys.has('w')-pad.y)*speed);cam.position.y+=(keys.has('e')-keys.has('q')+pad.z)*speed;dirty=true}
- tourTick(t);if(dirty){const ground=floorAt(cam.position);if(eye<2.5&&(keys.size||moving)&&ground-floor>-1.2)cam.position.y+=ground-floor;cam.position.y=Math.max(ground+1.55,cam.position.y);cull();r.render(scene,cam);mark();dirty=false}
+ const floor=floorAt(cam.position),eye=cam.position.y-floor,passed=Math.min(.1,(t-lastStep)/1000);lastStep=t
+ if(avatar)driveAvatar(passed)
+ else if(keys.size||moving){cam.translateX((keys.has('a')-keys.has('d')-pad.x)*speed);cam.translateZ((keys.has('s')-keys.has('w')-pad.y)*speed);cam.position.y+=(keys.has('e')-keys.has('q')+pad.z)*speed;dirty=true}
+ tourTick(t);if(dirty){const ground=floorAt(cam.position);if(!avatar){if(eye<2.5&&(keys.size||moving)&&ground-floor>-1.2)cam.position.y+=ground-floor;cam.position.y=Math.max(ground+1.55,cam.position.y)}cull();r.render(scene,cam);mark();dirty=false}
  requestAnimationFrame(frame)
 }
 frame(last);document.getElementById('status').hidden=true

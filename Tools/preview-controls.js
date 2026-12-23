@@ -60,18 +60,25 @@ const span=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].
 canvas.addEventListener('touchstart',e=>{if(e.touches.length===2){stopDrag();pinch=span(e)}},{passive:true})
 canvas.addEventListener('touchmove',e=>{
  if(e.touches.length!==2||!pinch)return
- const s=span(e);cam.translateZ((pinch-s)*Math.max(.04,cam.position.y*.004));pinch=s;dirty=true
+ const s=span(e);if(avatar)zoomAvatar(pinch/s);else cam.translateZ((pinch-s)*Math.max(.04,cam.position.y*.004));pinch=s;dirty=true
 },{passive:true})
 canvas.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=0},{passive:true})
 
-const footer=document.querySelector('footer')
+const footer=document.querySelector('footer'),plainTips=footer.innerHTML
+// The operating hints fit the device and the mode.
+tips=()=>{
+ const touch=document.body.classList.contains('touch'),credits='© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院'
+ footer.innerHTML=touch?`<span class="tip">${touchTip()}　·　</span>${credits}`:avatar?'WASD 移動　Shift 加速　E 上昇（飛ぶ）　Q 下降　F 歩く / 飛ぶ　ドラッグで視点回転　ホイールで距離　Esc 終了　·　'+credits:plainTips
+ const hint=document.getElementById('hint');if(hint)hint.textContent=shortTip()
+}
+const touchTip=()=>'左下のスティックで移動　画面をドラッグで視点回転　2 本指で'+(avatar?'距離の調整':'前後移動'),shortTip=()=>touchTip().replace(/　/g,' · ')
+tips()
 function touchMode(fold){
  if(document.body.classList.contains('touch'))return
  document.body.classList.add('touch')
- const tip='左下のスティックで移動　画面をドラッグで視点回転　2 本指で前後移動'
- footer.innerHTML=`<span class="tip">${tip}　·　</span>© OpenStreetMap contributors / MLIT PLATEAU / 国土地理院`
+ tips()
  // Narrow screens drop the tip from the footer and show it for a few seconds instead.
- const hint=document.createElement('div');hint.id='hint';hint.textContent=tip.replace(/　/g,' · ');document.body.append(hint)
+ const hint=document.createElement('div');hint.id='hint';hint.textContent=shortTip();document.body.append(hint)
  setTimeout(()=>hint.classList.add('gone'),7000);hint.ontransitionend=()=>hint.remove()
  if(fold&&Math.min(innerWidth,innerHeight)<600&&!map.hidden)document.getElementById('mini').click()
 }
